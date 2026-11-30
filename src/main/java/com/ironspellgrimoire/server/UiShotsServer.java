@@ -530,6 +530,13 @@ public final class UiShotsServer {
         if (which.charAt(0) == 'T') { twins(p, w); return; }
         if (which.charAt(0) == 'A') { architect(p, w); return; }
         if (which.charAt(0) == 'M') { meridian(p, w); return; }
+        if (which.charAt(0) == 'O' && w.equals("tree")) {   // the Ledger of Ill Luck part-learned, open
+            ItemStack b = BookTree.book(p);
+            BookTree.testXp(b, 1500);
+            for (String s : new String[]{"p1", "p2", "t1", "t3", "c1", "c2", "a1", "a3", "n1", "s1", "l1", "l3", "w2"}) BookTree.testSet(b, s, 1);
+            BookTree.sync(p, true);
+            return;
+        }
         if (which.charAt(0) == 'O') { omen(p, w); return; }
         if ("XQF".indexOf(which.charAt(0)) >= 0) { trio(p, w); return; }
         if (which.charAt(0) == 'B') { bound(p, w); return; }
@@ -1180,17 +1187,24 @@ public final class UiShotsServer {
     public static void showcase(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         String[] w = what.split(":");
-        if (w[0].equals("clear")) { architect(p, -1); BoundFx.testReset(p); VectorFx.testReset(p); OmenFx.testReset(p); MeridianFx.testReset(p); sl.setDayTime(6000); return; }
+        if (w[0].equals("clear")) { architect(p, -1); BoundFx.testReset(p); VectorFx.testReset(p); OmenFx.testReset(p); MeridianFx.testReset(p); sl.setDayTime(6000); sl.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true); return; }
         equip(p, w[0].charAt(0));
+        if (sl.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) { sl.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); sl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, sl.getServer()); }   // a husk vanishes the moment it spawns in Peaceful (and no slimes wandering in)
         var old = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(30), m -> m.getPersistentData().getBoolean("isg_ui_arch"));
         if (old.isEmpty()) { architect(p, 99); old = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(30), m -> m.getPersistentData().getBoolean("isg_ui_arch")); }
         if (old.isEmpty()) return;
         var h = old.get(0);
-        h.setHealth(500); h.invulnerableTime = 0;
+        { var mh = h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);   // a dummy that lives through every blast aimed at it
+          java.util.UUID id = java.util.UUID.fromString("7a1e0000-0000-4000-8000-0000000000aa");
+          if (mh != null && mh.getModifier(id) == null) mh.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "UI dummy", 2000, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION)); }
+        h.setHealth(h.getMaxHealth()); h.invulnerableTime = 0;
         faceForward(p);
         { var look = p.getLookAngle().multiply(1, 0, 1).normalize(); var at = p.position().add(look.scale(7)); h.teleportTo(at.x, p.getY(), at.z); h.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
+        h.setInvulnerable(w[1].length() > 2 && w[1].charAt(1) == '_');   // the effect pictures: the dummy must outlive the blasts and seekers aimed at it
         if (w[1].startsWith("o_")) { OmenFx.showcase(p, h, w[1].substring(2)); return; }
         if (w[1].startsWith("q_")) { FuseFx.showcase(p, h, w[1].substring(2)); return; }
+        if (w[1].startsWith("f_")) { ForeseenFx.showcase(p, h, w[1].substring(2)); return; }
+        if (w[1].startsWith("b_")) { BoundFx.showcase(p, h, w[1].substring(2)); return; }
         switch (w[1]) {
             case "hit" -> AstaFx.damage(p, h, 12f, "ui_hit");
             case "star" -> { sl.setDayTime(6000); MeridianFx.testReset(p); MeridianFx.hearthStar(p, 10f); }
