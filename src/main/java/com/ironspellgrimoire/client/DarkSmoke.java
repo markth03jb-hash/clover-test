@@ -40,7 +40,7 @@ public final class DarkSmoke {
     private static final class Puff {
         double x, y, z, vx, vy, vz, born, life;
         float s0, s1, rot, spin;
-        boolean mote, streak, bead, flame, tinted, crimson;
+        boolean mote, streak, bead, flame, tinted, crimson, heavy;
         float tr, tg, tb;
         float shade;
     }
@@ -152,6 +152,18 @@ public final class DarkSmoke {
         }
     }
 
+    /** A chip of stone or grit thrown up by a blow: a small dark fleck that arcs and falls (r, g, b its colour). */
+    public static void chip(Vec3 at, Vec3 vel, float size, int life, float r, float g, float b) {
+        add(at, vel, size, size * 0.85F, life, false);
+        if (last != null) { Puff p = last; p.tinted = true; p.heavy = true; p.tr = r; p.tg = g; p.tb = b; }
+    }
+
+    /** Grey smoke, rolling up and spreading (an explosion's): {@code shade} 0 = near black, 1 = pale ash. */
+    public static void greySmoke(Vec3 at, Vec3 vel, float size, int life, float shade) {
+        add(at, vel, size * 0.6F, size * 1.8F, life, false);
+        if (last != null) { Puff p = last; p.tinted = true; float v = 0.12F + 0.4F * shade; p.tr = v; p.tg = v * 0.97F; p.tb = v * 0.95F; }
+    }
+
     /** A streak in a chosen colour. */
     public static void streakTinted(Vec3 at, Vec3 vel, float size, int life, float r, float g, float b) {
         add(at, vel, size, size * 0.6F, life, true);
@@ -223,7 +235,7 @@ public final class DarkSmoke {
             Puff p = it.next();
             if (now - p.born > p.life) { it.remove(); continue; }
             p.x += p.vx; p.y += p.vy; p.z += p.vz;
-            double drag = p.bead ? 0.98 : p.streak ? 0.93 : p.mote ? 0.96 : 0.88;
+            double drag = p.heavy ? 0.97 : p.bead ? 0.98 : p.streak ? 0.93 : p.mote ? 0.96 : 0.88;
             boolean dark = isDark(p);
             if (dark) {   // darkness doesn't rise like smoke: it hangs, curls and flows sideways like ink in water
                 double sw = 0.07 * (p.shade > 0.5 ? 1 : -1), cs = Math.cos(sw), sn = Math.sin(sw);
@@ -232,7 +244,7 @@ public final class DarkSmoke {
                 drag = 0.9;
             }
             p.vx *= drag; p.vz *= drag;
-            p.vy = p.vy * drag + (p.bead ? -0.04 : p.streak ? 0.0 : p.mote ? 0.0015 : p.crimson ? 0.022 : p.flame ? 0.012 : dark ? 0.0008 : 0.004);
+            p.vy = p.vy * drag + (p.heavy ? -0.05 : p.bead ? -0.04 : p.streak ? 0.0 : p.mote ? 0.0015 : p.crimson ? 0.022 : p.flame ? 0.012 : dark ? 0.0008 : 0.004);
             p.rot += p.spin;
         }
         ThreadLocalRandom rr = ThreadLocalRandom.current();

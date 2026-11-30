@@ -78,11 +78,14 @@ public final class FuseFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // living particles: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         for (int i = LIVE.size() - 1; i >= 0; i--) {
             L l = LIVE.get(i);
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, l, age, now, pt);
             switch ((int) p.h) {
                 case 0 -> blast(vc, m, n, cam, p, age);
                 case 1 -> armed(vc, m, n, cam, mc, p, age, now, pt);
@@ -100,6 +103,62 @@ public final class FuseFxClient {
                 case 13 -> pop(m, cam, p, age);
                 default -> LIVE.remove(i);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ the living layer: smoke, sparks, grit, flame
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    private static void emit(Minecraft mc, L l, double age, double t, float pt) {
+        FxPacket p = l.p;
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        switch ((int) p.h) {
+            case 0 -> {   // the blast: smoke rolling up and out, sparks and burning bits arcing down, grit off the ground
+                double R = Math.max(1, p.r);
+                Vec3 g = p.u == null ? p.c.add(0, -1, 0) : p.u;
+                if (first) {
+                    for (int i = 0; i < 22; i++) { Vec3 d = rnd(r); DarkSmoke.greySmoke(p.c.add(d.scale(R * 0.4)), d.scale(r.nextDouble(0.08, 0.2) * R).add(0, r.nextDouble(0.04, 0.12), 0), (float) (R * r.nextDouble(0.3, 0.5)), r.nextInt(35, 60), (float) r.nextDouble(0.1, 0.45)); }
+                    for (int i = 0; i < 24; i++) DarkSmoke.emberSpark(p.c, rnd(r).add(0, 0.5, 0).normalize().scale(r.nextDouble(0.3, 0.8) * Math.sqrt(R)), (float) r.nextDouble(0.05, 0.1), r.nextInt(12, 26));
+                    for (int i = 0; i < 18; i++) DarkSmoke.spark(p.c, rnd(r).scale(r.nextDouble(0.5, 1.1) * Math.sqrt(R)), (float) r.nextDouble(0.04, 0.07), r.nextInt(6, 12));
+                    for (int i = 0; i < 12; i++) { Vec3 v = rnd(r); DarkSmoke.chip(g.add(v.x * R * 0.5, 0.2, v.z * R * 0.5), new Vec3(v.x * 0.3, r.nextDouble(0.3, 0.7), v.z * 0.3), (float) r.nextDouble(0.08, 0.16), r.nextInt(16, 26), 0.25F, 0.22F, 0.2F); }
+                    for (int i = 0; i < 12; i++) { double a = i * Math.PI * 2 / 12; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(g.add(o.scale(R * 0.6)).add(0, 0.2, 0), o.scale(0.4).add(0, 0.03, 0), (float) (R * 0.35), r.nextInt(20, 32)); }
+                } else if (age < 10) {
+                    DarkSmoke.flame(p.c.add(rnd(r).scale(R * 0.35)), new Vec3(0, 0.08, 0), (float) (R * 0.35), r.nextInt(8, 14));
+                    DarkSmoke.greySmoke(p.c.add(rnd(r).scale(R * 0.5)).add(0, R * 0.3, 0), new Vec3(r.nextDouble(-0.03, 0.03), r.nextDouble(0.06, 0.12), r.nextDouble(-0.03, 0.03)), (float) (R * 0.4), r.nextInt(35, 55), 0.2F);
+                }
+            }
+            case 1 -> {   // a lit wick spitting sparks
+                Entity e = mc.level.getEntity((int) p.v.x);
+                if (e == null) return;
+                Vec3 tip = e.position().add(0, e.getBbHeight() + 0.5, 0);
+                DarkSmoke.spark(tip, rnd(r).add(0, 0.6, 0).normalize().scale(0.15), 0.035F, r.nextInt(4, 8));
+                if (r.nextInt(3) == 0) DarkSmoke.greySmoke(tip, new Vec3(0, 0.04, 0), 0.12F, 16, 0.4F);
+            }
+            case 2 -> {   // the Heat Seeker: a smoke trail and a fizz of sparks
+                Vec3 c = l.p.c;
+                DarkSmoke.greySmoke(c, new Vec3(0, 0.02, 0), 0.25F, r.nextInt(18, 28), 0.35F);
+                DarkSmoke.spark(c.add(0, 0.42, 0), rnd(r).add(0, 0.5, 0).normalize().scale(0.12), 0.035F, 5);
+            }
+            case 3 -> { if (r.nextInt(3) == 0) DarkSmoke.streakTinted(l.p.c.add(rnd(r).scale(0.4)), rnd(r).scale(0.05), 0.03F, 6, 0.85F, 0.95F, 1F); }   // the bubble's air stirring
+            case 5, 6 -> {   // a burning fuse: sparks at the flame, a thread of smoke
+                double burn = p.h == 5 ? Math.min(1, age / 18) : Math.min(1, age / Math.max(1, p.life * 0.6));
+                if (burn >= 1) return;
+                Vec3 at;
+                if (p.h == 5) { double an = p.a1 + burn * Math.PI * 2 * 2.5, rr = 0.4 + burn * 2.2; at = p.c.add(Math.cos(an) * rr, 0.1, Math.sin(an) * rr); }
+                else at = p.c.add(p.u.subtract(p.c).scale(burn)).add(0, -Math.sin(burn * Math.PI) * 0.4, 0);
+                for (int i = 0; i < 2; i++) DarkSmoke.spark(at, rnd(r).add(0, 0.7, 0).normalize().scale(0.14), 0.035F, r.nextInt(4, 8));
+                DarkSmoke.greySmoke(at, new Vec3(0, 0.03, 0), 0.12F, 14, 0.45F);
+            }
+            case 8 -> { if (r.nextInt(2) == 0) { double an = p.a1 + t * 0.02 + r.nextInt(12) * Math.PI * 2 / 12; Entity e = p.v.x >= 0 ? mc.level.getEntity((int) p.v.x) : null; Vec3 c = e != null ? e.position() : p.c; DarkSmoke.spark(c.add(Math.cos(an) * p.r, 0.95, Math.sin(an) * p.r), new Vec3(0, 0.12, 0), 0.035F, 5); } }
+            case 10 -> {   // Afterburn: real flames along the ring, smoke above
+                for (int i = 0; i < 3; i++) { double an = r.nextDouble(Math.PI * 2); Vec3 b = p.c.add(Math.cos(an) * p.r, 0.1, Math.sin(an) * p.r); DarkSmoke.flame(b, new Vec3(0, r.nextDouble(0.04, 0.08), 0), (float) r.nextDouble(0.25, 0.45), r.nextInt(8, 14)); }
+                if (r.nextInt(2) == 0) { double an = r.nextDouble(Math.PI * 2); DarkSmoke.greySmoke(p.c.add(Math.cos(an) * p.r, 1.0, Math.sin(an) * p.r), new Vec3(0, 0.07, 0), 0.4F, 30, 0.2F); }
+            }
+            case 12 -> { if (age < 3) DarkSmoke.emberSpark(p.c.add(p.u.subtract(p.c).scale(age / 3)), p.u.subtract(p.c).normalize().scale(0.3), 0.06F, 8); }
+            default -> {}
         }
     }
 
