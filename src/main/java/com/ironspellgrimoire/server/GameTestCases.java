@@ -403,6 +403,7 @@ final class GameTestCases {
                 "seraph: fold the wing", (java.util.function.BiConsumer<ServerPlayer, Float>) (pl, pw) -> { BoundFx.awaken(pl, false); SeraphFx.foldWing(pl, pw); if (BoundFx.testAwake(pl)) throw new IllegalStateException("the wing didn't fold"); }, "q"));
         queue.add(new TrioTest(BookTree.BOUND));
         queue.add(new TrioTest(BookTree.OMEN));
+        queue.add(new KeepGrimoireTest());
         queue.add(new LadderTest());
         queue.add(new BossFightTest());
         queue.add(new LairTest());
@@ -566,6 +567,49 @@ final class GameTestCases {
 
     /** The Gravity and Sound Grimoires: every spell cast straight at the dummy; the attacks must hurt it, none may throw,
      *  change the world or give status effects. Close-range spells get the dummy brought in to 2.5 blocks. */
+    /** A grimoire stays with its mage through death; nothing else does. */
+    private static final class KeepGrimoireTest extends Test {
+        KeepGrimoireTest() { super("death: the grimoire stays, nothing else; soulbound"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{KeepGrimoire.class, Soulbound.class}; }
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            List<String> bad = new java.util.ArrayList<>();
+            ItemStack worn = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.OMEN_GRIMOIRE.get());
+            worn.getOrCreateTag().putString("isg_test_mark", "worn");
+            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, worn));
+            p.getInventory().clearContent();
+            p.getInventory().setItem(3, new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.BOUND_GRIMOIRE.get()));
+            p.getInventory().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+            p.getInventory().setItem(6, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            boolean keep = p.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY);
+            p.level().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(false, p.getServer());
+            KeepGrimoire.onDeath(new net.minecraftforge.event.entity.living.LivingDeathEvent(p, p.damageSources().generic()));
+            if (KeepGrimoire.ours(BookTree.book(p))) bad.add("the worn grimoire was still in the slot at death (it would drop)");
+            if (!p.getInventory().getItem(3).isEmpty()) bad.add("the carried grimoire was still in the inventory at death");
+            if (p.getInventory().getItem(5).getCount() != 7 || p.getInventory().getItem(6).isEmpty()) bad.add("other items were taken - they must drop as usual");
+            int n = KeepGrimoire.restore(p);
+            if (n != 2) bad.add("restored " + n + " grimoires, not 2");
+            ItemStack back = BookTree.book(p);
+            if (!back.is(com.ironspellgrimoire.registry.AddonItemRegistry.OMEN_GRIMOIRE.get()) || !"worn".equals(back.getOrCreateTag().getString("isg_test_mark"))) bad.add("the worn grimoire didn't come back to the spellbook slot with its data");
+            boolean bound = false;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(com.ironspellgrimoire.registry.AddonItemRegistry.BOUND_GRIMOIRE.get())) bound = true;
+            if (!bound) bad.add("the carried grimoire didn't come back to the inventory");
+            if (KeepGrimoire.restore(p) != 0) bad.add("a second restore gave books again (duplication)");
+            // soulbound: someone else's book won't answer; an unbound one binds to its first wearer
+            ItemStack theirs = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.VECTOR_GRIMOIRE.get());
+            Soulbound.testOwner(theirs, java.util.UUID.randomUUID(), "Someone Else");
+            if (!p.isCreative() && Soulbound.mayUse(p, theirs)) bad.add("another mage's soulbound grimoire still answers");
+            ItemStack fresh = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.VECTOR_GRIMOIRE.get());
+            Soulbound.testBind(fresh, p);
+            if (!p.getUUID().equals(Soulbound.owner(fresh)) || !Soulbound.mayUse(p, fresh)) bad.add("a grimoire didn't bind to its first wearer");
+            p.level().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(keep, p.getServer());
+            p.getInventory().clearContent();
+            if (bad.isEmpty()) pass(name, "worn and carried grimoires kept and returned; diamonds and sword left to drop; no duplicates");
+            else fail(name, String.join("; ", bad));
+        }
+        @Override boolean tick(int t) { return true; }
+    }
+
     private static final class BookMovesTest extends Test {
         final String book; final java.util.function.Supplier<net.minecraft.world.item.Item> item;
         final String[] names; final java.util.List<java.util.function.BiConsumer<ServerPlayer, Float>> moves; final java.util.Set<String> quiet, close;

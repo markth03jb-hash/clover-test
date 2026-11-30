@@ -9,7 +9,8 @@ public final class AddonConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue PROGRESSION;
     public static final ForgeConfigSpec.DoubleValue XP_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue SPELL_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue SPELL_DAMAGE, SPELL_REACH;
+    public static final ForgeConfigSpec.BooleanValue KEEP_GRIMOIRE, SOULBOUND;
     public static final ForgeConfigSpec.BooleanValue PVP;
     public static final ForgeConfigSpec.BooleanValue WORLD_BOSSES;
     public static final ForgeConfigSpec.BooleanValue RIFTS;
@@ -36,6 +37,8 @@ public final class AddonConfig {
         b.push("combat");
         SPELL_DAMAGE = b.comment("Multiplies the damage of every grimoire spell (1.0 = as designed).")
                 .defineInRange("spell_damage_multiplier", 1.0, 0.0, 10.0);
+        SPELL_REACH = b.comment("Grows the area grimoire spells reach (the boxes they gather enemies in). 1.2 = 20% larger, 1.0 = as first designed.")
+                .defineInRange("spell_reach_multiplier", 1.2, 1.0, 2.0);
         PVP = b.comment("Grimoire spells, arms, blades and summons can hurt other players (never teammates, and never when the server's own pvp is off).",
                         "Off = no grimoire can hurt another player. One rule for every grimoire.")
                 .define("grimoire_pvp", true);
@@ -67,6 +70,9 @@ public final class AddonConfig {
                 .defineListAllowEmpty(java.util.List.of("ceremony_excluded"), java.util.List::of, o -> o instanceof String);
         TWIN_ECHO = b.comment("The Masked Twins' Echo: the resting twin fights beside you from level 15.").define("twin_echo", true);
         STARTER_CODEX = b.comment("Give each player a Grimoire Codex (the mod's guide) the first time they join.").define("starter_codex", true);
+        KEEP_GRIMOIRE = b.comment("A mage keeps their grimoires when they die (only this mod's grimoires; everything else drops as usual).").define("keep_grimoire_on_death", true);
+        SOULBOUND = b.comment("A grimoire is bound to the first mage who wears it: no one else can cast from it, and if it's lost - dropped, or",
+                "carried off by another player - it finds its way back to its mage after a minute.").define("soulbound_grimoires", true);
         b.pop();
         SPEC = b.build();
     }
@@ -81,6 +87,15 @@ public final class AddonConfig {
 
     public static float spellDamage() { return (float) (double) get(SPELL_DAMAGE::get, 1.0); }
     public static boolean pvp() { return get(PVP::get, true); }
+    public static double spellReach() { return get(SPELL_REACH::get, 1.2); }
+    public static boolean keepGrimoire() { return get(KEEP_GRIMOIRE::get, true); }
+    public static boolean soulbound() { return get(SOULBOUND::get, true); }
+    /** A spell's gathering box, grown by the reach setting about its centre. */
+    public static net.minecraft.world.phys.AABB reach(net.minecraft.world.phys.AABB box) {
+        double k = spellReach() - 1.0;
+        if (k <= 0) return box;
+        return box.inflate(box.getXsize() * k / 2, box.getYsize() * k / 2, box.getZsize() * k / 2);
+    }
     public static boolean worldBosses() { return get(WORLD_BOSSES::get, true); }
     public static boolean rifts() { return get(RIFTS::get, true); }
     public static double riftChance() { return get(RIFT_CHANCE::get, 0.25); }

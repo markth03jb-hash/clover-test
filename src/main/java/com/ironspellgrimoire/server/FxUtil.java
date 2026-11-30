@@ -67,7 +67,7 @@ public final class FxUtil {
     }
 
     static List<LivingEntity> enemies(ServerLevel sl, ServerPlayer p, AABB box) {
-        return sl.getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive() && !x.isAlliedTo(p)
+        return sl.getEntitiesOfClass(LivingEntity.class, com.ironspellgrimoire.AddonConfig.reach(box), x -> x != p && x.isAlive() && !x.isAlliedTo(p)
                 && !(x instanceof net.minecraft.world.entity.decoration.ArmorStand)
                 && !(x instanceof net.minecraft.world.entity.player.Player op && !com.ironspellgrimoire.AddonConfig.mayHurt(p, op)));   // the one PvP rule
     }

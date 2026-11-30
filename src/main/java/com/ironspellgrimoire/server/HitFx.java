@@ -40,15 +40,16 @@ public final class HitFx {
 
         int pal = Fx.SILVER;
         net.minecraft.world.item.Item bookItem = null;
+        boolean bloodOwn = false;
         try {
             ItemStack book = Utils.getPlayerSpellbookStack(p);
             GrimoireMastery.Book b = book == null ? null : GrimoireMastery.bookOf(book);
             if (b != null) { pal = b.palette(); bookItem = book.getItem(); }
-            if (b != null && GrimoireMastery.BOOKS.indexOf(b) == 20) return;   // the Blood Grimoire draws its own hits (blood, or ice under the Moon)
+            if (b != null && GrimoireMastery.BOOKS.indexOf(b) == 20) bloodOwn = true;   // the Blood Grimoire draws its own hits (blood, or ice under the Moon)
             if (Moves.inMode(p, LightFx.MODE)) pal = 31;   // Demon Light: black light with a white sheen
         } catch (Throwable ignored) { }
 
-        float s = Math.max(0.5f, Math.min(2.2f, dmg / 9f));
+        float s = Math.max(0.6f, Math.min(2.6f, dmg / 7f));   // (bigger than it was: every hit should look like it landed)
         Vec3 at = mid(t);
         Vec3 dir = at.subtract(p.position().add(0, 1.2, 0));
         dir = dir.lengthSqr() < 1.0E-4 ? p.getLookAngle() : dir.normalize();
@@ -56,6 +57,8 @@ public final class HitFx {
         Vec3 up = side.cross(dir).normalize();
         ThreadLocalRandom r = ThreadLocalRandom.current();
 
+        weight(p, sl, t, at, dmg, pal, r);   // every grimoire: the ground answers, the caster feels it, heavy ones stop time a beat
+        if (bloodOwn) return;
         if (bookItem != null && own(sl, bookItem, at, dir, side, up, s, heavy, r)) return;   // the newer grimoires each have their own
 
         // the flash: a tight white ring that opens and is gone
@@ -74,6 +77,28 @@ public final class HitFx {
             final Vec3 fs = side, fu = up;
             AstaFx.later(2, () -> FxSend.wall(sl, fp, at, fs, fu, 0.4f, 1.6f * s, -180, 180, 0.03f * s, 6, 0, 0));
         }
+    }
+
+    /**
+     * The weight under every hit, whatever the grimoire: a shock ring kicked out across the ground under the target and
+     * a few chips thrown up from it; a jolt for the caster's own view (stronger the harder the hit); a deep thump; and
+     * for the heaviest blows a frame of stopped time. Visual and sound only - no damage, range or knockback changes.
+     */
+    static void weight(ServerPlayer p, ServerLevel sl, LivingEntity t, Vec3 at, float dmg, int pal, ThreadLocalRandom r) {
+        float s = Math.max(0.6f, Math.min(2.6f, dmg / 7f));
+        Vec3 feet = t.position().add(0, 0.06, 0);
+        if (dmg >= 4f) {
+            FxSend.ring(sl, pal, feet, 0.3f, 1.1f * s + 0.5f, 0.05f + 0.03f * s, 7);
+            int n = 2 + (int) (s * 2);
+            for (int k = 0; k < n; k++) {   // chips kicked up from the ground
+                Vec3 d = new Vec3(r.nextDouble(-1, 1), 1.2 + r.nextDouble(), r.nextDouble(-1, 1)).normalize();
+                FxSend.spike(sl, Fx.SILVER, feet.add(d.x * 0.4, 0, d.z * 0.4), d, 0.18f * s, 0.05f * s, 8, 0, FxPacket.POP, 0, d.scale(0.25 + 0.1 * s), 7);
+            }
+        }
+        FxSend.shake(sl, p.position(), Math.min(0.4f, 0.06f + dmg / 45f), 3, 2.5);   // the caster feels it land
+        sl.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK, net.minecraft.sounds.SoundSource.PLAYERS,
+                Math.min(1f, 0.25f + dmg / 30f), Math.max(0.5f, 1.1f - dmg / 40f));
+        if (dmg >= 14f) FxSend.impactFrame(sl, at, dmg >= 24f ? 3 : 2, false, 24);   // the heaviest: a beat of stopped time
     }
 
     static final int SHADOW = 47, BLADE_RED = 18;
