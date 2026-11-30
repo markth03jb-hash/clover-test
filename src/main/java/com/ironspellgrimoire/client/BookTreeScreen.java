@@ -124,7 +124,7 @@ public class BookTreeScreen extends Screen {
                 g.blit(icon(n.icon()), (int) nx(n) - s / 2, (int) ny(n) - s / 2, s, s, 0, 0, 64, 64, 64, 64);
                 g.setColor(1f, 1f, 1f, 1f);
             }
-            if (n.ranks() > 1) g.drawCenteredString(font, r + "/" + n.ranks(), (int) nx(n), (int) (ny(n) + rad(n) + 1), r > 0 ? BRIGHT : DIM);
+            if (n.ranks() > 1 && nx(n) > 10 && nx(n) < width - 10) g.drawCenteredString(font, r + "/" + n.ranks(), (int) nx(n), (int) (ny(n) + rad(n) + 1), r > 0 ? BRIGHT : DIM);   // (not for a node scrolled off the side)
         }
         g.disableScissor();
         if (maxX() > 0 || maxY() > 0) {   // the board is bigger than its window: say how to move it, and show where you are

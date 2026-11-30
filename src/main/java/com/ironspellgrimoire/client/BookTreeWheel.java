@@ -140,7 +140,8 @@ public class BookTreeWheel extends Screen {
         int w = font.width(title);
         for (var l : lines) w = Math.max(w, font.width(l));
         int h = 12 + lines.size() * 10 + 6;
-        int top = Math.min(want, g.guiHeight() - 64 - h);   // above the hotbar, the mana bar and the action-bar line
+        int top = want;
+        if (top + h > g.guiHeight() - 64) top = 6;   // no room under the wheel above the hotbar and the mana bar: at the top of the screen instead
         int x0 = cx - w / 2 - 6, x1 = cx + w / 2 + 6;
         g.fill(x0, top - 3, x1, top + h - 3, 0xD80A0D14);
         g.fill(x0, top - 3, x1, top - 2, 0xFF6A7A8C);

@@ -875,7 +875,7 @@ public final class UiShots {
         steps.add(new Step("om_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "c2"; onServer(p -> UiShotsServer.element(p, "O:tree")); }, 14, false));
         steps.add(new Step("om_tree_debt", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "l3"; onServer(p -> UiShotsServer.element(p, "O:tree")); }, 10, false));
         steps.add(new Step("om_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
-        steps.add(new Step("om_wheel_done", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; }, 3, false));
+        steps.add(new Step("om_wheel_mid", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -2; mc.setScreen(new BookTreeWheel()); }, 6, false));
         steps.add(new Step("om_clear", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.element(p, "O:clear")); }, 4, true));
         // the Vector, Quiet Fuse and Foreseen grimoires: each tree (part-learned, a node pointed at), each G wheel, the False Future double
         String[] trioBooks = {"X", "Q", "F"}, trioKeys = {"vec", "fuse", "fore"}, trioHover = {"r4", "s4", "e2"};
@@ -1023,6 +1023,16 @@ public final class UiShots {
         steps.add(new Step("fxs_bd_salt", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "B:b_salt")); }, 8, true));
         steps.add(new Step("fxs_bd_possessed", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.showcase(p, "B:b_possessed")); }, 10, true));
         steps.add(new Step("fxs_bd_clear", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "B:b_clear")); }, 4, true));
+        steps.add(new Step("fxs_ring_parasite", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "p:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_hunger", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "H:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_twins", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "T:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_architect", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "A:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_meridian", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "M:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_omen", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "O:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_bound", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "B:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_vector", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "X:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_fuse", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "Q:none")); }, 10, true));
+        steps.add(new Step("fxs_ring_foreseen", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.showcase(p, "F:none")); }, 10, true));
         steps.add(new Step("fxs_bd_flurry", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.showcase(p, "B:flurry")); }, 8, true));
         steps.add(new Step("fxs_bd_flurry_end", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.showcase(p, "B:none")); }, 12, true));
         steps.add(new Step("fxs_bd_reach", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "B:reach")); }, 4, true));

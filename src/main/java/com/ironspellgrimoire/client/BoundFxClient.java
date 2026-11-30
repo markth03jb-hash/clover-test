@@ -408,9 +408,13 @@ public final class BoundFxClient {
     /** A feather from c to u over its life (then stuck): a quill and a vane of white, slightly curled. */
     static void featherAt(VertexConsumer vc, Matrix4f m, Matrix3f n, Vec3 cam, Vec3 base, Vec3 dir, double len, double roll, float a, boolean gold) {
         Vec3 f = dir.normalize();
-        Vec3 ax = Math.abs(f.y) > 0.9 ? new Vec3(1, 0, 0) : UP;
-        Vec3 x = f.cross(ax).normalize(), y = x.cross(f).normalize();
-        Vec3 side = x.scale(Math.cos(roll)).add(y.scale(Math.sin(roll)));
+        Vec3 view = base.add(f.scale(len * 0.5)).subtract(cam).normalize();
+        Vec3 x = f.cross(view);
+        if (x.lengthSqr() < 1e-4) x = f.cross(Math.abs(f.y) > 0.9 ? new Vec3(1, 0, 0) : UP);
+        x = x.normalize();
+        Vec3 y = x.cross(f).normalize();
+        double tw = Math.sin(roll) * 0.35;   // turned to face you (a feather seen edge-on is a line), with a little twist of its own
+        Vec3 side = x.scale(Math.cos(tw)).add(y.scale(Math.sin(tw)));
         Vec3 tip = base.add(f.scale(len));
         int N = 6;
         Vec3 prevL = base, prevR = base, prevC = base;
@@ -423,8 +427,7 @@ public final class BoundFxClient {
             FxBase.quad(vc, m, n, cam, prevL, l, c, prevC, col, a, a, a, a);
             FxBase.quad(vc, m, n, cam, prevC, prevR, r, c, BLACK, a, a, a, a);
             FxBase.quad(vc, m, n, cam, c, r, prevR, prevC, BLACK, a, a, a, a);
-            GravityFxClient.gseg(m, cam, prevL, l, len * 0.012, a * 0.7F, a * 0.7F, SALT);   // a thin salt-white edge, so black reads on dark ground
-            GravityFxClient.gseg(m, cam, prevR, r, len * 0.01, a * 0.5F, a * 0.5F, SALT);
+            GravityFxClient.gseg(m, cam, prevL, l, Math.min(0.03, len * 0.004), a * 0.45F, a * 0.45F, SALT);   // a thin salt-white edge, so black reads on dark ground
             prevL = l; prevR = r; prevC = c;
         }
         sseg(vc, m, n, cam, base.subtract(f.scale(len * 0.15)), tip, len * 0.03, a, a, gold ? GOLD : SALTSH);   // the quill
@@ -520,7 +523,9 @@ public final class BoundFxClient {
         float a = (float) Mth.clamp((p.life - age) / 10, 0, 1);
         Vec3 g = p.c.add(0, 0.05, 0);
         Vec3 bottom = g.add(0, H * (1 - drop), 0);
-        crystal(vc, m, n, cam, bottom, bottom.add(0, H, 0), R * 0.6, a);   // the pillar of salt, a great heap of cubes
+        Vec3 axis = new Vec3(g.x, cam.y, g.z);
+        if (cam.distanceTo(axis) > R * 1.2 || cam.y < bottom.y - 1)   // (not when it falls on you: you'd see only the inside of salt)
+            crystal(vc, m, n, cam, bottom, bottom.add(0, H, 0), R * 0.6, a);   // the pillar of salt, a great heap of cubes
         if (drop >= 1) {
             double q = (age - 3) / Math.max(1, p.life - 3);
             GravityFxClient.ring(m, cam, g, UP, R * (0.5 + 2.2 * Math.min(1, q * 3)), 0.15 * R, SALT, a * (float) (1 - q));
