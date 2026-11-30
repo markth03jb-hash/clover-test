@@ -186,31 +186,36 @@ for x in range(W):
                 elif d >= wall_i - 0.8 and by + 1 < CEIL:
                     for yy in range(by + 1, by + 4):
                         if get(x, yy, z) == 'minecraft:air' and yy < by + 4: put(x, yy, z, 'minecraft:bookshelf')
-# the spiral stair, climbing the wall from the floor to the gallery, landing on each balcony
-REV = 2.0
-def ramp_h(th):
-    t = ((th - DOOR_TH - 0.5) % (2 * math.pi)) / (2 * math.pi)
-    return t
-for x in range(W):
-    for z in range(D):
-        d = dist(x, z)
-        if not (RAMP_I - 0.3 <= d <= RAMP_I + 1.9): continue
-        th = ang(x, z)
-        base = ((th - DOOR_TH - 0.6) % (2 * math.pi)) / (2 * math.pi)
-        for lap in range(3):
-            f = (base + lap) / 2.6
-            if f > 1: continue
-            h = G + 1 + f * (GALLERY - G - 1)
-            y = int(h)
-            if y > GALLERY: continue
-            tx, tz = -math.sin(th), math.cos(th)
-            fdir = ('east' if tx > 0 else 'west') if abs(tx) > abs(tz) else ('south' if tz > 0 else 'north')
-            if y in BAL or y == GALLERY: continue
-            if h - y < 0.5: put(x, y, z, 'minecraft:stone_brick_stairs', {'facing': fdir, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
-            else: put(x, y, z, 'minecraft:stone_bricks')
-            if get(x, y - 1, z) == 'minecraft:air' and y - 1 > G: put(x, y - 1, z, 'minecraft:stone_brick_slab', {'type': 'top', 'waterlogged': 'false'})
-            for yy in range(y + 1, y + 4):   # headroom through the balconies above
-                if get(x, yy, z) in ('minecraft:spruce_planks', 'minecraft:dark_oak_planks', 'minecraft:bookshelf', 'minecraft:dark_oak_fence'): put(x, yy, z, 'minecraft:air')
+# the spiral stair, climbing the wall from the floor to the gallery: three flights, one up to each balcony and the last
+# to the gallery. Every step is one block higher than the last and one block further round - a real stair, never two
+# treads side by side at the same height - two blocks wide, each tread on solid stone, with a short landing at each
+# balcony before the next flight sets off.
+STEP_R = RAMP_I + 0.8              # the walking line, mid-tread
+STEP_A = 1.0 / STEP_R              # the angle one step takes along it
+def stair_cells():
+    """(x, z, th) of every cell the stair may use: the band hugging the inside of the balcony ring."""
+    for x in range(W):
+        for z in range(D):
+            d = dist(x, z)
+            if RAMP_I - 0.2 <= d <= RAMP_I + 1.8: yield x, z, ang(x, z)
+CELLS = list(stair_cells())
+floors = [G] + list(BAL) + [GALLERY]
+start = DOOR_TH + 0.6
+for fl in range(len(floors) - 1):
+    lo, hi = floors[fl], floors[fl + 1]
+    steps = hi - lo                 # the last step lands on the floor above
+    for x, z, th in CELLS:
+        k = int(((th - start) % (2 * math.pi)) / STEP_A)
+        if k >= steps: continue
+        y = lo + 1 + k
+        if y >= hi: continue
+        tx, tz = -math.sin(th), math.cos(th)
+        fdir = ('east' if tx > 0 else 'west') if abs(tx) > abs(tz) else ('south' if tz > 0 else 'north')
+        put(x, y, z, 'minecraft:stone_brick_stairs', {'facing': fdir, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+        if y - 1 > lo: put(x, y - 1, z, 'minecraft:stone_bricks')   # the tread stands on stone
+        for yy in range(y + 1, y + 4):   # headroom, cut through the balcony above
+            if get(x, yy, z) in ('minecraft:spruce_planks', 'minecraft:dark_oak_planks', 'minecraft:bookshelf', 'minecraft:dark_oak_fence', 'minecraft:stone_bricks'): put(x, yy, z, 'minecraft:air')
+    start = (start + steps * STEP_A + 0.35) % (2 * math.pi)   # a landing, then the next flight
 
 # ---------------------------------------------------------------- the ceremony at the heart of the hall
 # a stepped dais of black stone and gold: a wide first step, a chiselled ring, and the top where the altar stands,
