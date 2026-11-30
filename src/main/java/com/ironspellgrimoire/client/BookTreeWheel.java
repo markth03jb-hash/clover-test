@@ -129,26 +129,34 @@ public class BookTreeWheel extends Screen {
             title = BookTree.TREE[b];
             desc = "Let go here to open the tree" + (BookTreeClient.free() > 0 ? " - " + BookTreeClient.free() + " points to spend." : ".");
         }
-        if (title != null) caption(g, title, desc, cx, cy + (int) R + 10);
+        if (title != null) caption(g, title, desc, cx, cy, (int) R);
     }
 
     /** The name and words of what's under the cursor, on a dark plate so they never melt into the world or the bars:
      *  wrapped to a readable width, white with a shadow, and kept clear of the hotbar and the mana bar. */
-    private void caption(GuiGraphics g, String title, String desc, int cx, int want) {
+    private void caption(GuiGraphics g, String title, String desc, int cx, int cy, int R) {
+        String d = desc == null ? "" : desc;
+        // under the wheel when there's room above the hotbar and the mana bar; otherwise beside it, to the left
         int maxW = Math.min(g.guiWidth() - 24, 340);
-        List<net.minecraft.util.FormattedCharSequence> lines = font.split(net.minecraft.network.chat.Component.literal(desc == null ? "" : desc), maxW);
+        List<net.minecraft.util.FormattedCharSequence> lines = font.split(net.minecraft.network.chat.Component.literal(d), maxW);
+        int h = 12 + lines.size() * 10 + 6, top = cy + R + 10, mid = cx;
+        if (top + h > g.guiHeight() - 64) {
+            int side = cx - R - 14;
+            maxW = Math.max(60, Math.min(side - 8, 200));
+            lines = font.split(net.minecraft.network.chat.Component.literal(d), maxW);
+            h = 12 + lines.size() * 10 + 6;
+            mid = Math.max(maxW / 2 + 8, side - maxW / 2);
+            top = cy - h / 2;
+        }
         int w = font.width(title);
         for (var l : lines) w = Math.max(w, font.width(l));
-        int h = 12 + lines.size() * 10 + 6;
-        int top = want;
-        if (top + h > g.guiHeight() - 64) top = 6;   // no room under the wheel above the hotbar and the mana bar: at the top of the screen instead
-        int x0 = cx - w / 2 - 6, x1 = cx + w / 2 + 6;
+        int x0 = mid - w / 2 - 6, x1 = mid + w / 2 + 6;
         g.fill(x0, top - 3, x1, top + h - 3, 0xD80A0D14);
         g.fill(x0, top - 3, x1, top - 2, 0xFF6A7A8C);
         g.fill(x0, top + h - 4, x1, top + h - 3, 0xFF6A7A8C);
-        g.drawCenteredString(font, title, cx, top + 1, 0xFFFFFFFF);
+        g.drawCenteredString(font, title, mid, top + 1, 0xFFFFFFFF);
         int ly = top + 13;
-        for (var l : lines) { g.drawCenteredString(font, l, cx, ly, 0xFFE6ECF3); ly += 10; }
+        for (var l : lines) { g.drawCenteredString(font, l, mid, ly, 0xFFE6ECF3); ly += 10; }
     }
 
     private void pick() {
