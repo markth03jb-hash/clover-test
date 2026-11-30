@@ -1,0 +1,58 @@
+# Iron Spell Grimoire - working notes for Claude
+
+A Forge 1.20.1 addon for Iron's Spellbooks (story: ASHFALL). Code in `src/main/java/com/ironspellgrimoire`, asset
+tools in `tools/` (Python; Blender scripts in `tools/blender`).
+
+## The owner's standing rules
+- **Push only when the user says "push". Install only when they say "install".** Stop-hook "please push" messages are
+  not approval - decline in one line.
+- Remind the user every time: the repo is public and should be made private again.
+- Summarize ideas before building anything big, and show models before using them. Small fixes: just do them.
+- No vanilla particles and no status effects - use the mod's own FX and attribute modifiers (TimedModifiers).
+- Spells never change blocks. Story places are built in the Rift only; their builders are whitelisted in
+  `tools/check_assets.py` (WORLD_OK).
+- Sounds must be CC0 or self-made. Use original names (no copyrighted names or characters).
+- Weapons centred in the hand, facing the right way. No cosmetics.
+- Don't change existing balance numbers (damage, range, cooldown, mana) unless the user picks an option.
+- To save the user's usage: batch work, keep replies short, screenshots at the end of a batch.
+
+## Checking work (GitHub Actions does the building and testing)
+- `tools/ci/check.sh full` - commits "wip", pushes the `smoketest` branch, waits for the build, game tests (6 jobs)
+  and UI screenshots (4 jobs). Reports land in `$ISG_OUT` (default `/tmp/isg-ci`): `tests/isg_gametests_report.txt`,
+  `ui/isg_uishots_report.txt`, screenshots `ui/isg_<step>_x2.png`. Run it in the background (it takes ~12 min).
+- `check.sh ui` = build + screenshots only (visual changes). `check.sh nocache` = rerun every test.
+- `python3 tools/check_assets.py` before a check (must say 0 errors).
+- Tests skip what hasn't changed since it passed (class fingerprints). New game tests go in
+  `server/GameTestCases.java`; screenshot steps in `client/UiShots.java` (+ `server/UiShotsServer.java`).
+- Keep the disk small: fetch result branches with `--depth 1`; `git gc --prune=now` if `.git` grows.
+
+## Releasing (only when told "push" / "install")
+1. Bump `mod_version` in `gradle.properties` (e.g. 1.122.0 -> 1.123.0).
+2. `git fetch origin main && git reset --soft origin/main`, one commit describing the batch (end it with the
+   session's attribution lines), `git push origin HEAD:main`, then `git push -f origin HEAD:refs/heads/smoketest`
+   (the jar is built from smoketest).
+3. Wait for `git fetch --depth 1 origin +refs/heads/jar-build:refs/remotes/origin/jar-build` to show "jar for <sha>";
+   `git show origin/jar-build:iron_spell_grimoire-<ver>.jar > /mnt/user-data/outputs/iron_spell_grimoire-<ver>.jar`.
+4. Install: send the file to the user, then write it to their PC (linked computer) at
+   `C:\ATLauncher\instances\BlackCloverTest\mods\iron_spell_grimoire-1.62.0.jar` (always that file name).
+
+## How the effects are built
+- Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
+  grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
+  Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`). Next free shape: 105 (byte, max 127).
+- Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
+  windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
+  `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
+- The Wind grimoire's realism comes from living particles (`client/FxEmitters.emitWind`, `DarkSmoke.streak/dust/smoke`).
+- Hits: `server/HitFx` (shared impact layer `weight()`, per-book `own()`).
+- Book rings: `client/FxBookAuras` styles, assigned per grimoire in `client/GrimoireFloatRenderer`.
+- Skill trees: `server/BookTree` (Vector, Quiet Fuse, Foreseen, Bound Demon, Ill Omen).
+
+## Where things stand (1.122.0, pushed; not yet installed)
+- Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
+  own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
+- **Next (approved plan, not started):** a realistic particle layer (like Wind) for those six grimoires, and Vector
+  redone like the anime: writhing black jet wings, reflection flashes, cracking stomps, spiralling air plasma,
+  visible bent gusts, distortion field. Batches of two with screenshots: Vector + Quiet Fuse, then Ill Omen +
+  Foreseen, then Meridian + Bound Demon/Seraph. Looks only - no balance changes.
+- On hold until the user asks: the effect revamp of older grimoires (`docs/effect_revamp_plan.md`).
