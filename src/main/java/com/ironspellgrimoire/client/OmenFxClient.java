@@ -63,11 +63,14 @@ public final class OmenFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // living particles: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         for (int i = LIVE.size() - 1; i >= 0; i--) {
             L l = LIVE.get(i);
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, p, age);
             switch ((int) p.h) {
                 case 0 -> print(vc, m, n, cam, p, age, now);
                 case 1 -> splash(vc, m, n, cam, p, age);
@@ -85,6 +88,59 @@ public final class OmenFxClient {
                 case 13 -> sign(vc, m, n, cam, p, age, now);
                 default -> LIVE.remove(i);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ the living layer: particles with their own motion
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    /** Once a tick per effect: ink that drips and splashes, black smoke wisps, grit where things land (client/DarkSmoke). */
+    private static void emit(Minecraft mc, FxPacket p, double age) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        switch ((int) p.h) {
+            case 0 -> { if (r.nextInt(14) == 0) DarkSmoke.smoke(p.c.add(r.nextDouble(-0.15, 0.15), 0.05, r.nextDouble(-0.15, 0.15)), new Vec3(0, 0.02, 0), 0.18F, 18); }
+            case 1, 4 -> {   // ink thrown up and falling back in drops
+                if (!first) return;
+                for (int i = 0; i < 12; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.c.add(0, 0.2, 0), new Vec3(v.x * 0.2, r.nextDouble(0.2, 0.45), v.z * 0.2), (float) r.nextDouble(0.05, 0.1), r.nextInt(10, 18), 0.02F, 0.02F, 0.05F); }
+                for (int i = 0; i < 5; i++) DarkSmoke.smoke(p.c.add(rnd(r).scale(0.3)).add(0, 0.3, 0), new Vec3(0, 0.03, 0), 0.3F, r.nextInt(16, 26));
+            }
+            case 2 -> DarkSmoke.chip(p.c.add(p.u.subtract(p.c).scale(Math.min(1, age / Math.max(1, p.life - 2)))).add(0, Math.sin(Math.min(1, age / Math.max(1, p.life - 2)) * Math.PI) * 1.2, 0), new Vec3(0, 0, 0), 0.05F, 10, 0.05F, 0.07F, 0.2F);
+            case 3 -> { if (r.nextInt(5) == 0) DarkSmoke.smoke(p.c.add(0, 0.3, 0), new Vec3(r.nextDouble(-0.01, 0.01), 0.025, r.nextDouble(-0.01, 0.01)), 0.2F, 20); }
+            case 5 -> {   // each needle kicks up dirt where it sticks in
+                for (int i = 0; i < 7; i++) {
+                    double t0 = hash(p.a1 + i) * 6 + 4;
+                    if ((int) age != (int) t0) continue;
+                    double ox = (hash(p.a1 + i * 3) - 0.5) * 1.6, oz = (hash(p.a1 + i * 5) - 0.5) * 1.6;
+                    Vec3 g = p.c.add(ox, 0.05, oz);
+                    for (int k = 0; k < 4; k++) { Vec3 v = rnd(r); DarkSmoke.chip(g, new Vec3(v.x * 0.12, r.nextDouble(0.15, 0.3), v.z * 0.12), 0.06F, 12, 0.3F, 0.26F, 0.2F); }
+                    DarkSmoke.dust(g, new Vec3(0, 0.03, 0), 0.35F, 16);
+                }
+            }
+            case 9 -> {   // the Ledger's page lands: dust thrown out round it
+                double land = 13;
+                if ((int) age != (int) land) return;
+                for (int i = 0; i < 14; i++) { double a = i * TAU / 14; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(p.c.add(o.scale(0.6)).add(0, 0.1, 0), o.scale(0.35).add(0, 0.03, 0), 0.6F, r.nextInt(18, 28)); }
+                for (int i = 0; i < 8; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.c.add(0, 0.2, 0), new Vec3(v.x * 0.25, r.nextDouble(0.2, 0.4), v.z * 0.25), 0.08F, 14, 0.3F, 0.26F, 0.2F); }
+            }
+            case 10 -> {   // flakes of black falling slowly from the sigil overhead
+                Entity e = (int) p.v.x >= 0 ? mc.level.getEntity((int) p.v.x) : null;
+                if (e == null) return;
+                double a = r.nextDouble(TAU), rr = r.nextDouble(1, 5.5);
+                DarkSmoke.chip(e.position().add(Math.cos(a) * rr, 6, Math.sin(a) * rr), new Vec3(0, -0.02, 0), 0.07F, 40, 0.03F, 0.04F, 0.1F);
+            }
+            case 11 -> { if ((int) age == 2) for (int i = 0; i < 10; i++) { double a = i * TAU / 10; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(p.c.add(o.scale(0.4)).add(0, 0.1, 0), o.scale(0.3), 0.5F, 18); } }
+            case 12 -> { if (age < 8) DarkSmoke.smoke(p.c.add(rnd(r).scale(1.2)).add(0, 0.1, 0), new Vec3(0, 0.02, 0), 0.35F, 22); }
+            case 13 -> {   // a calamity's sign: the ground jolts - dust, stone, and black smoke rising off the sigil
+                double R = Math.max(1, p.r);
+                if (first) {
+                    for (int i = 0; i < 18; i++) { double a = i * TAU / 18; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(p.c.add(o.scale(R * 0.8)).add(0, 0.15, 0), o.scale(0.4).add(0, 0.03, 0), (float) (R * 0.25), r.nextInt(20, 30)); }
+                    for (int i = 0; i < 12; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.c.add(v.x * R * 0.6, 0.2, v.z * R * 0.6), new Vec3(v.x * 0.2, r.nextDouble(0.3, 0.6), v.z * 0.2), (float) r.nextDouble(0.08, 0.14), r.nextInt(14, 22), 0.25F, 0.22F, 0.2F); }
+                } else if (age < 14) DarkSmoke.smoke(p.c.add(rnd(r).scale(R * 0.7)).add(0, 0.1, 0), new Vec3(0, 0.04, 0), (float) (R * 0.2), r.nextInt(18, 28));
+            }
+            default -> {}
         }
     }
 
