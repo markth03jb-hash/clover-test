@@ -48,10 +48,10 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Book rings: `client/FxBookAuras` styles, assigned per grimoire in `client/GrimoireFloatRenderer`.
 - Skill trees: `server/BookTree` (Vector, Quiet Fuse, Foreseen, Bound Demon, Ill Omen).
 
-## Where things stand (1.122.0, pushed; not yet installed)
+## Where things stand (1.125.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
-- **Next (approved plan, not started):** a realistic particle layer (like Wind) for those six grimoires, and Vector
+- Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector
   redone like the anime: writhing black jet wings, reflection flashes, cracking stomps, spiralling air plasma,
   visible bent gusts, distortion field. Batches of two with screenshots: Vector + Quiet Fuse, then Ill Omen +
   Foreseen, then Meridian + Bound Demon/Seraph. Looks only - no balance changes.

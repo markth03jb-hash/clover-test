@@ -71,11 +71,14 @@ public final class BoundFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // living particles: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         for (int i = LIVE.size() - 1; i >= 0; i--) {
             L l = LIVE.get(i);
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, p, age);
             switch ((int) p.h) {
                 case 0 -> cut(vc, m, n, cam, p, age);
                 case 1 -> tear(vc, m, n, cam, p, age, now);
@@ -94,6 +97,86 @@ public final class BoundFxClient {
                 case 15 -> drift(vc, m, n, cam, p, age);
                 default -> LIVE.remove(i);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ the living layer: particles with their own motion
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    /** Once a tick per effect: black smoke curling off the demon's work, crimson embers, and salt - real grains that fall and heap. */
+    private static void emit(Minecraft mc, FxPacket p, double age) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        switch ((int) p.h) {
+            case 0 -> {   // a demon cut: black smoke peeling off the stroke, crimson embers from its edge
+                if (age > 3) return;
+                double R = p.r > 0 ? p.r : 2;
+                Vec3 f = p.d.normalize();
+                for (int i = 0; i < 3; i++) { Vec3 at = p.c.add(f.scale(R * r.nextDouble(0.3, 0.9))).add(rnd(r).scale(R * 0.45)); DarkSmoke.smoke(at, rnd(r).scale(0.02).add(0, 0.02, 0), 0.35F, r.nextInt(14, 22)); }
+                DarkSmoke.chip(p.c.add(f.scale(R * 0.6)).add(rnd(r).scale(R * 0.4)), rnd(r).scale(0.1), 0.04F, 12, CRIMSON[0], CRIMSON[1], CRIMSON[2]);
+            }
+            case 1 -> {   // Cursed Edge: the tear bleeds smoke and crimson sparks
+                if (age > p.life - 3) return;
+                double u = r.nextDouble();
+                Vec3 at = p.c.add(p.u.subtract(p.c).scale(u));
+                DarkSmoke.smoke(at.add(rnd(r).scale(0.2)), new Vec3(0, 0.02, 0), 0.3F, r.nextInt(14, 22));
+                if (r.nextInt(2) == 0) DarkSmoke.chip(at, rnd(r).scale(0.08).add(0, 0.05, 0), 0.04F, 12, EMBER[0], EMBER[1], EMBER[2]);
+            }
+            case 2 -> { if (age < p.life * 0.6) for (int i = 0; i < 2; i++) { Vec3 v = rnd(r); DarkSmoke.smoke(p.c.add(v.scale((p.r > 0 ? p.r : 2) * 0.5)).add(0, 0.3, 0), v.scale(0.04).add(0, 0.02, 0), 0.45F, r.nextInt(18, 28)); } }
+            case 3 -> {   // the clawed arm trails smoke from its knuckles
+                double ext = Math.min(1, age / 3);
+                Vec3 tip = p.c.add(p.u.subtract(p.c).scale(ext));
+                if (age < p.life - 4) DarkSmoke.smoke(tip.add(rnd(r).scale(0.3)), Vec3.ZERO, 0.35F, 16);
+                if ((int) age == 3) for (int i = 0; i < 6; i++) DarkSmoke.chip(tip, rnd(r).scale(0.15), 0.04F, 12, CRIMSON[0], CRIMSON[1], CRIMSON[2]);
+            }
+            case 6 -> {   // salt: grains shaken loose as it crusts over, falling and settling
+                if (age > 8) return;
+                Vec3 base = p.c;
+                if (p.v.x >= 0) { Entity e = mc.level.getEntity((int) p.v.x); if (e == null) return; base = e.position().add(0, e.getBbHeight() * 0.5, 0); }
+                for (int i = 0; i < (first ? 10 : 2); i++) DarkSmoke.chip(base.add(rnd(r).scale(0.4)), rnd(r).scale(0.08).add(0, 0.06, 0), (float) r.nextDouble(0.04, 0.08), r.nextInt(16, 26), SALT[0], SALT[1], SALT[2]);
+            }
+            case 7 -> { if (age < p.life - 2) { double u = r.nextDouble(); DarkSmoke.chip(p.c.add(p.u.subtract(p.c).scale(u)).add(rnd(r).scale(0.15)), p.u.subtract(p.c).normalize().scale(0.15), 0.04F, 8, CRIMSON[0], CRIMSON[1], CRIMSON[2]); } }
+            case 8 -> {   // possessed: black smoke climbing off the feet, crimson embers (fallen: salt dust)
+                Entity e = mc.level.getEntity((int) p.v.x);
+                if (e == null || e.isInvisible()) return;
+                boolean fallen = p.a0 > 0;
+                double a = r.nextDouble(TAU);
+                Vec3 at = e.position().add(Math.cos(a) * 0.8, 0.1, Math.sin(a) * 0.8);
+                if (fallen) { if (r.nextInt(2) == 0) DarkSmoke.chip(at.add(0, 0.6, 0), new Vec3(0, 0.02, 0), 0.04F, 18, SALT[0], SALT[1], SALT[2]); }
+                else {
+                    if (r.nextInt(2) == 0) DarkSmoke.smoke(at, new Vec3(0, 0.05, 0), 0.35F, r.nextInt(16, 24));
+                    if (r.nextInt(4) == 0) DarkSmoke.chip(at, new Vec3(r.nextDouble(-0.02, 0.02), r.nextDouble(0.08, 0.14), r.nextDouble(-0.02, 0.02)), 0.035F, 14, EMBER[0], EMBER[1], EMBER[2]);
+                }
+            }
+            case 10 -> {   // a judgment feather strikes: salt thrown up where it sticks
+                double fly = Math.max(1, p.r2 > 0 ? p.r2 : 4);
+                if ((int) age != (int) Math.ceil(fly)) return;
+                for (int i = 0; i < 6; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.u, new Vec3(v.x * 0.1, r.nextDouble(0.1, 0.25), v.z * 0.1), 0.05F, 16, SALT[0], SALT[1], SALT[2]); }
+            }
+            case 11 -> {   // Wing Cleave: black flakes torn off the leading feathers, a gust of grey along the sweep
+                if (age > 6) return;
+                Vec3 f = new Vec3(p.d.x, 0, p.d.z).normalize(), side = new Vec3(-f.z, 0, f.x);
+                double R = p.r > 0 ? p.r : 6, an = -1.9 + 3.8 * Math.min(1, age / 5);
+                Vec3 dir = f.scale(Math.cos(an)).add(side.scale(Math.sin(an)));
+                for (int i = 0; i < 4; i++) { Vec3 at = p.c.add(dir.scale(R * r.nextDouble(0.3, 1))); DarkSmoke.chip(at, new Vec3(-dir.z, 0, dir.x).scale(0.12).add(0, 0.03, 0), 0.06F, r.nextInt(18, 28), BLACK[0], BLACK[1], BLACK[2]); }
+                DarkSmoke.greySmoke(p.c.add(dir.scale(R * 0.7)), new Vec3(-dir.z, 0, dir.x).scale(0.08), 0.6F, 18, 0.6F);
+            }
+            case 12 -> {   // the Salt Lance bursts: grains and a white cloud
+                if ((int) age != 2) return;
+                for (int i = 0; i < 16; i++) DarkSmoke.chip(p.u, rnd(r).scale(r.nextDouble(0.15, 0.35)).add(0, 0.12, 0), (float) r.nextDouble(0.05, 0.1), r.nextInt(16, 26), SALT[0], SALT[1], SALT[2]);
+                for (int i = 0; i < 5; i++) DarkSmoke.greySmoke(p.u.add(rnd(r).scale(0.4)), rnd(r).scale(0.04), 0.6F, r.nextInt(18, 26), 0.9F);
+            }
+            case 13 -> { if (r.nextInt(2) == 0) { double a = r.nextDouble(TAU), R = r.nextDouble(0.5, Math.max(1, p.r)); DarkSmoke.streakTinted(p.c.add(Math.cos(a) * R, 0.1, Math.sin(a) * R), new Vec3(0, r.nextDouble(0.06, 0.12), 0), 0.04F, 12, GOLD[0], GOLD[1], GOLD[2]); } }
+            case 14 -> {   // the pillar lands: the ground jolts - dust, a white cloud of salt rolling out, grains raining back
+                double R = p.r > 0 ? p.r : 1.3;
+                if ((int) age == 3) {
+                    for (int i = 0; i < 22; i++) { double a = i * TAU / 22; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(p.c.add(o.scale(R)).add(0, 0.15, 0), o.scale(0.5).add(0, 0.03, 0), (float) (0.45 * R), r.nextInt(22, 32)); DarkSmoke.greySmoke(p.c.add(o.scale(R * 0.8)).add(0, 0.4, 0), o.scale(0.25), (float) (0.4 * R), r.nextInt(22, 32), 0.9F); }
+                    for (int i = 0; i < 26; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.c.add(v.x * R, 0.4, v.z * R), new Vec3(v.x * 0.3, r.nextDouble(0.3, 0.7), v.z * 0.3), (float) r.nextDouble(0.06, 0.13), r.nextInt(18, 30), SALT[0], SALT[1], SALT[2]); }
+                } else if (age > 3 && age < 20 && r.nextInt(2) == 0) DarkSmoke.chip(p.c.add(rnd(r).scale(R * 0.7)).add(0, 3, 0), new Vec3(0, -0.05, 0), 0.05F, 24, SALT[0], SALT[1], SALT[2]);
+            }
+            default -> {}
         }
     }
 
