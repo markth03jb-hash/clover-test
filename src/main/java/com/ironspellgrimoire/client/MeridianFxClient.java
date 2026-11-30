@@ -71,11 +71,14 @@ public final class MeridianFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // living particles: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         for (int i = LIVE.size() - 1; i >= 0; i--) {
             L l = LIVE.get(i);
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, p, age);
             switch ((int) p.h) {
                 case 0 -> star(m, cam, p.c, p.r, now, 1F, p.id);
                 case 1 -> flare(m, cam, p, age, now);
@@ -89,6 +92,73 @@ public final class MeridianFxClient {
                 case 9 -> hitFlare(m, cam, p, age);
                 default -> LIVE.remove(i);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ the living layer: particles with their own motion
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    /** Once a tick per effect: real fire licking off the sun, embers that rise and fall, heat-smoke and scorched dust. */
+    private static void emit(Minecraft mc, FxPacket p, double age) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        switch ((int) p.h) {
+            case 0 -> {   // the Hearth Star: tongues of flame off its rim, embers drifting up
+                double R = Math.max(0.3, p.r);
+                if (r.nextInt(2) == 0) { Vec3 o = rnd(r); DarkSmoke.flame(p.c.add(o.scale(R * 0.8)), o.scale(0.03).add(0, 0.03, 0), (float) (R * 0.45), r.nextInt(8, 14)); }
+                if (r.nextInt(3) == 0) DarkSmoke.emberSpark(p.c.add(rnd(r).scale(R)), new Vec3(r.nextDouble(-0.03, 0.03), r.nextDouble(0.03, 0.08), r.nextDouble(-0.03, 0.03)), 0.04F, r.nextInt(14, 24));
+            }
+            case 1 -> {   // Haughty Flare bursts: fire thrown out, sparks, a ring of scorched dust, smoke climbing after
+                double R = Math.max(1, p.r);
+                if (first) {
+                    for (int i = 0; i < 18; i++) { Vec3 v = rnd(r); DarkSmoke.flame(p.c.add(v.scale(0.3)), v.scale(r.nextDouble(0.15, 0.35) * R / 2), (float) r.nextDouble(0.5, 0.9), r.nextInt(10, 18)); }
+                    for (int i = 0; i < 24; i++) DarkSmoke.emberSpark(p.c, rnd(r).scale(r.nextDouble(0.3, 0.6)).add(0, 0.1, 0), 0.05F, r.nextInt(14, 26));
+                    for (int i = 0; i < 14; i++) { double a = i * TAU / 14; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(new Vec3(p.c.x, p.c.y - 0.8, p.c.z).add(o.scale(R * 0.5)), o.scale(0.35).add(0, 0.03, 0), (float) (0.3 * R), r.nextInt(18, 28)); }
+                } else if (age < 12 && r.nextInt(2) == 0) DarkSmoke.greySmoke(p.c.add(rnd(r).scale(R * 0.5)), new Vec3(0, 0.05, 0), (float) (0.4 * R), r.nextInt(20, 30), 0.25F);
+            }
+            case 2 -> {   // the solar arc sheds embers and fire along its leading edge
+                if (age > 5) return;
+                Vec3 d = p.d.normalize(), side = new Vec3(-d.z, 0, d.x);
+                double an = -1.75 + 3.5 * Math.min(1, age / 4.0), R = p.r;
+                Vec3 lead = p.c.add(d.scale(Math.cos(an) * R)).add(side.scale(Math.sin(an) * R));
+                for (int i = 0; i < 4; i++) DarkSmoke.emberSpark(lead.add(rnd(r).scale(0.3)), rnd(r).scale(0.08).add(0, 0.04, 0), 0.04F, r.nextInt(10, 18));
+                DarkSmoke.flame(lead, new Vec3(0, 0.04, 0), 0.4F, 9);
+            }
+            case 3 -> {   // Noonwave: low fire riding the heat fronts, heat-haze smoke rising off the scorched ground
+                if (age > 14) return;
+                Vec3 d = p.d.normalize(), side = new Vec3(-d.z, 0, d.x);
+                double q = Math.min(1, age / 10.0), rr = 0.8 + q * p.r;
+                for (int i = 0; i < 4; i++) {
+                    double a = r.nextDouble(-0.6, 0.6);
+                    Vec3 at = p.c.add(d.scale(Math.cos(a) * rr)).add(side.scale(Math.sin(a) * rr)).add(0, 0.15, 0);
+                    DarkSmoke.flame(at, d.scale(0.06).add(0, 0.04, 0), 0.45F, r.nextInt(8, 13));
+                    if (r.nextInt(3) == 0) DarkSmoke.greySmoke(at.add(0, 0.4, 0), new Vec3(0, 0.04, 0), 0.4F, 22, 0.3F);
+                }
+            }
+            case 4 -> {   // Lamplight: an ember tail in flight, a little fire-burst where it lands
+                Vec3 d = p.d.normalize();
+                double dist = Math.min(age * p.r, p.a0);
+                Vec3 c = p.c.add(d.scale(dist));
+                if (age * p.r < p.a0) { DarkSmoke.emberSpark(c, d.scale(-0.05).add(rnd(r).scale(0.03)), 0.04F, 12); if (r.nextInt(2) == 0) DarkSmoke.flame(c, Vec3.ZERO, 0.25F, 6); }
+                else if ((age - 1) * p.r < p.a0) for (int i = 0; i < 10; i++) DarkSmoke.emberSpark(c, rnd(r).scale(0.2).add(0, 0.1, 0), 0.04F, r.nextInt(10, 18));
+            }
+            case 5, 6, 7 -> {   // warmth on a body: embers rising off it (Zenith: off the ground round you too)
+                Entity e = (int) p.v.x >= 0 ? mc.level.getEntity((int) p.v.x) : null;
+                if (e == null || e.isInvisible()) return;
+                int k = (int) p.h;
+                if (r.nextInt(k == 7 ? 1 : 3) != 0) return;
+                double R = k == 7 ? r.nextDouble(0.8, 2.2) : 0.7, a = r.nextDouble(TAU);
+                Vec3 at = e.position().add(Math.cos(a) * R, k == 6 ? 0.9 : k == 5 ? 1.1 : 0.1, Math.sin(a) * R);
+                DarkSmoke.emberSpark(at, new Vec3(0, r.nextDouble(0.03, 0.07), 0), 0.035F, r.nextInt(16, 26));
+            }
+            case 8 -> {   // Zenith's dawn: the ground scorched in a ring, fire and smoke round the pillar of light
+                if (first) for (int i = 0; i < 20; i++) { double a = i * TAU / 20; Vec3 o = new Vec3(Math.cos(a), 0, Math.sin(a)); DarkSmoke.dust(p.c.add(o.scale(1.2)).add(0, 0.1, 0), o.scale(0.45).add(0, 0.03, 0), 0.7F, r.nextInt(20, 30)); DarkSmoke.flame(p.c.add(o.scale(0.9)), o.scale(0.12).add(0, 0.06, 0), 0.6F, r.nextInt(10, 16)); }
+                else if (age < 16 && r.nextInt(2) == 0) DarkSmoke.emberSpark(p.c.add(rnd(r).scale(1.0)), new Vec3(0, r.nextDouble(0.1, 0.25), 0), 0.05F, 20);
+            }
+            case 9 -> { if (first) { for (int i = 0; i < 10; i++) DarkSmoke.emberSpark(p.c, rnd(r).scale(r.nextDouble(0.15, 0.35)), 0.04F, r.nextInt(8, 14)); for (int i = 0; i < 3; i++) DarkSmoke.flame(p.c.add(rnd(r).scale(0.2)), rnd(r).scale(0.05), 0.4F, 8); } }
+            default -> {}
         }
     }
 
