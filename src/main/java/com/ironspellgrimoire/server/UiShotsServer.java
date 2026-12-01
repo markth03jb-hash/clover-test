@@ -606,7 +606,15 @@ public final class UiShotsServer {
         }
         if (which.charAt(0) == 'O') { omen(p, w); return; }
         if (which.charAt(0) == 'K' || which.charAt(0) == 'N') { edge(p, which.charAt(0) == 'K', w); return; }
-        if (which.charAt(0) == 'Y' && w.equals("storm")) { WindFx.spiritStorm(p, 10f); return; }
+        if (which.charAt(0) == 'Y' && w.equals("storm")) {
+            faceForward(p); WindFx.spiritStorm(p, 10f);
+            // turn away so the shot sees the storm from the side, not end-on down its own axis
+            AstaFx.later(23, () -> {   // after the release (WindFx.STORM_RELEASE = 21)
+                p.setYRot(-70); p.setYHeadRot(-70); p.setYBodyRot(-70); p.setXRot(10);
+                p.connection.teleport(p.getX() - 4, p.getY(), p.getZ() + 2, -70, 10);
+            });
+            return;
+        }
         if ("XQF".indexOf(which.charAt(0)) >= 0) { trio(p, w); return; }
         if (which.charAt(0) == 'B') { bound(p, w); return; }
         switch (w) {

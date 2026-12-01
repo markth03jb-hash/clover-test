@@ -907,8 +907,8 @@ public final class UiShots {
         // the Wind and Meridian Grimoires: their trees and wheels (server/SkyTrees), and the reworked Spirit Storm
         steps.add(new Step("wd_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "g2"; onServer(p -> UiShotsServer.element(p, "Y:tree")); }, 14, false));
         steps.add(new Step("wd_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 3; mc.setScreen(new BookTreeWheel()); }, 8, false));
-        steps.add(new Step("wd_storm", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "Y:storm")); }, 30, true));
-        steps.add(new Step("wd_storm_late", () -> {}, 8, true));
+        steps.add(new Step("wd_storm", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "Y:storm")); }, 32, true));
+        steps.add(new Step("wd_storm_late", () -> {}, 14, true));
         steps.add(new Step("mr_tree", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); BookTreeScreen.forceHover = "d2"; onServer(p -> UiShotsServer.element(p, "M:tree")); }, 14, false));
         steps.add(new Step("mr_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 0; mc.setScreen(new BookTreeWheel()); }, 8, false));
         steps.add(new Step("mr_wheel_done", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; }, 4, true));
