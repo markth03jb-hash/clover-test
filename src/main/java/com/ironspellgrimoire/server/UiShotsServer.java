@@ -57,7 +57,6 @@ public final class UiShotsServer {
         }
     }
     public static void altar(ServerPlayer p) { AltarMenu.open(p, p.blockPosition()); }
-    public static void library(ServerPlayer p) { GrimoireLibrary.open(p); }
     public static void waypoints(ServerPlayer p) { Waypoints.open(p); }
     public static ItemStack book(ServerPlayer p) {
         for (ItemStack s : p.getInventory().items) if (GrimoireMastery.bookOf(s) != null) return s;
@@ -596,6 +595,32 @@ public final class UiShotsServer {
             case "clear" -> { for (var old : sl.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) old.discard(); }
             default -> {}
         }
+    }
+
+    /** The Grimoire Tower, placed far out from the pictures' spot, and looked at (client/UiShots twr_*). */
+    private static net.minecraft.world.phys.Vec3 towerBack;
+    private static net.minecraft.core.BlockPos towerAt;
+    public static void tower(ServerPlayer p, String w) {
+        ServerLevel sl = p.serverLevel();
+        switch (w) {
+            case "place" -> {
+                towerBack = p.position();
+                int gy = p.getBlockY() - 1;
+                towerAt = new net.minecraft.core.BlockPos(p.getBlockX() + 300, gy - 6, p.getBlockZ());
+                var t = sl.getStructureManager().get(new net.minecraft.resources.ResourceLocation(com.ironspellgrimoire.IronSpellGrimoire.MODID, "grimoire_tower")).orElse(null);
+                if (t != null) t.placeInWorld(sl, towerAt, towerAt, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), sl.random, 2);
+                look(p, towerAt.getX() + 16.5, gy + 9, towerAt.getZ() + 16.5 + 40, 180, -12);
+            }
+            case "hall" -> look(p, towerAt.getX() + 16.5, towerAt.getY() + 7, towerAt.getZ() + 16.5 + 8, 180, -18);
+            case "ladder" -> look(p, towerAt.getX() + 16.5 - 4, towerAt.getY() + 7, towerAt.getZ() + 16.5, 90, -20);
+            case "top" -> look(p, towerAt.getX() + 16.5 + 3, towerAt.getY() + 35, towerAt.getZ() + 16.5 + 3, 135, 45);
+            default -> { if (towerBack != null) look(p, towerBack.x, towerBack.y, towerBack.z, 0, 0); }
+        }
+    }
+
+    private static void look(ServerPlayer p, double x, double y, double z, float yaw, float pitch) {
+        p.setYRot(yaw); p.setYHeadRot(yaw); p.setYBodyRot(yaw); p.setXRot(pitch);
+        p.connection.teleport(x, y, z, yaw, pitch);
     }
 
     static void elementCast(ServerPlayer p, String which, String w) {
