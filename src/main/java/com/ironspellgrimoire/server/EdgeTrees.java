@@ -37,7 +37,7 @@ import net.minecraftforge.fml.common.Mod;
  * <ul>
  *   <li>The Anti-Magic Edge (Black Grimoire): grows with the harm its pages cut into the world. Its blows leave black
  *       flakes of anti-magic in what they hit (8% more from your pages for 3 s); the Blade, Anti-Magic and Instinct
- *       branches; the G wheel: Sword Call (always), Black Divergence, Null Ward, Falling Cleave.</li>
+ *       branches; the G wheel: Sword Call (always), Black Divergence, Null Ward, Black Leap - none of them strikes.</li>
  *   <li>The Night Path (Dark Grimoire): grows with the harm dealt from the dark. What its pages cut stays shrouded for
  *       3 s; the Cuts, Darkness and Senses branches; the G wheel: Dark Cloak (always), Shadow Step, Void Grip, Night
  *       Fall.</li>
@@ -354,12 +354,10 @@ public final class EdgeTrees {
                     fx(sl, 0, p.getEyePosition().add(flat.scale(0.8)), Vec3.ZERO, 1f, 6);
                     return true;
                 }
-                case 1 -> {   // Black Divergence: a straight dash, cutting everything you pass through
+                case 1 -> {   // Black Divergence: a straight dash, straight through foes (utility - it cuts nothing)
                     Vec3 from = p.position(), want = from.add(flat.scale(8));
                     var hit = sl.clip(new ClipContext(from.add(0, 0.5, 0), want.add(0, 0.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                     Vec3 to = hit.getType() == HitResult.Type.MISS ? want : hit.getLocation().subtract(flat.scale(0.6)).add(0, -0.5, 0);
-                    AABB lane = new AABB(from, to).inflate(1.2, 1, 1.2);
-                    for (LivingEntity t : enemies(sl, p, lane)) { t.invulnerableTime = 0; AstaFx.damage(p, t, 8f, "black_divergence"); }
                     p.connection.teleport(to.x, to.y, to.z, p.getYRot(), p.getXRot());
                     p.resetFallDistance();
                     fx(sl, 2, from.add(0, 1, 0), to.add(0, 1, 0), 1.2f, 14);
@@ -373,18 +371,24 @@ public final class EdgeTrees {
                     sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 1.4f);
                     return true;
                 }
-                default -> {   // Falling Cleave: up, then down blade first
-                    p.setDeltaMovement(flat.scale(0.4).add(0, 1.1, 0)); p.hurtMarked = true;
+                default -> {   // Black Leap: up high, and down without a scratch - foes where you land thrown back (no harm)
+                    p.setDeltaMovement(flat.scale(0.6).add(0, 1.35, 0)); p.hurtMarked = true;
                     sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1f, 0.6f);
-                    AstaFx.later(8, () -> { if (p.isAlive()) { p.setDeltaMovement(0, -2.2, 0); p.hurtMarked = true; } });
-                    AstaFx.later(14, () -> {
-                        if (!p.isAlive()) return;
-                        Vec3 at = p.position();
+                    fx(sl, 2, p.position().add(0, 1, 0), p.position().add(0, 4, 0), 0.8f, 10);
+                    final boolean[] landed = {false};
+                    for (int t = 4; t <= 80; t++) AstaFx.later(t, () -> {
+                        if (landed[0] || !p.isAlive()) return;
                         p.resetFallDistance();
-                        for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(4, 2, 4))) { t.invulnerableTime = 0; AstaFx.damage(p, t, 10f, "falling_cleave"); }
+                        if (!p.onGround()) return;
+                        landed[0] = true;
+                        Vec3 at = p.position();
+                        for (LivingEntity e : enemies(sl, p, p.getBoundingBox().inflate(4, 2, 4))) {
+                            Vec3 d = e.position().subtract(at).multiply(1, 0, 1);
+                            if (d.lengthSqr() > 1e-4) Kit.push(e, d.normalize(), 1.2, 0.35);
+                        }
                         fx(sl, 1, at, flat, 4f, 4);
-                        FxSend.shake(sl, at, 0.6f, 8, 20);
-                        sl.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.7f, 0.7f);
+                        FxSend.shake(sl, at, 0.4f, 6, 16);
+                        sl.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.5f, 0.9f);
                     });
                     return true;
                 }

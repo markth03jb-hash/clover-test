@@ -84,6 +84,8 @@ public final class MeridianFx {
         long lastCombat = -1000, zenithUntil, borrowDay = -1, coalUntil, starUntil, lastVoice = -10000;
         boolean borrowed, wasDay, init;
         int pages = -1;   // which pages the book holds: 0 day, 1 night (-1 not yet set)
+        int eclipse = -1;   // Turn the Page (server/SkyTrees): the pages it forces, 0 day or 1 night (-1 none)
+        long eclipseUntil, glowUntil;
         double lastDist = -1;
         Vec3 star, starDir = Vec3.ZERO;
         float starSize;
@@ -121,7 +123,7 @@ public final class MeridianFx {
     /** The Sun Meter: 0 to 1.25 (the extra from fighting in daylight). In Zenith, at least full. */
     public static float meter(Player p) {
         State s = st(p);
-        float m = Math.min(1.25f, base(p) + s.climb);
+        float m = Math.min(1.25f, base(p) + s.climb + (s.glowUntil > p.level().getGameTime() ? 0.3f : 0f));   // (Sun Gift: +30%)
         return zenith(p) ? Math.max(1f, m) : m;
     }
 
@@ -145,8 +147,16 @@ public final class MeridianFx {
     }
 
     // the pages' gates
-    public static boolean canDay(Player p) { return meter(p) >= 0.1f || zenith(p); }
-    public static boolean canNight(Player p) { return sun(p.level()) <= 0.5f; }
+    public static boolean canDay(Player p) { return meter(p) >= 0.1f || zenith(p) || eclipsed(p) == 0; }
+    public static boolean canNight(Player p) { return sun(p.level()) <= 0.5f || eclipsed(p) == 1; }
+
+    /** Turn the Page (server/SkyTrees): the pages forced on the book for now - 0 day, 1 night, -1 none. */
+    public static int eclipsed(Player p) { State s = st(p); return s.eclipseUntil > p.level().getGameTime() ? s.eclipse : -1; }
+    /** Which pages the book holds now: 0 day, 1 night. */
+    public static int pages(Player p) { return Math.max(0, st(p).pages); }
+    public static void eclipse(Player p, int pages, int ticks) { State s = st(p); s.eclipse = pages; s.eclipseUntil = p.level().getGameTime() + ticks; }
+    public static void glow(Player p, int ticks) { st(p).glowUntil = p.level().getGameTime() + ticks; }
+    public static void gather(Player p, float amount) { State s = st(p); s.climb = Math.min(0.25f, s.climb + amount); }
     public static boolean canZenith(Player p) { return !zenith(p) && (noonWindow(p) || st(p).borrowDay != today(p.level())); }
 
     // ================================================================== the voice: humble by night, proud by day
@@ -241,7 +251,8 @@ public final class MeridianFx {
         if (!day && s.wasDay) say(p, DUSK, true);
         s.wasDay = day;
         // the book turns its own pages with the sun: day pages while it's up, night pages once it's low
-        int want = zenith(p) ? 0 : sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;   // (Zenith Unbound - Borrowed Noon too - brings the day pages back)
+        int forced = eclipsed(p);
+        int want = forced >= 0 ? forced : zenith(p) ? 0 : sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;   // (Zenith Unbound - Borrowed Noon too - brings the day pages back)
         if (want != s.pages) {
             boolean first = s.pages < 0;
             if (turnPages(p, want == 1) || first) {
@@ -252,6 +263,7 @@ public final class MeridianFx {
                     if (want == 1) { f.v = new Vec3(p.getId(), 0, 0); f.a0 = 1; }
                     send(sl, f);
                     play(sl, p.position(), "meridian_dawn", 0.8f, want == 1 ? 0.7f : 1f);
+                    SkyTrees.pagesTurned(p);
                 }
             }
             s.pages = want;
@@ -611,7 +623,7 @@ public final class MeridianFx {
             say(p, NOON, true);
         }
         int len = noon ? ZENITH_TICKS : BORROW_TICKS;
-        s.zenithUntil = now + len;
+        s.zenithUntil = now + len + SkyTrees.zenithBonus(p);   // (Endless Noon: longer)
         ModeHud.show(p, "zenith_unbound", len);
         s.climb = 0.25f;
         TimedModifiers.apply(p, Attributes.ATTACK_DAMAGE, ZENITH_DMG, "Zenith", noon ? 0.6 : 0.8, AttributeModifier.Operation.MULTIPLY_TOTAL, len);

@@ -57,11 +57,11 @@ public final class BookTree {
                 || s.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO);
     }
 
-    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4, BLACK = 5, DARK = 6;
+    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4, BLACK = 5, DARK = 6, WIND = 7, MERIDIAN = 8, OVERDRIVE = 9, WEATHER = 10;
     public static final int STAT = 0, PASSIVE = 1, SKILL = 2, WHEEL = 3, KEY = 4, ROOT = 5;
     public static final int MAX_LEVEL = 30, RESPEC_TICKS = 6000;
-    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck", "The Anti-Magic Edge", "The Night Path"};
-    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called", "Harm cut into the world", "Harm dealt from the dark"};
+    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck", "The Anti-Magic Edge", "The Night Path", "The Gale Road", "The Sun's Arc", "The Heartbeat Path", "The Forecast"};
+    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called", "Harm cut into the world", "Harm dealt from the dark", "Harm carried on the wind", "Harm dealt by the sun", "Harm dealt at speed", "Harm dealt by your sky"};
 
     /** One node: where it sits on the board (x 0-8, y 0-7), what it needs (any one of), its ranks and cost a rank,
      *  what kind it is, its words, its icon (a spell icon, or "" for a drawn glyph), and the keystone it excludes. */
@@ -74,7 +74,7 @@ public final class BookTree {
         return new Node(id, x, y, req.split("\\|"), 1, 3, KEY, name, desc, "", excl);
     }
 
-    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark());
+    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark(), wind(), meridian(), overdrive(), weather());
 
     // ------------------------------------------------------------------ the Vector Field
     private static List<Node> vector() {
@@ -345,9 +345,9 @@ public final class BookTree {
         l.add(n("i4", 7, 3, "i2|i3", 1, 2, PASSIVE, "Last Breath of Ki", "Fall under 30% health and your ki surges: +25% speed for 5 s (once every 30 s).", ""));
         l.add(n("i5", 7, 4, "i4", 1, 2, SKILL, "Marked Prey", "Whatever Ki Sense marks takes 15% more from your pages while it glows.", "ki_sense"));
         // the G wheel
-        l.add(n("w1", 1, 5, "b4", 1, 2, WHEEL, "Black Divergence", "G wheel: a straight dash of 8 blocks, cutting everything you pass through.", "black_divergence"));
+        l.add(n("w1", 1, 5, "b4", 1, 2, WHEEL, "Black Divergence", "G wheel: a straight dash of 8 blocks, straight through foes.", "black_divergence"));
         l.add(n("w2", 4, 5, "a4", 1, 2, WHEEL, "Null Ward", "G wheel: for 3 s every projectile that reaches you crumbles, and spells hit you half as hard.", "null_ward"));
-        l.add(n("w3", 7, 5, "i4", 1, 2, WHEEL, "Falling Cleave", "G wheel: leap up and come down blade first - 10 damage to everything within 4 where you land.", "falling_cleave"));
+        l.add(n("w3", 7, 5, "i4", 1, 2, WHEEL, "Black Leap", "G wheel: leap high and land without a scratch - foes within 4 of where you land are thrown back.", "falling_cleave"));
         // keystones
         l.add(k("K1", 1, 6, "b5|w1", "K2", "Berserker Edge", "Your pages cut 20% harder - but you take 10% more from everything."));
         l.add(k("K2", 3, 6, "b5|a5", "K1", "Calm Blade", "Blows on you land 15% softer - but your pages cut 10% softer."));
@@ -390,6 +390,142 @@ public final class BookTree {
         return l;
     }
 
+    // ------------------------------------------------------------------ the Gale Road (Wind Grimoire)
+    private static List<Node> wind() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Tailwind", "Every blow of this book's pages puts the wind at your back: +5% speed for 3 s, up to three times over.", "sylphs_breath"));
+        // Blades
+        l.add(n("g1", 1, 1, "root", 3, 1, STAT, "Sharper Gusts", "+5% damage from this book's pages, per rank.", ""));
+        l.add(n("g2", 0, 2, "g1", 1, 2, SKILL, "Second Shower", "Wind Blade Shower's blades come round again: what they cut is cut once more, 0.3 s later, at 30%.", "wind_blade_shower"));
+        l.add(n("g3", 2, 2, "g1", 1, 2, SKILL, "Hungry Fang", "Tornado Fang cuts 25% harder.", "tornado_fang"));
+        l.add(n("g4", 1, 3, "g2|g3", 1, 2, PASSIVE, "Cutting Wind", "Your page blows strip 2 armour from what they hit, for 4 s.", ""));
+        l.add(n("g5", 1, 4, "g4", 1, 2, SKILL, "Euros Pierces", "Spirit of Euros strikes 30% harder.", "spirit_of_euros"));
+        // Spirits
+        l.add(n("s1", 4, 1, "root", 2, 1, STAT, "Sylph's Grace", "+20 maximum mana while this book is worn, per rank.", ""));
+        l.add(n("s2", 3, 2, "s1", 1, 2, SKILL, "Zephyr's Edge", "Spirit of Zephyr cuts 25% harder.", "spirit_of_zephyr"));
+        l.add(n("s3", 5, 2, "s1", 1, 2, PASSIVE, "Riding the Wind", "In Spirit Dive, your pages strike 15% harder.", "spirit_dive"));
+        l.add(n("s4", 4, 3, "s2|s3", 1, 2, SKILL, "Boreas' Return", "Spirit of Boreas's halberds slow what they hit by 30% for 2 s.", "spirit_of_boreas"));
+        l.add(n("s5", 4, 4, "s4", 1, 2, SKILL, "Eye of the Storm", "Spirit Storm gives you back 1 health for every blow it lands.", "spirit_storm"));
+        // Air
+        l.add(n("a1", 7, 1, "root", 2, 1, STAT, "Light Step", "+5% speed while this book is worn, per rank.", ""));
+        l.add(n("a2", 6, 2, "a1", 1, 2, PASSIVE, "Gust Guard", "Arrows and other projectiles hit you 20% softer.", ""));
+        l.add(n("a3", 8, 2, "a1", 1, 2, SKILL, "Hushed Return", "Spirit's Hushed Dance also gives you +30% speed for 2 s.", "hushed_dance"));
+        l.add(n("a4", 7, 3, "a2|a3", 1, 2, PASSIVE, "Pushback", "A blow struck at you up close throws its striker back on the wind (once every 3 s).", ""));
+        l.add(n("a5", 7, 4, "a4", 1, 2, PASSIVE, "Mana on the Wind", "Each page blow gives you 2 mana back.", ""));
+        // the G wheel: ways to move and to keep clear - none of them strikes
+        l.add(n("w1", 1, 5, "g4", 1, 2, WHEEL, "Updraft", "G wheel: the wind lifts you high into the air, and you drift down light as a leaf.", "wind_updraft"));
+        l.add(n("w2", 4, 5, "s4", 1, 2, WHEEL, "Crosswind", "G wheel: a gust that blows every foe within 8 blocks away from you.", "wind_crosswind"));
+        l.add(n("w3", 7, 5, "a4", 1, 2, WHEEL, "Sylph Ward", "G wheel: 4 s of wind round you - projectiles that reach you are torn apart, and whoever strikes you up close is thrown back.", "wind_shelter"));
+        // keystones
+        l.add(k("K1", 1, 6, "g5|w1", "K2", "Gale Force", "Your pages strike 15% harder - but you take 10% more from everything."));
+        l.add(k("K2", 3, 6, "g5|s5", "K1", "Calm Air", "While your mana is above half, blows on you land 15% softer."));
+        l.add(k("K3", 5, 6, "s5|a5", "K4", "Storm Caller", "Spirit Storm strikes 30% harder."));
+        l.add(k("K4", 7, 6, "a5|w3", "K3", "Wind Body", "In Spirit Dive, blows on you land 20% softer."));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ the Sun's Arc (Meridian Grimoire)
+    private static List<Node> meridian() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Gather Light", "Every blow of this book's pages gathers a little light: your sun meter climbs 2%.", "hearth_star"));
+        // Day
+        l.add(n("d1", 1, 1, "root", 3, 1, STAT, "Brighter Day", "+5% damage from the day pages, per rank.", ""));
+        l.add(n("d2", 0, 2, "d1", 1, 2, SKILL, "Twin Stars", "Hearth Star bursts twice: a second, smaller burst 0.5 s after the first, at 40%.", "hearth_star"));
+        l.add(n("d3", 2, 2, "d1", 1, 2, SKILL, "Reaver's Arc", "The Dayreaver's blows strike 10% harder and set what they hit alight.", "call_dayreaver"));
+        l.add(n("d4", 1, 3, "d2|d3", 1, 2, PASSIVE, "Noon Heat", "While your sun meter is at 90% or more, your pages strike 15% harder.", ""));
+        l.add(n("d5", 1, 4, "d4", 1, 2, SKILL, "Flare Shards", "Haughty Flare throws off embers: each foe it hits sends one into another foe within 6, for 3 damage.", "haughty_flare"));
+        // Night
+        l.add(n("n1", 7, 1, "root", 3, 1, STAT, "Deeper Night", "+5% damage from the night pages, per rank.", ""));
+        l.add(n("n2", 6, 2, "n1", 1, 2, SKILL, "Long Lamp", "Lamplight strikes 25% harder.", "lamplight"));
+        l.add(n("n3", 8, 2, "n1", 1, 2, SKILL, "Warm Mend", "Warm Hands heals you 3 more.", "warm_hands"));
+        l.add(n("n4", 7, 3, "n2|n3", 1, 2, PASSIVE, "Ember Ward", "While the book holds its night pages, blows on you land 10% softer.", ""));
+        l.add(n("n5", 7, 4, "n4", 1, 2, SKILL, "Coal's Last Word", "Every blow of Last Coal gives you 10 mana back.", "last_coal"));
+        // Horizon
+        l.add(n("h1", 4, 1, "root", 2, 1, STAT, "Sunlit Body", "+2 maximum health while this book is worn, per rank.", ""));
+        l.add(n("h2", 3, 2, "h1", 1, 2, PASSIVE, "Dawn Rush", "When the book turns its pages - at dawn, at dusk - you get +20% speed for 10 s.", ""));
+        l.add(n("h3", 5, 2, "h1", 1, 2, SKILL, "Zenith's Reach", "Zenith Unbound strikes 25% harder.", "zenith_unbound"));
+        l.add(n("h4", 4, 3, "h2|h3", 1, 2, PASSIVE, "Afterglow", "For 5 s after a page fells a foe, your pages strike 10% harder.", ""));
+        l.add(n("h5", 4, 4, "h4", 1, 2, PASSIVE, "Solar Wind", "Your page blows push what they hit back a little.", ""));
+        // the G wheel: ways to move, mend and turn the day - none of them strikes
+        l.add(n("w1", 1, 5, "d4", 1, 2, WHEEL, "Solar Step", "G wheel: a dash of 6 blocks on a trail of light.", "sun_step"));
+        l.add(n("w2", 4, 5, "h4", 1, 2, WHEEL, "Morning Light", "G wheel: soft light mends you - 4 health over 4 s, and +20% speed while it lasts.", "sun_morning"));
+        l.add(n("w3", 7, 5, "n4", 1, 2, WHEEL, "Sun Gift", "G wheel: your sun meter is 30% higher for 20 s.", "sun_glow"));
+        // keystones
+        l.add(k("K1", 1, 6, "d5|w1", "K2", "Day's Champion", "The day pages strike 20% harder - the night pages 10% softer."));
+        l.add(k("K2", 3, 6, "d5|h5", "K1", "Night's Keeper", "The night pages strike 20% harder - the day pages 10% softer."));
+        l.add(k("K3", 5, 6, "h5|n5", "K4", "Endless Noon", "Zenith Unbound lasts 10 s longer."));
+        l.add(k("K4", 7, 6, "n5|w3", "K3", "Long Dusk", "The night pages strike 15% harder."));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ the Heartbeat Path (Overdrive Grimoire)
+    private static List<Node> overdrive() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Racing Heart", "Every blow of this book's pages beats your heart 1 bpm faster still.", "heartbeat"));
+        // Draw
+        l.add(n("d1", 1, 1, "root", 3, 1, STAT, "Keen Edge", "+5% damage from this book's pages, per rank.", ""));
+        l.add(n("d2", 0, 2, "d1", 1, 2, SKILL, "Thunderclap Echo", "Thunderclap Draw cuts 25% harder.", "pulse_cut"));
+        l.add(n("d3", 2, 2, "d1", 1, 2, SKILL, "Deep Flatline", "Flatline runs 25% harder.", "flatline"));
+        l.add(n("d4", 1, 3, "d2|d3", 1, 2, PASSIVE, "Fast Hands", "+10% attack speed while the Heartline is in your hand.", ""));
+        l.add(n("d5", 1, 4, "d4", 1, 2, SKILL, "Ribbon Snap", "Ribbon Bind's pull ends in a second cut, at 40%.", "ribbon_bind"));
+        // Pulse
+        l.add(n("p1", 4, 1, "root", 2, 1, STAT, "Strong Heart", "+2 maximum health while this book is worn, per rank.", ""));
+        l.add(n("p2", 3, 2, "p1", 1, 2, PASSIVE, "Quick Blood", "Your heart climbs 25% faster.", ""));
+        l.add(n("p3", 5, 2, "p1", 1, 2, PASSIVE, "Running Hot", "While you're Hot or past it, your pages strike 10% harder still.", ""));
+        l.add(n("p4", 4, 3, "p2|p3", 1, 2, PASSIVE, "Trained Heart", "The Redline strains you every 4 s instead of every 2.", ""));
+        l.add(n("p5", 4, 4, "p4", 1, 2, SKILL, "Tachy Storm", "Tachycardia cuts 20% harder.", "tachycardia"));
+        // Survive
+        l.add(n("s1", 7, 1, "root", 2, 1, STAT, "Endurance", "+5% speed while this book is worn, per rank.", ""));
+        l.add(n("s2", 6, 2, "s1", 1, 2, SKILL, "Deep Breath", "Second Wind heals you 3 more.", "second_wind"));
+        l.add(n("s3", 8, 2, "s1", 1, 2, SKILL, "Long Read", "Read the Pulse waits 5 s for the attack instead of 3.", "heartbeat"));
+        l.add(n("s4", 7, 3, "s2|s3", 1, 2, PASSIVE, "Quick Recovery", "When you collapse, it lasts half as long.", ""));
+        l.add(n("s5", 7, 4, "s4", 1, 2, PASSIVE, "Blood Rush", "Each page blow gives you 2 mana back.", ""));
+        // the G wheel: ways to move and steady yourself - none of them strikes
+        l.add(n("w1", 1, 5, "d4", 1, 2, WHEEL, "Sheathe", "G wheel: sheathe the blade and spring 5 blocks back.", "od_sheathe"));
+        l.add(n("w2", 4, 5, "p4", 1, 2, WHEEL, "Breathe", "G wheel: one long breath - your heart drops 30 bpm at once.", "od_breathe"));
+        l.add(n("w3", 7, 5, "s4", 1, 2, WHEEL, "Pulse Sense", "G wheel: for 6 s you hear every heart within 20 - each foe's beat shows over it, and you move 10% quicker.", "od_sense"));
+        // keystones
+        l.add(k("K1", 1, 6, "d5|w1", "K2", "Iron Heart", "The Redline never strains you - but your heart can't climb past 210."));
+        l.add(k("K2", 3, 6, "d5|p5", "K1", "Steady Hand", "While the Heartline is in your hand, you can't be knocked back."));
+        l.add(k("K3", 5, 6, "p5|s5", "K4", "Flatliner", "Final Beat keeps 40% of the heart rate it spends."));
+        l.add(k("K4", 7, 6, "s5|w3", "K3", "Afterimage", "Adrenaline Rush leaves an afterimage where you stood: the next attack on you in 3 s strikes it instead."));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ the Forecast (Weather Grimoire)
+    private static List<Node> weather() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Your Own Sky", "Every blow of this book's pages gives you 1 mana back.", "rainbow"));
+        // Sky
+        l.add(n("k1", 1, 1, "root", 3, 1, STAT, "Harder Sky", "+5% damage from Sunbeam, Thunderclap and Hailstorm, per rank.", ""));
+        l.add(n("k2", 0, 2, "k1", 1, 2, SKILL, "Burning Ray", "Sunbeam burns 25% harder.", "sunbeam"));
+        l.add(n("k3", 2, 2, "k1", 1, 2, SKILL, "Split Bolt", "Thunderclap strikes 25% harder.", "thunder_strike"));
+        l.add(n("k4", 1, 3, "k2|k3", 1, 2, SKILL, "Heavy Hail", "Hailstorm hammers 25% harder.", "hailstorm"));
+        l.add(n("k5", 1, 4, "k4", 1, 2, PASSIVE, "Open Sky", "While your forecast is Sun or Storm, your pages strike 10% harder.", ""));
+        // Front
+        l.add(n("f1", 4, 1, "root", 3, 1, STAT, "Pressure Front", "+5% damage from Downpour, Gale and Cyclone, per rank.", ""));
+        l.add(n("f2", 3, 2, "f1", 1, 2, SKILL, "Soaking Rain", "Downpour strikes 25% harder.", "downpour"));
+        l.add(n("f3", 5, 2, "f1", 1, 2, SKILL, "Strong Gale", "Gale strikes 25% harder.", "gale"));
+        l.add(n("f4", 4, 3, "f2|f3", 1, 2, SKILL, "Wide Cyclone", "Cyclone strikes 25% harder.", "cyclone"));
+        l.add(n("f5", 4, 4, "f4", 1, 2, SKILL, "Thick Fog", "Inside your Fog Bank, blows on you land a further 10% softer.", "fog_bank"));
+        // Climate
+        l.add(n("c1", 7, 1, "root", 2, 1, STAT, "Weathered", "+2 maximum health while this book is worn, per rank.", ""));
+        l.add(n("c2", 6, 2, "c1", 1, 2, PASSIVE, "Warm Front", "Rain: every hit heals you 0.5 more.", ""));
+        l.add(n("c3", 8, 2, "c1", 1, 2, PASSIVE, "Cold Front", "Hail: your hits chill 10% more.", ""));
+        l.add(n("c4", 7, 3, "c2|c3", 1, 2, PASSIVE, "Fair Weather", "Sun: your pages strike 5% harder still.", ""));
+        l.add(n("c5", 7, 4, "c4", 1, 2, PASSIVE, "Still Air", "Wind: +5% more speed. Fog: blows on you land 5% softer still.", ""));
+        // the G wheel: ways to move, keep dry and clear the sky - none of them strikes
+        l.add(n("w1", 1, 5, "k4", 1, 2, WHEEL, "Tailwind Hop", "G wheel: the wind under you - a long leap forward, landing soft.", "wx_hop"));
+        l.add(n("w2", 4, 5, "f4", 1, 2, WHEEL, "Umbrella", "G wheel: for 5 s your cloud covers you - projectiles that reach you break on it.", "wx_umbrella"));
+        l.add(n("w3", 7, 5, "c4", 1, 2, WHEEL, "Clear Skies", "G wheel: your sky clears to Sun - fire on you goes out and every harmful effect on you lifts.", "wx_clear"));
+        // keystones
+        l.add(k("K1", 1, 6, "k5|w1", "K2", "Lightning Rod", "Thunderclap and the Eye's bolts on a soaked foe jump to another soaked foe within 6, at 50%."));
+        l.add(k("K2", 3, 6, "k5|f5", "K1", "Permafrost", "Hailstorm and Hail's hits chill twice as hard."));
+        l.add(k("K3", 5, 6, "f5|c5", "K4", "Eye Wall", "Eye of the Storm lasts 10 s longer."));
+        l.add(k("K4", 7, 6, "c5|w3", "K3", "Changing Skies", "When the forecast changes, you keep the last one's gift too."));
+        return l;
+    }
+
     public static Node node(int book, String id) {
         if (book < 0 || book >= TREES.size()) return null;
         for (Node x : TREES.get(book)) if (x.id().equals(id)) return x;
@@ -406,6 +542,10 @@ public final class BookTree {
         if (b.is(AddonItemRegistry.OMEN_GRIMOIRE.get())) return OMEN;
         if (b.is(AddonItemRegistry.BLACK_GRIMOIRE.get())) return BLACK;
         if (b.is(AddonItemRegistry.DARK_GRIMOIRE.get())) return DARK;
+        if (b.is(AddonItemRegistry.WIND_GRIMOIRE.get())) return WIND;
+        if (b.is(AddonItemRegistry.MERIDIAN_GRIMOIRE.get())) return MERIDIAN;
+        if (b.is(AddonItemRegistry.OVERDRIVE_GRIMOIRE.get())) return OVERDRIVE;
+        if (b.is(AddonItemRegistry.WEATHER_GRIMOIRE.get())) return WEATHER;
         return -1;
     }
     public static ItemStack book(Player p) { ItemStack b = Utils.getPlayerSpellbookStack(p); return b == null ? ItemStack.EMPTY : b; }
@@ -512,24 +652,32 @@ public final class BookTree {
     // ------------------------------------------------------------------ the G wheel
     private static final Map<UUID, long[]> WHEEL_CD = new HashMap<>();
     /** The wheel's four abilities: slot 0 is always there, 1-3 need their wheel node. */
-    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
+    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
     public static final String[][] WHEEL_NAMES = {{"Stance Shift", "Hover Vector", "Reverse Charge", "Air Lance"},
             {"Detonate All", "Fuse Mode", "Primed Coin", "Defuse"}, {"Glimpse", "Borrowed Second", "Foretold Strike", "Fate Thread"},
             {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"},
-            {"Sword Call", "Black Divergence", "Null Ward", "Falling Cleave"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"}};
+            {"Sword Call", "Black Divergence", "Null Ward", "Black Leap"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"},
+            {"Gust Step", "Updraft", "Crosswind", "Sylph Ward"}, {"Turn the Page", "Solar Step", "Morning Light", "Sun Gift"},
+            {"Quickdraw", "Sheathe", "Breathe", "Pulse Sense"}, {"Change Forecast", "Tailwind Hop", "Umbrella", "Clear Skies"}};
     public static final String[][] WHEEL_ICONS = {{"vec_stance", "vec_hover", "vec_reverse", "vec_lance"},
             {"detonate", "fuse_mode", "fuse_coin", "fuse_defuse"}, {"fore_glimpse", "fore_second", "fore_strike", "fore_thread"},
             {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"},
-            {"sword_call", "black_divergence", "null_ward", "falling_cleave"}, {"dark_cloak", "dark_step", "void_grip", "night_fall"}};
+            {"sword_call", "black_divergence", "null_ward", "falling_cleave"}, {"dark_cloak", "dark_step", "void_grip", "night_fall"},
+            {"wind_gust_step", "wind_updraft", "wind_crosswind", "wind_shelter"}, {"sun_page", "sun_step", "sun_morning", "sun_glow"},
+            {"od_quickdraw", "od_sheathe", "od_breathe", "od_sense"}, {"wx_forecast", "wx_hop", "wx_umbrella", "wx_clear"}};
     public static final String[][] WHEEL_DESC = {
             {"Switch stance: Reflect (projectiles), Return (blows), Flow (no fall damage, faster).", "Hang in the air for 3 s.", "Turn the momentum of everything rushing you.", "A spear of compressed air through everything in its line."},
             {"Set off everything armed - no mana.", "Choose how armed targets blow: on Detonate, on a 3 s timer, or when a foe comes near.", "A coin that arms the first creature it strikes.", "Disarm everything; 8 mana back for each."},
             {"For 5 s, see every nearby foe's next blow, and foresee them all.", "Step back to where you stood a second ago.", "Mark a spot: 2 s later the strike lands there.", "Tie two foes together for 10 s."},
             {"Balanced, Restrain (fills slowly), Release (fills fast).", "Your beasts come to you; allies within 16 gain speed and 4 absorption.", "A wall of salt for 4 s: arrows die in it, foes crossing are salted.", "One beat of the wing: 10 blocks, through foes."},
             {"Every enemy within 16 blocks: +15 Misfortune.", "A line of five footprints ahead of you, at once.", "A Laden Token at your feet, waiting.", "Every enemy within 16 whose bar is half full or more meets its calamity now."},
-            {"Call the swords out of the grimoire: the greatsword into an empty hand, the second into the other - or swap them over.", "A straight dash of 8 blocks, cutting everything you pass through.", "3 s: every projectile that reaches you crumbles, and spells hit you half as hard.", "Leap up and come down blade first: 10 damage to everything within 4."},
-            {"Cloak your blade in darkness for 10 s: your weapon blows deal 3 more and shroud what they hit.", "Step through the dark - up to 6 blocks ahead, at once.", "Drag every foe within 8 in toward you, and shroud them.", "Night falls round you for 4 s: foes within 6 are shrouded and slowed 40%."}};
-    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}};
+            {"Call the swords out of the grimoire: the greatsword into an empty hand, the second into the other - or swap them over.", "A straight dash of 8 blocks, straight through foes.", "3 s: every projectile that reaches you crumbles, and spells hit you half as hard.", "Leap high and land without a scratch; foes within 4 of where you land are thrown back."},
+            {"Cloak your blade in darkness for 10 s: your weapon blows deal 3 more and shroud what they hit.", "Step through the dark - up to 6 blocks ahead, at once.", "Drag every foe within 8 in toward you, and shroud them.", "Night falls round you for 4 s: foes within 6 are shrouded and slowed 40%."},
+            {"A gust carries you 6 blocks wherever you look - up, too.", "The wind lifts you high, and you drift down light as a leaf.", "A gust blows every foe within 8 away from you.", "4 s of wind round you: projectiles are torn apart, and strikers up close are thrown back."},
+            {"Turn the book to its other pages - day or night - for 30 s, whatever the sun says.", "A dash of 6 blocks on a trail of light.", "Soft light mends you: 4 health over 4 s, and +20% speed while it lasts.", "Your sun meter is 30% higher for 20 s."},
+            {"Draw the Heartline into your hand - no beat added.", "Sheathe the blade and spring 5 blocks back.", "One long breath: your heart drops 30 bpm at once.", "6 s: every foe's heartbeat shows over it, and you move 10% quicker."},
+            {"Turn your sky to the next forecast: Sun, Rain, Storm, Hail, Wind, Fog.", "A long leap forward on the wind, landing soft.", "5 s: projectiles that reach you break on your cloud.", "Your sky clears to Sun; fire goes out and harmful effects lift."}};
+    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}, {40, 300, 200, 400}, {900, 120, 400, 900}, {40, 100, 400, 400}, {60, 160, 300, 600}};
 
     public static boolean wheelOpen(Player p, int slot) {
         int k = kind(p);
@@ -552,6 +700,8 @@ public final class BookTree {
             case BOUND -> BoundFx.wheel(p, slot);
             case OMEN -> OmenFx.wheel(p, slot);
             case BLACK, DARK -> EdgeTrees.wheel(p, k, slot);
+            case WIND, MERIDIAN -> SkyTrees.wheel(p, k, slot);
+            case OVERDRIVE, WEATHER -> DriveTrees.wheel(p, k, slot);
             default -> ForeseenFx.wheel(p, slot);
         };
         if (done) WHEEL_CD.computeIfAbsent(p.getUUID(), u -> new long[4])[slot] = p.level().getGameTime() + WHEEL_COOLDOWN[k][slot];
@@ -568,7 +718,7 @@ public final class BookTree {
         if (k >= 0) {
             for (Node x : TREES.get(k)) { int r = rank(b, x.id()); if (r > 0 && x.kind() != ROOT) s.append(x.id()).append(':').append(r).append(','); }
             for (int i = 0; i < 4; i++) cd[i] = wheelCd(p, i);
-            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); default -> ForeseenFx.extra(p); };
+            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); case WIND, MERIDIAN -> SkyTrees.extra(p, k); case OVERDRIVE, WEATHER -> DriveTrees.extra(p, k); default -> ForeseenFx.extra(p); };
         }
         long until = RESPEC.getOrDefault(p.getUUID(), 0L);
         AddonNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new BookTreePackets.Sync(k, xp(b), points(b), s.toString(), cd, extra,

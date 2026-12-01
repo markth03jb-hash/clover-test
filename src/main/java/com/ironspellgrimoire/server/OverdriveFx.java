@@ -113,7 +113,7 @@ public final class OverdriveFx {
 
     static void setBpm(ServerPlayer p, float b) {
         float was = bpm(p);
-        b = Math.max(REST - 10, Math.min(MAX, b));
+        b = Math.max(REST - 10, Math.min(DriveTrees.cap(p, MAX), b));   // (Iron Heart: a lower ceiling)
         if (Moves.inMode(p, MODE)) b = Math.max(RED + 5, b);   // the Redline holds it up there
         p.getPersistentData().putFloat(BPM, b);
         if (was < HOT && b >= HOT) p.displayClientMessage(Component.literal("Heart rate " + (int) b + " - Hot").withStyle(ChatFormatting.GOLD), true);
@@ -124,7 +124,7 @@ public final class OverdriveFx {
     /** Push the heart up (a cast, a blow) - and note when, so it doesn't settle while you're fighting. */
     static void raise(ServerPlayer p, float by) {
         p.getPersistentData().putLong(LAST, p.serverLevel().getGameTime());
-        setBpm(p, bpm(p) + by);
+        setBpm(p, bpm(p) + by * DriveTrees.raiseMult(p));   // (Quick Blood: faster)
     }
 
     static int state(Player p) { float b = bpm(p); return b >= RED ? 2 : b >= HOT ? 1 : 0; }
@@ -227,7 +227,7 @@ public final class OverdriveFx {
             if (s >= 1) TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, HOT_SPEED, "Hot blood", s == 2 ? 0.15 : 0.08, AttributeModifier.Operation.MULTIPLY_BASE, 15);
             if (s == 2) TimedModifiers.apply(p, Attributes.ATTACK_SPEED, RED_TEMPO, "Redline", 0.3, AttributeModifier.Operation.MULTIPLY_BASE, 15);
         }
-        if (!red && b >= RED && p.tickCount % 40 == 0) {   // the strain of the Redline
+        if (!red && b >= RED && p.tickCount % DriveTrees.strainEvery(p) == 0 && !DriveTrees.ironHeart(p)) {   // the strain of the Redline
             p.hurt(p.damageSources().magic(), 1f);
             play(p.serverLevel(), p.position(), "heartbeat", 0.6f, 1.6f);
         }
@@ -240,6 +240,7 @@ public final class OverdriveFx {
     }
 
     static void collapse(ServerPlayer p, int ticks, String msg) {
+        ticks = DriveTrees.collapseTicks(p, ticks);   // (Quick Recovery: shorter)
         p.getPersistentData().putInt(TOP, 0);
         p.getPersistentData().putFloat(BPM, 90);
         TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, COLLAPSE_SLOW, "Collapsed", -0.6, AttributeModifier.Operation.MULTIPLY_TOTAL, ticks);
@@ -300,6 +301,7 @@ public final class OverdriveFx {
         p.teleportTo(to.x, to.y, to.z);
         p.hurtMarked = true;
         AstaFx.later(2, () -> { for (LivingEntity t : cut) if (alive(p) && t.isAlive()) hit(p, t, power, "adrenaline_rush"); });
+        DriveTrees.rushed(p, from);   // (Afterimage)
         raise(p, 25);
     }
 
@@ -307,7 +309,7 @@ public final class OverdriveFx {
     /** For 3 s you hear every heart round you: the first attack aimed at you misses (see onAttacked). */
     public static void readPulse(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        p.getPersistentData().putLong(READ, sl.getGameTime() + 60);
+        p.getPersistentData().putLong(READ, sl.getGameTime() + 60 + DriveTrees.readBonus(p));   // (Long Read: longer)
         p.getPersistentData().putFloat(READ + "_p", power);
         pulses(sl, p.position(), 2.2f, 26);
         play(sl, p.position(), "heartbeat", 1.0f, 1.1f);
@@ -429,7 +431,7 @@ public final class OverdriveFx {
         final int CHARGE = 16;
         finalCut(sl, c, d, L, W, CHARGE, CHARGE + 40);
         play(sl, c, "flatline", 1.2f, 0.8f);   // the heart stops
-        p.getPersistentData().putFloat(BPM, REST);
+        p.getPersistentData().putFloat(BPM, REST + DriveTrees.flatlinerKeep(p, b - REST));   // (Flatliner: some of it kept)
         sync(p);
         AstaFx.later(CHARGE, () -> {
             if (!alive(p)) return;

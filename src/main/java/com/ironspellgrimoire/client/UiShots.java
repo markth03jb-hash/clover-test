@@ -904,6 +904,20 @@ public final class UiShots {
         steps.add(new Step("dk_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
         steps.add(new Step("dk_fx", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; onServer(p -> UiShotsServer.element(p, "N:fx")); }, 8, true));
         steps.add(new Step("dk_fx_clear", () -> onServer(p -> UiShotsServer.element(p, "N:clear")), 4, true));
+        // the Wind and Meridian Grimoires: their trees and wheels (server/SkyTrees), and the reworked Spirit Storm
+        steps.add(new Step("wd_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "g2"; onServer(p -> UiShotsServer.element(p, "Y:tree")); }, 14, false));
+        steps.add(new Step("wd_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 3; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("wd_storm", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "Y:storm")); }, 32, true));
+        steps.add(new Step("wd_storm_late", () -> {}, 14, true));
+        steps.add(new Step("mr_tree", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); BookTreeScreen.forceHover = "d2"; onServer(p -> UiShotsServer.element(p, "M:tree")); }, 14, false));
+        steps.add(new Step("mr_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 0; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("mr_wheel_done", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; }, 4, true));
+        // the Overdrive and Weather Grimoires: their trees and wheels (server/DriveTrees)
+        steps.add(new Step("od_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "d2"; onServer(p -> UiShotsServer.element(p, "o:tree")); }, 14, false));
+        steps.add(new Step("od_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 3; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("wx_tree", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; BookTreeScreen.forceHover = "k2"; onServer(p -> UiShotsServer.element(p, "w:tree")); }, 14, false));
+        steps.add(new Step("wx_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("wx_wheel_done", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; }, 4, true));
         steps.add(new Step("om_marks", () -> { mc.setScreen(null); mc.options.hideGui = false; TrackerMode.set(2); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setXRot(6); onServer(p -> { p.setXRot(6); UiShotsServer.element(p, "O:marks"); }); }, 30, true));
         steps.add(new Step("om_after", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "O:after")); }, 18, true));
         steps.add(new Step("om_law", () -> onServer(p -> UiShotsServer.element(p, "O:law")), 34, true));
@@ -1146,6 +1160,8 @@ public final class UiShots {
         if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
         if (step.startsWith("bk_") || step.startsWith("dk_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.EdgeTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
+        if (step.startsWith("od_") || step.startsWith("wx_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.DriveTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
+        if (step.startsWith("wd_") || step.startsWith("mr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.SkyTrees.class, com.ironspellgrimoire.server.WindFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("gw_")) return new Class<?>[]{GrimoireWheel.class, ManaBarHud.class};
         if (step.startsWith("rift_crack")) return new Class<?>[]{RiftCrackClient.class, FxRenderer.class};
         if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};

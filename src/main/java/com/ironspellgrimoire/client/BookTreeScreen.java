@@ -205,6 +205,40 @@ public class BookTreeScreen extends Screen {
                     if (fx > bx0 && fx < bx0 + bw) { Shapes.disc(fx, fy, 2.2, Shapes.alpha(acc, 0.14f * (6 - j) / 6f)); Shapes.disc(fx - 3, fy, 1.4, Shapes.alpha(acc, 0.12f * (6 - j) / 6f)); }
                 }
             }
+        } else if (b == BookTree.WIND) {   // wind: long pale streaks blowing across the board
+            Random r = new Random(41);
+            for (int i = 0; i < 26; i++) {
+                double y = by0 + r.nextDouble() * bh, len = 20 + r.nextDouble() * 60, sp = 30 + r.nextDouble() * 50;
+                double x = bx0 + ((r.nextDouble() * (bw + len) + t * sp) % (bw + len)) - len;
+                double wav = Math.sin(t * 1.5 + i) * 3;
+                Shapes.line(Math.max(bx0, x), y + wav, Math.min(bx0 + bw, x + len), y - wav, 0.8, Shapes.alpha(acc, 0.12f + 0.1f * (i % 3)));
+            }
+        } else if (b == BookTree.OVERDRIVE) {   // a heart monitor: a trace running across the board, beating
+            for (int k = 0; k < 3; k++) {
+                double yy = by0 + bh * (0.22 + 0.28 * k), head = (t * 60 + k * 120) % (bw + 60);
+                double px = bx0, py = yy;
+                for (int x = 0; x <= (int) bw; x += 3) {
+                    double ph = (x + k * 70) % 90, yv = ph > 40 && ph < 44 ? -14 : ph >= 44 && ph < 48 ? 10 : ph > 56 && ph < 64 ? -3 : 0;
+                    double nx = bx0 + x, ny = yy + yv, behind = head - x;
+                    if (behind >= 0 && behind < 160) Shapes.line(px, py, nx, ny, 1, Shapes.alpha(acc, 0.28f * (float) (1 - behind / 160)));
+                    px = nx; py = ny;
+                }
+            }
+        } else if (b == BookTree.WEATHER) {   // a sky over the board: clouds drifting, and rain slanting down out of them
+            Random r = new Random(51);
+            for (int i = 0; i < 6; i++) {
+                double cx = bx0 + ((r.nextDouble() * bw + t * (4 + r.nextDouble() * 4)) % (bw + 60)) - 30, cy = by0 + 10 + r.nextDouble() * bh * 0.35;
+                for (int q = 0; q < 3; q++) Shapes.disc(cx + q * 9 - 9, cy + (q == 1 ? -4 : 0), 8 + (q == 1 ? 3 : 0), Shapes.alpha(bright, 0.05f));
+            }
+            for (int i = 0; i < 40; i++) {
+                double x = bx0 + r.nextDouble() * bw, y = by0 + ((r.nextDouble() * bh + t * (50 + r.nextDouble() * 30)) % bh);
+                Shapes.line(x, y, x - 2, y + 6, 0.7, Shapes.alpha(acc, 0.18f));
+            }
+        } else if (b == BookTree.MERIDIAN) {   // the sun's arc: a sun climbing across the board, and its warm light
+            double ph = (t * 0.03) % 1.0, sx = bx0 + bw * (0.1 + 0.8 * ph), sy = by0 + bh * (0.75 - 0.55 * Math.sin(Math.PI * ph));
+            for (int k = 0; k < 4; k++) Shapes.disc(sx, sy, 30 - k * 6, Shapes.alpha(acc, 0.04f + 0.03f * k));
+            Shapes.disc(sx, sy, 7, Shapes.alpha(bright, 0.5f));
+            for (int k = 0; k < 12; k++) { double a = k * Math.PI / 6 + t * 0.2; Shapes.line(sx + Math.cos(a) * 10, sy + Math.sin(a) * 10, sx + Math.cos(a) * 16, sy + Math.sin(a) * 16, 1, Shapes.alpha(acc, 0.35f)); }
         } else if (b == BookTree.BLACK) {   // flakes of black torn off and drifting, and red cuts across the board
             Random r = new Random(31);
             for (int i = 0; i < 40; i++) {
@@ -314,6 +348,32 @@ public class BookTreeScreen extends Screen {
             Shapes.eye(x, y, r * 0.6, learned ? 0.85 : can ? 0.4 : 0.12, learned ? Shapes.alpha(acc, 0.4f) : bg, learned ? bright : dim);
             if (n.kind() == BookTree.KEY) { Shapes.ring(x, y, r + 3.2, r + 4.4, rim); Shapes.ring(x, y, r + 5.6, r + 6.2, Shapes.alpha(rim, 0.5f)); }
             if (n.kind() == BookTree.STAT) for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + t; Shapes.disc(x + Math.cos(a) * (r + 2.5), y + Math.sin(a) * (r + 2.5), 0.9, learned ? bright : dim); }
+        } else if (b == BookTree.WIND) {   // a disc with a swirl of wind through it
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF0A2420 : bg);
+            for (int q = 0; q < 3; q++) { double a = q * 2.1 + t; Shapes.line(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2, x + Math.cos(a + 0.9) * r * 0.75, y + Math.sin(a + 0.9) * r * 0.75, learned ? 1.4 : 1, learned ? acc : dim); }
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
+        } else if (b == BookTree.OVERDRIVE) {   // a disc with a heartbeat across it; learned, it beats red
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF22060A : bg);
+            int c = learned ? acc : dim;
+            double w = r * 0.75;
+            Shapes.line(x - w, y, x - w * 0.3, y, 1, c); Shapes.line(x - w * 0.3, y, x - w * 0.1, y - r * 0.55, 1, c);
+            Shapes.line(x - w * 0.1, y - r * 0.55, x + w * 0.15, y + r * 0.45, 1, c); Shapes.line(x + w * 0.15, y + r * 0.45, x + w * 0.35, y, 1, c); Shapes.line(x + w * 0.35, y, x + w, y, 1, c);
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
+        } else if (b == BookTree.WEATHER) {   // a little cloud; learned, rain falls from it
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF0C1A30 : bg);
+            int c = learned ? bright : dim;
+            Shapes.disc(x - r * 0.3, y - r * 0.1, r * 0.3, c); Shapes.disc(x + r * 0.15, y - r * 0.25, r * 0.38, c); Shapes.disc(x + r * 0.4, y - r * 0.05, r * 0.25, c);
+            if (learned) for (int q = 0; q < 3; q++) Shapes.line(x - r * 0.3 + q * r * 0.3, y + r * 0.3, x - r * 0.38 + q * r * 0.3, y + r * 0.6, 1, acc);
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
+        } else if (b == BookTree.MERIDIAN) {   // a little sun; learned, its rays shine
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF2A1A04 : bg);
+            Shapes.disc(x, y, r * 0.35, learned ? bright : dim);
+            if (learned) for (int q = 0; q < 8; q++) { double a = q * Math.PI / 4; Shapes.line(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, 1, acc); }
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
         } else if (b == BookTree.BLACK) {   // a black shield with a blade across it; learned, the edge burns red
             Shapes.diamond(x, y, r + 1.2, rim);
             Shapes.diamond(x, y, r - 0.6, learned ? 0xFF120406 : bg);
