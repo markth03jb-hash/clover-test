@@ -142,7 +142,7 @@ public final class TreasureFx {
                 int land = fire(sl, from, mid(a), SWORD, 1f, 2 + k * 2);
                 AstaFx.later(land, () -> { if (alive(p) && a.isAlive()) { a.invulnerableTime = 0; hit(p, a, pow, "vault_aegis"); } });
             }
-            play(sl, from, "portal_open", 0.5f, 1.4f);
+            play(sl, p.position(), "portal_open", 0.5f, 1.4f);
         }
     }
 
