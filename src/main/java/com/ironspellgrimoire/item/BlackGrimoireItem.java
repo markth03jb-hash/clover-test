@@ -63,7 +63,6 @@ public class BlackGrimoireItem extends SimpleAttributeSpellBook {
         if (!ISpellContainer.isSpellContainer(stack)) {
             super.initializeSpellContainer(stack);
             ISpellContainer container = ISpellContainer.get(stack);
-            container.addSpell(AddonSpellRegistry.SUMMON_GREATSWORD.get(), 1, true, stack);
             container.addSpell(AddonSpellRegistry.PIERCING_DASH.get(), 1, true, stack);
             container.addSpell(AddonSpellRegistry.ZETTEN.get(), 1, true, stack);
             container.addSpell(AddonSpellRegistry.SKY_SPLITTER.get(), 1, true, stack);

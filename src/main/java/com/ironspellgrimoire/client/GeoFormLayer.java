@@ -37,7 +37,7 @@ public class GeoFormLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (p.isInvisible()) return;
         double now = p.level().getGameTime() + pt;
         double[] dv = FxRenderer.devilFormTimes(p.getId());
-        if (dv != null && now <= dv[1] + 20.0) {
+        if (false && dv != null && now <= dv[1] + 20.0) {   // (the Devil Union's wing is drawn as energy now - FxForms.devilForm)
             float fade = (float) Mth.clamp((dv[1] + 20.0 - now) / 20.0, 0.0, 1.0);   // shrinks away as the union ends
             ps.pushPose();
             getParentModel().body.translateAndRotate(ps);

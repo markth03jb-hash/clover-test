@@ -193,7 +193,34 @@ final class FxForms extends FxBase {
       double sweep = Mth.clamp(speed * 3.0, 0.0, 0.7);
 
       Vec3 back = base.add(0.0, h * 0.76, 0.0).subtract(fw.scale(0.2));
-      // (the wings themselves are the animated GeckoLib model - GeoFormLayer)
+      // ---- one great wing of anti-magic on the left of the back, built the way Spirit Dive's are: long feathers of
+      // black energy, crimson at the edges, a dark haze at the root. A slow beat at rest, swept back when running, hard
+      // beats in the air, spread wide falling, tucked in crouching.
+      boolean air = !p.onGround();
+      boolean falling = air && p.getDeltaMovement().y < -0.25;
+      double beat = p.isCrouching() ? 0 : Math.sin(now * (air && !falling ? 0.5 : 0.16)) * (air && !falling ? 0.38 : 0.1);
+      double tuck = p.isCrouching() ? 0.45 : 0.0;
+      float[] black = {0.05F, 0.02F, 0.03F}, crimson = RIM[CRIMSON];
+      double[][] wings = {{0.1, 44, 2.6, 7}, {-0.32, -18, 1.45, 4}};   // {root height, angle up (deg), length, feathers}
+      Vec3 up = new Vec3(0, 1, 0);
+      for (double[] wg : wings) {
+         Vec3 root = back.add(0, wg[0], 0).add(lf.scale(0.14));
+         for (int k = 0; k < (int) wg[3]; k++) {
+            double spread = Math.toRadians(wg[1] - k * (wg[1] > 0 ? 12 : 11) + Math.toDegrees(beat) * (1.0 - k * 0.08) - Math.toDegrees(tuck) * 0.6);
+            double sweepBack = 0.3 + k * 0.07 + sweep * 1.1 + tuck + (falling ? -0.15 : 0);
+            Vec3 dir = lf.scale(Math.cos(spread) * (1 - tuck * 0.6)).add(up.scale(Math.sin(spread))).subtract(fw.scale(sweepBack)).normalize();
+            double len = wg[2] * (1.0 - k * 0.08) * grow;
+            // a slight curl towards the tip: the outer third bends back a little
+            Vec3 midp = root.add(dir.scale(len * 0.58));
+            Vec3 tip = midp.add(dir.scale(len * 0.42)).subtract(fw.scale(len * 0.08)).add(0, -len * 0.03, 0);
+            Vec3 wdt = dir.cross(fw).normalize().scale(0.1 + 0.025 * (wg[3] - k));
+            quad(vc, m, n, cam, root, midp.add(wdt), tip, midp.subtract(wdt), black, a * 0.85F, a * 0.7F, a * 0.1F, a * 0.7F);
+            quad(vc, m, n, cam, root, midp.subtract(wdt), tip, midp.add(wdt), black, a * 0.85F, a * 0.7F, a * 0.1F, a * 0.7F);
+            gquad(m, cam, midp.add(wdt), tip, midp.subtract(wdt), midp, crimson, a * 0.35F, a * 0.25F, a * 0.35F, a * 0.05F);
+            gline(m, cam, midp.add(wdt.scale(0.9)), tip, 0.02F, CRIMSON, a * 0.7F);
+         }
+         halo(m, cam, root, 0.35, BODY[EMBER], a * 0.18F);   // the haze at the root
+      }
 
       // the crown of black flame and the cloak are pixel sprites now (PixelFx CROWN / MANTLE)
    }

@@ -126,7 +126,7 @@ public final class GrimoireMastery {
 
     static {
         book(AddonItemRegistry.BLACK_GRIMOIRE::get, Fx.CRIMSON,
-                "summon_greatsword", 1, "piercing_dash", 1, "zetten", 1,
+                "piercing_dash", 1, "zetten", 1,   // (the greatsword is called from the G wheel now: Sword Call)
                 "ki_sense", 2, "instinct_guard", 2, "dweller_slash", 2,
                 "sky_splitter", 3, "anti_magic", 3,
                 "borrowed_slash", 4,
@@ -484,7 +484,7 @@ public final class GrimoireMastery {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         ItemStack book = equipped(p);
         sortSlots(book);
-        if (p.tickCount % 100 == 0) { SkillTreeServer.strip(book); for (ItemStack st : p.getInventory().items) { sortSlots(st); if (bookOf(st) != null) SkillTreeServer.strip(st); } }
+        if (p.tickCount % 100 == 0) { SkillTreeServer.strip(book); dropRetired(book); for (ItemStack st : p.getInventory().items) { sortSlots(st); if (bookOf(st) != null) { SkillTreeServer.strip(st); dropRetired(st); } } }
         Book b = bookOf(book);
         boolean on = AddonConfig.progression() && b != null;
         int bonus = on ? level(book) - 1 : 0;
@@ -526,6 +526,29 @@ public final class GrimoireMastery {
      * miss one of its pages: it's rebuilt from the book's own page list, keeping any other real spell it gained (an
      * Awakening's). Returns whether it changed.
      */
+    /** Pages a book no longer carries (Black: Summon Greatsword - it's the G wheel's Sword Call now): taken out of old books. */
+    static final Map<String, java.util.Set<String>> RETIRED_PAGES = Map.of("black_grimoire", java.util.Set.of("summon_greatsword"));
+
+    static void dropRetired(ItemStack stack) {
+        try {
+            if (stack == null || stack.isEmpty() || !io.redspace.ironsspellbooks.api.spells.ISpellContainer.isSpellContainer(stack)) return;
+            var gone = RETIRED_PAGES.get(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath());
+            if (gone == null) return;
+            var c = io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(stack);
+            List<io.redspace.ironsspellbooks.api.spells.SpellSlot> keep = new ArrayList<>();
+            boolean any = false;
+            for (var sl : c.getAllSpells()) {
+                if (sl == null || sl.getSpell() == null) continue;
+                if (gone.contains(sl.getSpell().getSpellResource().getPath())) { any = true; continue; }
+                keep.add(sl);
+            }
+            if (!any) return;
+            var fresh = io.redspace.ironsspellbooks.api.spells.ISpellContainer.create(Math.max(1, keep.size()), c.isSpellWheel(), c.mustEquip());
+            for (var sl : keep) fresh.addSpell(sl.getSpell(), sl.getLevel(), sl.isLocked(), stack);
+            fresh.save(stack);
+        } catch (Throwable ignored) { }
+    }
+
     static boolean repair(ItemStack stack, io.redspace.ironsspellbooks.api.spells.ISpellContainer c) {
         if (!(stack.getItem() instanceof com.ironspellgrimoire.item.ThemedGrimoireItem tg)) return false;
         java.util.Set<net.minecraft.resources.ResourceLocation> want = new java.util.LinkedHashSet<>();

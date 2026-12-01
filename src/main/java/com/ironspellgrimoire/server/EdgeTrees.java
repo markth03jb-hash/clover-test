@@ -210,15 +210,11 @@ public final class EdgeTrees {
                 }
                 case "piercing_dash", "devil_piercing_dash" -> fx(sl, 2, p.position().add(0, 1, 0), p.position().add(0, 1, 0).add(flat.scale(10)), 1f, 12);
                 case "zetten", "devil_zetten", "sky_splitter", "devil_sky_splitter" -> { Vec3 at = p.position().add(flat.scale(3)); AstaFx.later(6, () -> fx(sl, 1, at, flat, 2.2f, 4)); }
-                case "dweller_slash", "borrowed_slash", "summon_greatsword" -> fx(sl, 4, eye.add(flat.scale(1.5)).add(rightOf(flat).scale(1.2)).add(0, 0.6, 0), eye.add(flat.scale(1.5)).subtract(rightOf(flat).scale(1.2)).add(0, -0.6, 0), 1f, 6);
+                case "dweller_slash", "borrowed_slash" -> fx(sl, 4, eye.add(flat.scale(1.5)).add(rightOf(flat).scale(1.2)).add(0, 0.6, 0), eye.add(flat.scale(1.5)).subtract(rightOf(flat).scale(1.2)).add(0, -0.6, 0), 1f, 6);
                 default -> {}
             }
         } else {
             switch (id) {
-                case "black_blade", "dimension_slash", "avidya_slash", "mana_zone_dimension_slash" -> {
-                    Vec3 c = eye.add(flat.scale(2)), side = rightOf(flat).scale(id.equals("dimension_slash") || id.equals("mana_zone_dimension_slash") ? 3 : 1.6);
-                    fx(sl, 10, c.add(side).add(0, 0.5, 0), c.subtract(side).add(0, -0.5, 0), 1f, 26);
-                }
                 case "black_cocoon" -> {
                     fx(sl, 11, p.position(), Vec3.ZERO, 1.2f, 60, p.getId());
                     if (r(p, "d2") > 0) AstaFx.later(10, () -> { if (p.isAlive()) p.heal(4f); });

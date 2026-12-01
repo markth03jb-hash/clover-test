@@ -113,10 +113,7 @@ public class WindFx {
             final int kk = k;
             AstaFx.later(k, () -> {
                 if (!alive(p)) return;
-                Vec3 h = bow ? bowHand(p) : handPos(p);
-                double a = kk * 1.9 + p.getYRot() * 0.017;
-                Vec3 from = h.add(Math.cos(a) * 1.6, 0.6 - kk * 0.1, Math.sin(a) * 1.6);
-                FxSend.trail(sl, W, from, from.add(h.subtract(from).scale(0.7)), 0.05f, 4);
+                // (no more streaks of wind pulled into the hand - they cluttered every cast)
             });
         }
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 0.25f, 1.6f);
@@ -156,9 +153,8 @@ public class WindFx {
                 at[i] = centre.add(rt.scale(side * (0.5 + Math.sin(a) * 1.4))).add(up.scale(Math.cos(a) * 0.9 - 0.2)).add(look.scale(-0.35 - row * 0.05));
                 Vec3 out = at[i].subtract(centre).normalize();
                 final Vec3 pos = at[i], dirOut = out;
-                AstaFx.later((int) (row * 1), () -> {   // they unfold from the middle outward
-                    FxSend.slash(sl, W, pos, dirOut, rt.cross(dirOut), 0.18f, 0.95f, 9, 0.0f, 0.22f);
-                    Fx.spark(sl, W, pos, 0.35f);
+                AstaFx.later((int) (row * 1), () -> {   // they unfold from the middle outward - slim and still, no sparks
+                    FxSend.slash(sl, W, pos, dirOut, rt.cross(dirOut), 0.12f, 0.85f, 9, 0.0f, 0.18f);
                 });
             }
             sound(sl, p.position(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 0.7f, 1.8f);
@@ -192,14 +188,14 @@ public class WindFx {
                 Vec3 tan = pos.subtract(prev[0]);
                 if (tan.lengthSqr() < 1.0E-6) return;
                 Vec3 d = tan.normalize();
-                FxSend.trail(sl, W, prev[0], pos, 0.05f * s, 5);
-                if (kk % 2 == 0 || kk == T) FxSend.slash(sl, W, pos, d, rt.cross(d), 0.2f * s, 1.1f * s, 3, 0.0f, 0.22f);
+                FxSend.trail(sl, W, prev[0], pos, 0.035f * s, 3);   // one thin, short-lived stroke along the curve
+                if (kk == T) FxSend.slash(sl, W, pos, d, rt.cross(d), 0.16f * s, 1.0f * s, 4, 0.0f, 0.2f);   // and the blade itself only where it cuts
                 prev[0] = pos;
                 if (kk == T) {   // the cut: exactly once, clean through the mark
                     Vec3 end = pos;
                     if (mark != null && mark.isAlive()) {
                         AstaFx.damage(p, mark, dmg, "wind_blade_shower");
-                        FxSend.beam(sl, S, mid(mark).subtract(d.scale(0.9)), mid(mark).add(d.scale(0.9)), 0.1f, 4);
+                        FxSend.beam(sl, S, mid(mark).subtract(d.scale(0.6)), mid(mark).add(d.scale(0.6)), 0.05f, 3);
                     }
                     gust(sl, end, 0.55f * s);
                 }
@@ -753,10 +749,6 @@ public class WindFx {
                 double a = r.nextDouble(Math.PI * 2), el = r.nextDouble(-0.3, 0.9);
                 Vec3 from = h.add(Math.cos(a) * Math.cos(el) * 7, Math.sin(el) * 5, Math.sin(a) * Math.cos(el) * 7);
                 Vec3 bend = h.add(from.subtract(h).scale(0.45)).add(Math.cos(a + 1.5) * 1.2, 0.3, Math.sin(a + 1.5) * 1.2);
-                if (kk % 2 == 0) {   // wind streaks pulled into your hands (every other tick, held a little longer)
-                    FxSend.trail(sl, W, from, bend, 0.07f, 8);
-                    FxSend.trail(sl, W, bend, h, 0.06f, 7);
-                }
                 if (kk % 4 == 0) FxSend.ring(sl, W, h, 1.6f - kk * 0.05f, 0.15f, 0.04f, 5);
                 if (kk % 3 == 0) {   // stars twinkling in as the storm gathers
                     double sa = r.nextDouble(Math.PI * 2);
