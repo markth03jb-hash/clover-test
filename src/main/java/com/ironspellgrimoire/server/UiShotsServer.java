@@ -545,6 +545,7 @@ public final class UiShotsServer {
             case 'B' -> AddonItemRegistry.BOUND_GRIMOIRE.get();
             case 'K' -> AddonItemRegistry.BLACK_GRIMOIRE.get();
             case 'N' -> AddonItemRegistry.DARK_GRIMOIRE.get();
+            case 'Y' -> AddonItemRegistry.WIND_GRIMOIRE.get();
             default -> AddonItemRegistry.SOUND_GRIMOIRE.get();
         });
         net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putInt("xp", 10_000_000);
@@ -555,6 +556,14 @@ public final class UiShotsServer {
     }
 
     /** The Black (K) and Dark (N) Grimoires' trees and their living particles (server/EdgeTrees). */
+    /** The Wind (w) and Meridian (M) Grimoires' trees (server/SkyTrees). */
+    static void sky(ServerPlayer p, boolean wind) {
+        ItemStack b = BookTree.book(p);
+        BookTree.testXp(b, 1500);
+        for (String s : wind ? new String[]{"g1", "g2", "g4", "s1", "s2", "a1", "a2", "w1"} : new String[]{"d1", "d2", "d4", "h1", "h2", "n1", "n2", "w1"}) BookTree.testSet(b, s, 1);
+        BookTree.sync(p, true);
+    }
+
     static void edge(ServerPlayer p, boolean black, String w) {
         ServerLevel sl = p.serverLevel();
         ItemStack b = BookTree.book(p);
@@ -596,6 +605,8 @@ public final class UiShotsServer {
         }
         if (which.charAt(0) == 'O') { omen(p, w); return; }
         if (which.charAt(0) == 'K' || which.charAt(0) == 'N') { edge(p, which.charAt(0) == 'K', w); return; }
+        if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
+        if (which.charAt(0) == 'Y' && w.equals("storm")) { WindFx.spiritStorm(p, 10f); return; }
         if ("XQF".indexOf(which.charAt(0)) >= 0) { trio(p, w); return; }
         if (which.charAt(0) == 'B') { bound(p, w); return; }
         switch (w) {

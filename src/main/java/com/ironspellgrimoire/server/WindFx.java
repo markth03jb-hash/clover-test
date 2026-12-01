@@ -55,7 +55,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *  7 Spirit of Boreas         - wind halberds circle you, then fly at your enemies
  *  8 Spirit of Euros          - draw a great bow of condensed mana and loose one tremendous piercing arrow
  *  9 Spirit Dive              - merge with Sylph for 30 s: four wings of wind, free flight, every move turns into its Spirit Dive form
- * 10 Spirit Storm             - gather the mana around you and release it as a storm of wind
+ * 10 Spirit Storm             - gather the mana around you and drive it out as one great spiralling storm
  *
  * Passive "Sylph's Favour": no fall damage (a gust always catches you), and 25% of arrows and projectiles aimed at
  * you are blown aside.
@@ -766,93 +766,68 @@ public class WindFx {
         }
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 0.8f, 0.7f);
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 0.6f, 1.8f);
-        AstaFx.later(STORM_RELEASE, () -> {
+        AstaFx.later(STORM_RELEASE, () -> {   // the release: one great spiralling storm driven straight out of your hands
             if (!alive(p)) return;
             boolean dive = diving(p);
             if (dive) diveMsg(p, "spirit_storm");
-            Vec3 dir = flat(p.getLookAngle());
-            Vec3 rt = rightOf(dir);
-            Vec3 first = p.position().add(dir.scale(3.5));
-            final int cyclones = dive ? 2 : 1;              // Double Spirit Storm: two cyclones side by side
-            final double R = dive ? 3.6 : 3.0;
-            final float height = dive ? 15f : 12f;
-            final int LIFE = 44;
-            final double speed = 0.75;
-            // a great cyclone is born ahead and rolls forward, pulling everything into its spin
-            Vec3[] centre = new Vec3[cyclones];
-            for (int c = 0; c < cyclones; c++) centre[c] = first.add(rt.scale(cyclones == 1 ? 0 : (c == 0 ? -4.2 : 4.2)));
-            final Vec3[] posRef = centre;
-            Set<UUID> caught = new HashSet<>();
-            star(sl, p.getEyePosition().add(dir.scale(0.9)), dir, 1.8f, 8);   // a star flares in your hands as it leaves
-            FxLib.shockRing(sl, W, p.position().add(0, 0.05, 0), 1.8f);
+            Vec3 dir = p.getLookAngle().normalize();
+            Vec3 o = p.getEyePosition().add(dir.scale(0.8)).add(0, -0.3, 0);
+            Vec3 wallAt = clip(sl, p, o, o.add(dir.scale(34)));
+            final double L = Math.max(4, wallAt.distanceTo(o));
+            final double R = dive ? 3.6 : 2.8;                 // Double Spirit Storm: a wider, harder storm
+            final int REACH = 14, LIFE = 30;                    // its head reaches the end in 0.7 s, and it spins on there till it bursts
+            final Vec3 tip = o.add(dir.scale(L));
+            {   // the storm itself (client/EdgeParticles kind 20): spiralling streams round a core of light
+                com.ironspellgrimoire.network.FxPacket q = new com.ironspellgrimoire.network.FxPacket();
+                q.shape = 106; q.h = 20; q.c = o; q.u = tip; q.r = (float) R; q.life = LIFE + 8; q.a0 = REACH; q.v = new Vec3(-1, 0, 0);
+                FxSend.sendNear(sl, o, q);
+            }
+            star(sl, o.add(dir.scale(0.2)), dir, 2.2f, 8);   // a star flares in your hands as it leaves
+            FxLib.shockRing(sl, W, p.position().add(0, 0.05, 0), 2.2f);
             sound(sl, p.position(), net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 1.5f);
             sound(sl, p.position(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 1f, 0.8f);
+            p.setDeltaMovement(p.getDeltaMovement().add(dir.scale(-0.35)));   // the kick of it
+            p.hurtMarked = true;
             for (int t = 0; t < LIFE; t++) {
                 final int tt = t;
                 AstaFx.later(t, () -> {
                     if (!alive(p)) return;
-                    ThreadLocalRandom rr = ThreadLocalRandom.current();
-                    for (int c = 0; c < cyclones; c++) {
-                        Vec3 pos = posRef[c];
-                        Vec3 nxt = pos.add(dir.scale(speed));
-                        Vec3 wall = clip(sl, p, pos.add(0, 1.2, 0), nxt.add(0, 1.2, 0));
-                        if (wall.distanceToSqr(nxt.add(0, 1.2, 0)) > 1.0E-4) nxt = pos;   // a wall holds it where it is
-                        Vec3 ground = FxLib.floor(sl, nxt.add(0, 2, 0));
-                        if (ground != null) nxt = new Vec3(nxt.x, ground.y, nxt.z);
-                        posRef[c] = nxt;
-                        float grow = Math.min(1f, tt / 8f) * (tt > LIFE - 8 ? (LIFE - tt) / 8f : 1f);
-                        tornadoPacket(sl, nxt, (float) R * Math.max(0.4f, grow), height * Math.max(0.4f, grow), tt, dir.scale(speed));
-                        if (tt % 4 == 0) {   // blades of wind orbiting the column, one ring high and one low
-                            for (int q = 0; q < 2; q++) {
-                                double ang = tt * 0.55 + q * Math.PI;
-                                Vec3 o = nxt.add(Math.cos(ang) * R * 1.15, height * (q == 0 ? 0.28 : 0.6), Math.sin(ang) * R * 1.15);
-                                Vec3 tan = new Vec3(-Math.sin(ang), 0.12, Math.cos(ang));
-                                FxSend.crescent(sl, W, o, tan, new Vec3(0, 1, 0), 0.9f, 0.55f, 5, 0.0f);
-                            }
-                        }
-                        if (tt % 3 == 0) {   // a river of stars through the column
-                            double sa = rr.nextDouble(Math.PI * 2), sd = rr.nextDouble() * R;
-                            star(sl, nxt.add(Math.cos(sa) * sd, rr.nextDouble() * height * 0.8, Math.sin(sa) * sd), dir, rr.nextInt(5) == 0 ? 0.9f : 0.35f, 8 + rr.nextInt(6));
-                        }
-                        // everything near is drawn in, spun up the column and cut
-                        for (LivingEntity e : enemies(sl, p, new AABB(nxt, nxt).inflate(R * 1.7, height * 0.6, R * 1.7))) {
-                            Vec3 off = flat(e.position().subtract(nxt));
-                            double dist = e.position().subtract(nxt).multiply(1, 0, 1).length();
-                            if (dist > R * 1.7) continue;
-                            Vec3 tan = new Vec3(-off.z, 0, off.x);
-                            e.setDeltaMovement(tan.scale(0.55).add(off.scale(-0.08 * Math.min(2.0, dist))).add(0, 0.28, 0));
-                            e.hurtMarked = true;
-                            caught.add(e.getUUID());
-                            if (tt % 6 == 0) {
-                                AstaFx.damage(p, e, power * (dive ? 0.3f : 0.25f), "spirit_storm");
-                                FxSend.beam(sl, S, mid(e).subtract(tan.scale(0.6)), mid(e).add(tan.scale(0.6)), 0.08f, 3);
-                            }
-                        }
-                        if (tt % 8 == 0) sound(sl, nxt, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 0.7f, 0.7f + rr.nextFloat() * 0.3f);
+                    double front = Math.min(L, L * (tt + 1) / (double) REACH);
+                    Vec3 head = o.add(dir.scale(front));
+                    for (LivingEntity e : enemies(sl, p, new AABB(o, head).inflate(R + 0.5))) {
+                        Vec3 rel = mid(e).subtract(o);
+                        double along = rel.dot(dir);
+                        if (along < 0 || along > front + 0.5) continue;
+                        Vec3 radial = rel.subtract(dir.scale(along));
+                        double rad = radial.length(), width = R * (0.45 + 0.55 * along / L) + 0.5;
+                        if (rad > width) continue;
+                        // caught in the spiral: drawn to its core, spun round it and carried along
+                        Vec3 in = rad > 1e-3 ? radial.scale(-1 / rad) : Vec3.ZERO, spin = dir.cross(in);
+                        e.setDeltaMovement(dir.scale(0.45).add(in.scale(0.12 * Math.min(2, rad))).add(spin.scale(0.3)).add(0, 0.06, 0));
+                        e.hurtMarked = true;
+                        if (tt % 6 == 0) AstaFx.damage(p, e, power * (dive ? 0.3f : 0.25f), "spirit_storm");
                     }
+                    if (tt % 6 == 0) sound(sl, head, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 0.8f, 0.6f + tt * 0.02f);
                 });
             }
-            // the end: the cyclone bursts - one great star and a shockwave that throws out everything still inside
+            // the end: the storm bursts where its head stands - one great star and a shockwave that throws out everything in it
             AstaFx.later(LIFE, () -> {
                 if (!alive(p)) return;
-                for (int c = 0; c < cyclones; c++) {
-                    Vec3 e0 = posRef[c];
-                    star(sl, e0.add(0, 1.2, 0), dir, dive ? 3.6f : 2.8f, 14);
-                    gust(sl, e0.add(0, 1, 0), dive ? 2.4f : 1.8f);
-                    FxLib.shockRing(sl, W, e0.add(0, 0.1, 0), (float) R + 1.2f);
-                    FxSend.ring(sl, S, e0.add(0, 1.2, 0), 0.4f, (float) R * 2.2f, 0.05f, 8);
-                    boolean any = false;
-                    for (LivingEntity e : enemies(sl, p, new AABB(e0, e0).inflate(R * 2.2, height * 0.5, R * 2.2))) {
-                        if (e.position().subtract(e0).multiply(1, 0, 1).length() > R * 2.2) continue;
-                        AstaFx.damage(p, e, power * (dive ? 1.3f : 1.1f), "spirit_storm");
-                        e.setDeltaMovement(flat(e.position().subtract(e0)).scale(1.5).add(0, 0.9, 0));
-                        e.hurtMarked = true;
-                        any = true;
-                    }
-                    if (any && c == 0) FxSend.impactFrame(sl, e0.add(0, 1, 0), 3, FxSend.FRAME_YUNO, 40);
+                star(sl, tip, dir, dive ? 3.6f : 2.8f, 14);
+                gust(sl, tip, dive ? 2.4f : 1.8f);
+                FxLib.shockRing(sl, W, tip.add(0, -0.5, 0), (float) R + 1.2f);
+                FxSend.ring(sl, S, tip, 0.4f, (float) R * 2.2f, 0.05f, 8);
+                boolean any = false;
+                for (LivingEntity e : enemies(sl, p, new AABB(tip, tip).inflate(R * 2.2))) {
+                    if (mid(e).distanceTo(tip) > R * 2.2) continue;
+                    AstaFx.damage(p, e, power * (dive ? 1.3f : 1.1f), "spirit_storm");
+                    e.setDeltaMovement(mid(e).subtract(tip).normalize().scale(1.5).add(0, 0.6, 0));
+                    e.hurtMarked = true;
+                    any = true;
                 }
-                sound(sl, posRef[0], net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 0.6f, 1.6f);
-                sound(sl, posRef[0], net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 0.6f);
+                if (any) FxSend.impactFrame(sl, tip, 3, FxSend.FRAME_YUNO, 40);
+                sound(sl, tip, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 0.6f, 1.6f);
+                sound(sl, tip, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 0.6f);
             });
         });
     }

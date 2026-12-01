@@ -61,6 +61,7 @@ public final class EdgeParticles {
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
             if ((int) l.p.h == 10) tear(vc, m, n, cam, l.p, age);
+            if ((int) l.p.h == 20) storm(m, cam, l.p, age + pt);
             if (emit) emit(mc, l.p, age);
         }
     }
@@ -91,6 +92,43 @@ public final class EdgeParticles {
             }
             pl = L; pr = R;
         }
+    }
+
+    static final float[] GALE = {0.82F, 0.97F, 0.92F}, GALE_DEEP = {0.35F, 0.85F, 0.75F}, WHITE = {1F, 1F, 1F};
+
+    /** The Wind Grimoire's Spirit Storm (server/WindFx): one great storm driven straight out of the hands - streams of
+     *  wind spiralling round a core of light, widening as they go, its head boring forward; then it spins in place. */
+    private static void storm(Matrix4f m, Vec3 cam, FxPacket p, double age) {
+        Vec3 o = p.c, ax = p.u.subtract(p.c);
+        double L = ax.length();
+        if (L < 1e-3) return;
+        Vec3 d = ax.scale(1 / L);
+        Vec3 e1 = d.cross(Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), e2 = d.cross(e1).normalize();
+        double reach = Math.max(1, p.a0), front = Math.min(L, L * age / reach), R = p.r;
+        float fade = (float) Mth.clamp((p.life - age) / 8, 0, 1);
+        // the core: a bright shaft of wind and light
+        GravityFxClient.gseg(m, cam, o, o.add(d.scale(front)), R * 0.35, fade * 0.35F, fade * 0.5F, GALE_DEEP);
+        GravityFxClient.gseg(m, cam, o, o.add(d.scale(front)), R * 0.12, fade * 0.7F, fade * 0.9F, WHITE);
+        // the spiral: six streams wound round it, turning
+        int K = 6, N = 30;
+        for (int k = 0; k < K; k++) {
+            Vec3[] pts = new Vec3[N];
+            double[] w = new double[N];
+            float[] al = new float[N];
+            for (int i = 0; i < N; i++) {
+                double u = i / (N - 1.0), sAlong = u * front, rr = R * (0.45 + 0.55 * sAlong / L) * (0.85 + 0.15 * Math.sin(age * 0.5 + k));
+                double ang = k * Math.PI * 2 / K + sAlong * 0.9 - age * 0.75;
+                pts[i] = o.add(d.scale(sAlong)).add(e1.scale(Math.cos(ang) * rr)).add(e2.scale(Math.sin(ang) * rr));
+                w[i] = 0.12 + 0.18 * u;
+                al[i] = fade * (float) (0.25 + 0.55 * u) * (k % 2 == 0 ? 1F : 0.7F);
+            }
+            GravityFxClient.gstrip(m, cam, pts, w, al, k % 2 == 0 ? GALE : WHITE);
+        }
+        // the head: a ring of wind boring forward
+        Vec3 head = o.add(d.scale(front));
+        GravityFxClient.ring(m, cam, head, d, R * 1.05, 0.25, GALE, fade * 0.8F);
+        GravityFxClient.ring(m, cam, head.subtract(d.scale(0.8)), d, R * 0.8, 0.18, WHITE, fade * 0.6F);
+        GravityFxClient.gglow(m, cam, head, R * 0.6, fade * 0.5F, GALE);
     }
 
     private static double hash(double x) { double s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -173,6 +211,51 @@ public final class EdgeParticles {
                     Vec3 in = c.subtract(at).normalize().scale(0.25).add(new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.1));
                     DarkSmoke.streakTinted(at, in, 0.045F, 10, 0.5F, 0.2F, 0.9F);
                     if (r.nextInt(2) == 0) DarkSmoke.smoke(at, in.scale(0.4), 0.4F, 14);
+                }
+            }
+            case 21 -> {   // a gust carrying you: wind streaming past, behind
+                if (age > Math.min(10, p.life)) return;
+                Vec3 d = p.u.lengthSqr() > 1e-4 ? p.u.normalize() : new Vec3(0, 1, 0);
+                for (int i = 0; i < 4; i++) DarkSmoke.streakTinted(c.add(0, 1, 0).add(rnd(r).scale(0.7)), d.scale(-0.35).add(rnd(r).scale(0.05)), 0.05F, r.nextInt(6, 10), 0.85F, 1F, 0.95F);
+                if (first) for (int i = 0; i < 10; i++) { double a = i * TAU / 10; DarkSmoke.dust(c.add(Math.cos(a) * 0.6, 0.1, Math.sin(a) * 0.6), new Vec3(Math.cos(a), 0.05, Math.sin(a)).scale(0.25), 0.5F, 16); }
+            }
+            case 22 -> {   // a burst of wind outward
+                if (!first) return;
+                int N = (int) Math.min(40, 10 + R * 4);
+                for (int i = 0; i < N; i++) {
+                    double a = i * TAU / N;
+                    Vec3 o = new Vec3(Math.cos(a), r.nextDouble(-0.1, 0.25), Math.sin(a));
+                    DarkSmoke.streakTinted(c.add(o.scale(0.4)), o.scale(0.25 + R * 0.06), 0.06F, r.nextInt(8, 14), 0.85F, 1F, 0.95F);
+                    if (i % 3 == 0) DarkSmoke.dust(new Vec3(c.x, c.y - 0.9, c.z).add(o.scale(0.5)), o.scale(0.2 + R * 0.03), 0.5F, 18);
+                }
+            }
+            case 23 -> {   // a shelter of wind wound round you
+                for (int i = 0; i < 2; i++) {
+                    double a = age * 0.7 + i * Math.PI + r.nextDouble(0.4), h = r.nextDouble(0.1, 2);
+                    Vec3 at = c.add(Math.cos(a) * R, h, Math.sin(a) * R);
+                    DarkSmoke.streakTinted(at, new Vec3(-Math.sin(a), 0.03, Math.cos(a)).scale(0.3), 0.05F, 8, 0.85F, 1F, 0.95F);
+                }
+            }
+            case 24 -> {   // sunlight: golden motes rising round you
+                for (int i = 0; i < 2; i++) {
+                    double a = r.nextDouble(TAU), rr = r.nextDouble(0.3, R);
+                    DarkSmoke.emberSpark(c.add(Math.cos(a) * rr, r.nextDouble(0, 1.6), Math.sin(a) * rr), new Vec3(0, r.nextDouble(0.03, 0.08), 0), 0.04F, r.nextInt(16, 26));
+                }
+            }
+            case 20 -> {   // Spirit Storm: wind streaming along the spiral, grit and dust torn up beneath it
+                Vec3 ax = p.u.subtract(p.c);
+                double L = ax.length();
+                if (L < 1e-3 || age > p.life - 6) return;
+                Vec3 d = ax.scale(1 / L);
+                double front = Math.min(L, L * age / Math.max(1, p.a0));
+                for (int i = 0; i < 5; i++) {
+                    double sAlong = r.nextDouble() * front;
+                    Vec3 at = p.c.add(d.scale(sAlong)).add(rnd(r).scale(R * (0.4 + 0.6 * sAlong / L)));
+                    DarkSmoke.streakTinted(at, d.scale(0.5).add(rnd(r).scale(0.15)), 0.06F, r.nextInt(6, 10), 0.85F, 1F, 0.95F);
+                }
+                if (r.nextInt(2) == 0) {
+                    Vec3 at = p.c.add(d.scale(r.nextDouble() * front));
+                    DarkSmoke.dust(new Vec3(at.x, at.y - R, at.z), d.scale(0.2).add(0, 0.05, 0), 0.6F, 18);
                 }
             }
             default -> {}

@@ -29,7 +29,9 @@ public final class BookTreeClient {
             {0xFF100508, 0xEE1A090D, 0xFF4A1E24, 0xFFE0303C, 0xFFF4F0F2, 0xFF9A7A80},   // Bound Demon: crimson and salt-white on black
             {0xFF04050C, 0xEE080A16, 0xFF1E2A52, 0xFF6E96FF, 0xFFDCE6FF, 0xFF6E7898},   // Ill Omen: ink-black, a cold blue sheen
             {0xFF0A0506, 0xEE14080A, 0xFF4A1A1C, 0xFFFF2A22, 0xFFF0E6E0, 0xFF8A7472},   // Black Grimoire: blood-red edge on pitch black
-            {0xFF07040E, 0xEE0E0818, 0xFF2E1A4A, 0xFFA45CFF, 0xFFE6DAFF, 0xFF7A6A98}};  // Dark Grimoire: violet light on night
+            {0xFF07040E, 0xEE0E0818, 0xFF2E1A4A, 0xFFA45CFF, 0xFFE6DAFF, 0xFF7A6A98},   // Dark Grimoire: violet light on night
+            {0xFF04100E, 0xEE071A16, 0xFF1E4A40, 0xFF8AF0D0, 0xFFF0FFFA, 0xFF6E9890},   // Wind Grimoire: pale green-white on a deep sea-green
+            {0xFF120A02, 0xEE1C1004, 0xFF5A3A0C, 0xFFFFC23A, 0xFFFFF4D6, 0xFFA08454}};  // Meridian: sun-gold on dusk-brown
 
     public static void sync(BookTreePackets.Sync m) {
         book = m.book; xp = m.xp; points = m.points; cd = m.cd; extra = m.extra; respec = m.respec;
