@@ -159,7 +159,7 @@ public class BookTreeScreen extends Screen {
             para(g, px, py + 6, pw, why == null ? "Click to learn." : why, why == null ? ACC : DIM);
         }
         // the Treasure Grimoire's relic slots (the Relics branch opens them; click a set relic to take it out)
-        if (b == BookTree.TREASURE) relicSlots(g, px, y0 + H - 50, mx, my);
+        if (b == BookTree.TREASURE) relicSlots(g, px, y0 + H - 50, mx, my, LINE, ACC, DIM);
         // Unlearn All
         int ux = px, uy = y0 + H - 22;
         boolean onU = mx >= ux && mx <= ux + pw && my >= uy && my <= uy + 14;
@@ -178,7 +178,7 @@ public class BookTreeScreen extends Screen {
         return -1;
     }
 
-    private void relicSlots(GuiGraphics g, int px, int ry, int mx, int my) {
+    private void relicSlots(GuiGraphics g, int px, int ry, int mx, int my, int LINE, int ACC, int DIM) {
         int[] x = BookTreeClient.extra;
         int open = x.length > 2 ? x[2] : 0;
         g.drawString(font, "Relics", px, ry + 6, ACC);
