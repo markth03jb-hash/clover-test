@@ -182,6 +182,13 @@ public class AddonItemRegistry {
     public static final RegistryObject<Item> ELF_KINGS_LEAF = ITEMS.register("elf_kings_leaf", () -> new com.ironspellgrimoire.item.GrimoireUpgradeItem("elf_kings_leaf", true));
     public static final RegistryObject<Item> WORLD_TREE_LEAF = ITEMS.register("world_tree_leaf", () -> new com.ironspellgrimoire.item.RelicItem(
             "Slowly mends you: one health every four seconds.", "Plucked from the tree the elves remember."));
+    // the Treasure Grimoire's vault relics (server/VaultRelics)
+    public static final RegistryObject<Item> RELIC_TWIN_HEAD = ITEMS.register("relic_twin_head", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_twin_head"));
+    public static final RegistryObject<Item> RELIC_DRAG_HOOK = ITEMS.register("relic_drag_hook", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_drag_hook"));
+    public static final RegistryObject<Item> RELIC_MIRROR_PLATE = ITEMS.register("relic_mirror_plate", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_mirror_plate"));
+    public static final RegistryObject<Item> RELIC_HUNTING_NEEDLE = ITEMS.register("relic_hunting_needle", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_hunting_needle"));
+    public static final RegistryObject<Item> RELIC_STORM_DIADEM = ITEMS.register("relic_storm_diadem", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_storm_diadem"));
+    public static final RegistryObject<Item> RELIC_KEY_SPLINTER = ITEMS.register("relic_key_splinter", () -> new com.ironspellgrimoire.item.VaultRelicItem("relic_key_splinter"));
     public static final RegistryObject<Item> ELVEN_WIND_CHARM = ITEMS.register("elven_wind_charm", () -> new com.ironspellgrimoire.item.RelicItem(
             "Your Magic Broom flies 40% faster, on half the mana.", "Elven wind, braided into a charm."));
     public static final RegistryObject<Item> MEMORY_PAGE = ITEMS.register("memory_page", com.ironspellgrimoire.item.MemoryPageItem::new);
@@ -340,6 +347,12 @@ public class AddonItemRegistry {
                 for (var r : RELICS) out.accept(new ItemStack(r.get()));
                 out.accept(new ItemStack(WORLD_TREE_LEAF.get()));
                 out.accept(new ItemStack(ELVEN_WIND_CHARM.get()));
+                out.accept(new ItemStack(RELIC_TWIN_HEAD.get()));
+                out.accept(new ItemStack(RELIC_DRAG_HOOK.get()));
+                out.accept(new ItemStack(RELIC_MIRROR_PLATE.get()));
+                out.accept(new ItemStack(RELIC_HUNTING_NEEDLE.get()));
+                out.accept(new ItemStack(RELIC_STORM_DIADEM.get()));
+                out.accept(new ItemStack(RELIC_KEY_SPLINTER.get()));
                 for (var r : java.util.List.of(PRISM_RIBBON, WARLORDS_STANDARD, LAST_BELL, LEDGER_COIN, RIVAL_TOKEN)) out.accept(new ItemStack(r.get()));
                 for (var r : SIGNATURES) out.accept(new ItemStack(r.get()));
                 for (var r : java.util.List.of(MOSS_KNOT, SLATE_RING, SUN_SHARD, RIME_PIN, LANTERN_EYE, STAR_CORE, STORY_JOURNAL, SALLOW_HOOK, SALLOW_ROSARY, VEY_SEAL, CINDER_TOKEN, SEDGE_REED, FENWATER_BEADS)) out.accept(new ItemStack(r.get()));

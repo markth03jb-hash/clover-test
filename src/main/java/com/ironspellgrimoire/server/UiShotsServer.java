@@ -630,6 +630,23 @@ public final class UiShotsServer {
         if (which.charAt(0) == 'A') { architect(p, w); return; }
         if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
         if ((which.charAt(0) == 'o' || which.charAt(0) == 'w') && w.equals("tree")) { drive(p, which.charAt(0) == 'o'); return; }
+        if (which.charAt(0) == 't' && w.equals("relictree")) {   // the Vault with its Relics branch open and two relics set
+            ItemStack b = BookTree.book(p);
+            BookTree.testXp(b, 1500);
+            for (String s : new String[]{"a1", "a2", "a4", "a6", "c1", "c2", "c4", "c6", "v1", "v2", "v4", "v6", "r1", "r2", "r3"}) BookTree.testSet(b, s, 1);
+            VaultRelics.testPut(b, VaultRelics.TWIN_HEAD, VaultRelics.STORM_DIADEM);
+            BookTree.sync(p, true);
+            return;
+        }
+        if (which.charAt(0) == 't' && w.equals("unbound")) {   // tree level 30: the Sundering Key unbound
+            BookTree.testXp(BookTree.book(p), 6000);
+            TreasureFx.vaultBreaker(p, 10f);
+            return;
+        }
+        if (which.charAt(0) == 't' && w.equals("relics")) {   // the six relics in the hotbar
+            for (int i = 0; i < VaultRelics.ALL.length; i++) p.getInventory().setItem(i + 1, new ItemStack(VaultRelics.item(VaultRelics.ALL[i])));
+            return;
+        }
         if ((which.charAt(0) == 't' || which.charAt(0) == 'J') && w.equals("tree")) {   // the Vault / the Edge part-learned, open (server/BladeTrees)
             ItemStack b = BookTree.book(p);
             BookTree.testXp(b, 1500);

@@ -2231,6 +2231,30 @@ final class GameTestCases {
                         if (BookTree.wheelCd(p, 0) <= 0) bad.add(BookTree.WHEEL_NAMES[kind][0] + " didn't go off");
                         for (int w = 1; w <= 3; w++) { BookTree.testSet(bk, "w" + w, 1); BookTree.useWheel(p, w); }
                         if (husk.getHealth() < hh) bad.add("a wheel move harmed the husk");
+                        if (tre) {   // the relics: slots open with the Relics branch, a relic sets and comes back out, the panel shows it
+                            ItemStack bb = BookTree.book(p);
+                            if (VaultRelics.slots(p) != 0) bad.add("relic slots open with no Relics node");
+                            BookTree.testSet(bb, "r1", 1);
+                            BookTree.testSet(bb, "r3", 1);
+                            if (VaultRelics.slots(p) != 2) bad.add("two setting nodes didn't open two relic slots (" + VaultRelics.slots(p) + ")");
+                            ItemStack rel = new ItemStack(VaultRelics.item(VaultRelics.MIRROR_PLATE));
+                            if (!VaultRelics.setIn(p, rel, VaultRelics.MIRROR_PLATE) || !VaultRelics.has(p, VaultRelics.MIRROR_PLATE) || !rel.isEmpty()) bad.add("a relic wouldn't set");
+                            if (VaultRelics.setIn(p, new ItemStack(VaultRelics.item(VaultRelics.MIRROR_PLATE)), VaultRelics.MIRROR_PLATE)) bad.add("the same relic set twice");
+                            int[] ex = BladeTrees.extra(p, BookTree.TREASURE);
+                            if (ex.length < 6 || ex[2] != 2 || ex[3] != java.util.Arrays.asList(VaultRelics.ALL).indexOf(VaultRelics.MIRROR_PLATE)) bad.add("the relic panel is wrong: " + java.util.Arrays.toString(ex));
+                            int before = p.getInventory().countItem(VaultRelics.item(VaultRelics.MIRROR_PLATE));
+                            BookTree.act(p, 4, 0, "");
+                            if (VaultRelics.has(p, VaultRelics.MIRROR_PLATE) || p.getInventory().countItem(VaultRelics.item(VaultRelics.MIRROR_PLATE)) != before + 1) bad.add("taking the relic out didn't give it back");
+                            // Hoarder's Curse adds to a page's blow for each relic set
+                            VaultRelics.testPut(bb, VaultRelics.TWIN_HEAD, VaultRelics.DRAG_HOOK);
+                            float m0 = BladeTrees.mult(p, husk, "gilded_spear");
+                            BookTree.testSet(bb, "K5", 1);
+                            if (BladeTrees.mult(p, husk, "gilded_spear") <= m0 + 0.05f) bad.add("Hoarder's Curse added nothing");
+                            BookTree.testSet(bb, "K5", 0);
+                            VaultRelics.testPut(bb);
+                            BookTree.testSet(bb, "r1", 0);
+                            BookTree.testSet(bb, "r3", 0);
+                        }
                     } else if (kind == BookTree.BLACK || kind == BookTree.DARK) {
                         // a page's blow: the tree grows and the target is flaked (Black) or shrouded (Dark); Heavier Edge / Keener Dark add to it
                         float xp0 = BookTree.xp(bk);

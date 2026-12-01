@@ -77,7 +77,7 @@ public final class TreasureFx {
     /** 3 a wall of crossed blades at c facing d, r wide. */
     static void wall(ServerLevel sl, Vec3 c, Vec3 d, float w, int life) { FxPacket p = pk(3, c, life); p.d = d; p.r = w; send(sl, p); }
     /** 4 the vault breaker's spiral from c along d, r long, r2 wide, {@code charge} ticks before it tears out. */
-    static void spiral(ServerLevel sl, Vec3 c, Vec3 d, float len, float w, int charge, int life) { FxPacket p = pk(4, c, life); p.d = d; p.r = len; p.r2 = w; p.sweep = charge; send(sl, p); }
+    static void spiral(ServerLevel sl, Vec3 c, Vec3 d, float len, float w, int charge, int life, boolean unbound) { FxPacket p = pk(4, c, life); p.d = d; p.r = len; p.r2 = w; p.sweep = charge; p.speed = unbound ? 1 : 0; send(sl, p); }
     /** 5 King's Vault: portals in the sky behind a player. */
     static void sky(ServerLevel sl, ServerPlayer pl, int life) { FxPacket p = pk(5, pl.position(), life); p.v = new Vec3(pl.getId(), 1, 0); send(sl, p); }
     /** 6 the Aegis round a player. */
@@ -93,11 +93,26 @@ public final class TreasureFx {
         long now = p.serverLevel().getGameTime();
         long[] o = OPEN.get(p.getUUID());
         int n = o == null || now > o[1] ? 0 : (int) o[0];
+        n = Math.min(5 + BladeTrees.morePortals(p), n + BladeTrees.takeInterest(p));   // (Interest: portals stored while you waited)
         OPEN.put(p.getUUID(), new long[]{Math.min(5 + BladeTrees.morePortals(p), n + 1), now + 160 + BladeTrees.longerRipples(p)});   // (Deep Vault, Long Ripples)
         return power * (1f + BladeTrees.perPortal(p) * n) * (kings(p) ? 1.25f : 1f);   // (Golden Hoard: more a portal)
     }
 
     static void hit(ServerPlayer p, LivingEntity t, float amt, String id) { AstaFx.damage(p, t, amt, id); }
+
+    /** Open Vault's portals that closed without being used (and forgets them): Golden Return pays for these. */
+    static int closedUnused(ServerPlayer p) {
+        long[] o = OPEN.get(p.getUUID());
+        if (o == null || p.serverLevel().getGameTime() <= o[1]) return 0;
+        OPEN.remove(p.getUUID());
+        return (int) o[0];
+    }
+
+    /** Is this foe held by the vault's chains right now (Heavy Links)? */
+    static boolean chained(LivingEntity t) {
+        var a = t.getAttribute(Attributes.MOVEMENT_SPEED);
+        return a != null && a.getModifier(BOUND) != null;
+    }
 
     /** How many Open Vault portals are open right now (the G wheel shows it). */
     static int openNow(ServerPlayer p) {
@@ -166,8 +181,13 @@ public final class TreasureFx {
 
     // ================================================================== 1. Vault Volley
     public static void vaultVolley(ServerPlayer p, float power) {
-        ServerLevel sl = p.serverLevel();
         final float pow = open(p, power);
+        volley(p, pow);
+        if (BladeTrees.echoingVolley(p)) AstaFx.later(20, () -> { if (alive(p)) volley(p, pow); });   // (Echoing Volley: one more round)
+    }
+
+    private static void volley(ServerPlayer p, float pow) {
+        ServerLevel sl = p.serverLevel();
         final Vec3 to = aimPoint(p, 32);
         for (int i = 0; i < 4; i++) {
             final int k = i;
@@ -184,8 +204,13 @@ public final class TreasureFx {
 
     // ================================================================== 2. Gilded Spear
     public static void gildedSpear(ServerPlayer p, float power) {
-        ServerLevel sl = p.serverLevel();
         final float pow = open(p, power);
+        spear(p, pow);
+        if (VaultRelics.has(p, VaultRelics.TWIN_HEAD)) AstaFx.later(8, () -> { if (alive(p)) spear(p, pow); });   // (Twin-Point Head: a second spear)
+    }
+
+    private static void spear(ServerPlayer p, float pow) {
+        ServerLevel sl = p.serverLevel();
         Vec3 from = behind(p, 0, 1, 0, 0.5);
         Vec3 dir = p.getLookAngle();
         Vec3 to = clip(sl, p, from, from.add(dir.scale(32)));
@@ -212,8 +237,20 @@ public final class TreasureFx {
             t = l.isEmpty() ? null : l.get(0);
         }
         if (t == null) { portal(sl, Kit.aim(p, 12), p.getLookAngle().scale(-1), 0.9f, 12); play(sl, p.position(), "portal_open", 0.6f, 0.7f); return; }
+        bind(p, sl, t, pow);
+        if (BladeTrees.chainWeb(p)) {   // (Chain Web: the nearest other foe too)
+            final LivingEntity first = t;
+            Kit.near(sl, p, t.position().add(0, 1, 0), 6).stream().filter(e -> e != first).findFirst().ifPresent(e -> bind(p, sl, e, pow * 0.7f));
+        }
+    }
+
+    private static void bind(ServerPlayer p, ServerLevel sl, LivingEntity t, float pow) {
         final LivingEntity tt = t;
         final int T = IceFx.boss(t) ? 40 : 70;
+        if (VaultRelics.has(p, VaultRelics.DRAG_HOOK) && !IceFx.boss(t)) {   // (Drag Hook: the chains haul it to you)
+            Vec3 toYou = p.position().subtract(t.position());
+            if (toYou.length() > 2.5) { t.setDeltaMovement(toYou.normalize().scale(Math.min(2.2, toYou.length() * 0.25)).add(0, 0.25, 0)); t.hurtMarked = true; }
+        }
         for (int i = 0; i < 4; i++) {
             double an = i * TAU / 4 + 0.6;
             Vec3 at = t.position().add(Math.cos(an) * 3, 2.2 + (i % 2) * 0.8, Math.sin(an) * 3);
@@ -264,7 +301,11 @@ public final class TreasureFx {
                 Vec3 a = c.add(rt.scale(-W / 2)).add(0, 1, 0), b = c.add(rt.scale(W / 2)).add(0, 1, 0);
                 for (Projectile pr : sl.getEntitiesOfClass(Projectile.class, new AABB(a, b).inflate(1.2, 1.5, 1.2), x -> x.getOwner() != p)) {
                     blade(sl, pr.position());
-                    pr.discard();
+                    if (VaultRelics.has(p, VaultRelics.MIRROR_PLATE)) {   // (Mirror Plate: back at whoever threw it)
+                        pr.setOwner(p);
+                        pr.setDeltaMovement(pr.getDeltaMovement().scale(-1.1));
+                        pr.hurtMarked = true;
+                    } else pr.discard();
                 }
                 if (kk % 10 == 0) for (LivingEntity e : Kit.along(sl, p, a, b, 1.3)) {
                     hit(p, e, pow * 0.25f, "blade_wall");
@@ -299,10 +340,11 @@ public final class TreasureFx {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (int i = 0; i < 6; i++) {
             double an = i * TAU / 6;
-            portal(sl, c.add(Math.cos(an) * 2.4, 9, Math.sin(an) * 2.4), new Vec3(0, -1, 0), 1.1f, 50);
+            portal(sl, c.add(Math.cos(an) * 2.4, 9, Math.sin(an) * 2.4), new Vec3(0, -1, 0), 1.1f, VaultRelics.has(p, VaultRelics.STORM_DIADEM) ? 70 : 50);
         }
         play(sl, c.add(0, 9, 0), "portal_open", 1.2f, 0.7f);
-        for (int k = 4; k < 44; k += 2) {
+        final int RAIN = VaultRelics.has(p, VaultRelics.STORM_DIADEM) ? 64 : 44;   // (Storm Diadem: a second longer)
+        for (int k = 4; k < RAIN; k += 2) {
             final int kk = k;
             AstaFx.later(k, () -> {
                 if (!alive(p)) return;
@@ -324,9 +366,10 @@ public final class TreasureFx {
         List<LivingEntity> foes = Kit.near(sl, p, p.position().add(0, 1, 0), 22);
         foes.sort((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p)));
         Vec3 fallback = aimPoint(p, 24);
-        for (int i = 0; i < 6; i++) {
+        final int N = VaultRelics.has(p, VaultRelics.HUNTING_NEEDLE) ? 8 : 6;   // (Hunting Needle: two more)
+        for (int i = 0; i < N; i++) {
             final LivingEntity t = foes.isEmpty() ? null : foes.get(i % foes.size());
-            Vec3 from = behind(p, i, 6, 2.2, 0.4);
+            Vec3 from = behind(p, i, N, 2.2, 0.4);
             Vec3 to = t != null ? mid(t) : fallback;
             int land = fire(sl, from, to, i % 3, 1f, 3 + i * 2);
             final Vec3 tf = to;
@@ -394,19 +437,21 @@ public final class TreasureFx {
     public static void vaultBreaker(ServerPlayer p, float power) {
         boolean limit = LimitBreak.active(p);
         ServerLevel sl = p.serverLevel();
-        final float pow = open(p, power) * (limit ? 1.3f : 1f);
+        final boolean unbound = BookTree.kind(p) == BookTree.TREASURE && BookTree.level(p) >= BookTree.MAX_LEVEL;   // Sundering Key: Unbound (the Vault at level 30)
+        final float pow = open(p, power) * (limit ? 1.3f : 1f) * (unbound ? 1.2f : 1f);
         final Vec3 d = p.getLookAngle().normalize();
         Vec3 flatD = flat(d);
         if (flatD.lengthSqr() < 1.0E-4) flatD = new Vec3(0, 0, 1);
         final Vec3 rt = rightOf(flatD.normalize());
         final Vec3 hand = p.getEyePosition().add(rt.scale(0.55)).add(0, -0.45, 0).add(d.scale(0.9));
         final Vec3 from = hand.add(d.scale(2.6));   // the storm leaves from the key's point
-        final float L = limit ? 42f : 32f, W = limit ? 4f : 3f;
-        final int CHARGE = 30, BLAST = 22;
+        final float L = limit ? 42f : unbound ? 38f : 32f, W = limit ? 4f : unbound ? 3.6f : 3f;
+        final int CHARGE = VaultRelics.has(p, VaultRelics.KEY_SPLINTER) ? 21 : 30, BLAST = 22;   // (Key Splinter: spins up 30% faster)
         Vec3 end = clip(sl, p, from, from.add(d.scale(L)));
         final float len = (float) from.distanceTo(end);
-        key(sl, p, hand, d, CHARGE, CHARGE + BLAST + 16, limit);
-        spiral(sl, from, d, len, W, CHARGE, CHARGE + BLAST + 30);
+        key(sl, p, hand, d, CHARGE, CHARGE + BLAST + 16, limit, unbound);
+        spiral(sl, from, d, len, W, CHARGE, CHARGE + BLAST + (unbound ? 60 : 30), unbound);
+        if (unbound) p.displayClientMessage(net.minecraft.network.chat.Component.literal("Sundering Key: Unbound").withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD), true);
         play(sl, hand, "portal_open", 1.4f, 0.35f);
         sound(sl, hand, SoundEvents.BEACON_POWER_SELECT, 1.0f, 0.4f);
         for (int k = 0; k < 3; k++) { final float pitch = 0.5f + 0.3f * k; AstaFx.later(8 + k * 7, () -> { if (alive(p)) sound(sl, p.position(), SoundEvents.GRINDSTONE_USE, 0.6f, pitch); }); }   // the drums winding up
@@ -431,9 +476,9 @@ public final class TreasureFx {
     }
 
     /** 7 the Sundering Key itself, at a player's side: hand = where it sits, d = where it points. sweep = charge ticks, r2 = 1 when Surpassing Limits. */
-    static void key(ServerLevel sl, ServerPlayer pl, Vec3 hand, Vec3 d, int charge, int life, boolean limit) {
+    static void key(ServerLevel sl, ServerPlayer pl, Vec3 hand, Vec3 d, int charge, int life, boolean limit, boolean unbound) {
         FxPacket p = pk(7, hand, life);
-        p.d = d; p.sweep = charge; p.r = 1; p.r2 = limit ? 1 : 0;
+        p.d = d; p.sweep = charge; p.r = 1; p.r2 = unbound ? 2 : limit ? 1 : 0;   // (2: Unbound - five drums)
         p.v = new Vec3(pl.getId(), 1, 0); p.u = hand.subtract(pl.position());
         send(sl, p);
     }

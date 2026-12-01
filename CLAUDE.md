@@ -61,10 +61,13 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Tree node icons: every node has its own; ones without a page icon are `tn_<tree>_<id>` from `tools/tree_node_icons.py`
   (rerun it after adding or renaming nodes - it reads BookTree.java). Devil Union's wing is drawn energy (`FxForms.devilForm`),
   not the GeckoLib model. Black's Summon Greatsword page is gone (Sword Call on the G wheel; old books lose it via `dropRetired`).
+- Treasure relics (1.133.0): six relic items (`server/VaultRelics`, `item/VaultRelicItem`, textures `tools/vault_relics.py`) set in
+  the book's NBT "VaultRelics"; slots from tree nodes r1/r3/r4, shown in the tree side panel (act 4 takes one out). At tree
+  level 30 the Sundering Key is "Unbound" (5 drums, gold-and-black, +20%).
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.132.0, pushed)
+## Where things stand (1.133.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector
