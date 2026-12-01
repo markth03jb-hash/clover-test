@@ -298,7 +298,7 @@ public final class VectorFx {
             }
             if (now % 10 == 0) { var f = on(8, p, 14); f.r = abs ? 2.6f : 1.8f; send(sl, f); }
         }
-        if (now % 4 == 0 && !p.isInvisible() && !p.isSpectator()) { if (abs) jets(sl, p, now); else restingJets(sl, p); }
+        if (abs && now % 4 == 0) jets(sl, p, now);   // the wings: only in Vector Absolute (kept standing while it lasts)
         if (abs) {   // everything rushing you is turned about
             for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(16))) {
                 Vec3 to = new Vec3(p.getX() - t.getX(), 0, p.getZ() - t.getZ());

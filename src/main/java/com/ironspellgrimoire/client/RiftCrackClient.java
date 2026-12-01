@@ -115,9 +115,15 @@ public final class RiftCrackClient {
         double[] w0 = new double[N], w1 = new double[N];
         float[] al = new float[N];
         for (int i = 0; i < N; i++) { double u = i / (N - 1.0); w0[i] = 0.018 + 0.012 * Math.sin(Math.PI * u); w1[i] = 0.07 * Math.sin(Math.PI * u) + 0.02; al[i] = a * 0.85F; }
-        for (Vec3[] side : new Vec3[][]{L, R}) {
-            GravityFxClient.gstrip(m, cam, side, w1, al, VIOLET);
-            GravityFxClient.gstrip(m, cam, side, w0, al, EDGE);
+        for (Vec3[] side : new Vec3[][]{L, R}) {   // segment by segment, each corner closed with a dot of light, so the zigzag never breaks apart
+            for (int i = 0; i + 1 < N; i++) {
+                GravityFxClient.gseg(m, cam, side[i], side[i + 1], w1[i], al[i] * 0.7F, al[i + 1] * 0.7F, VIOLET);
+                GravityFxClient.gseg(m, cam, side[i], side[i + 1], w0[i], al[i], al[i + 1], EDGE);
+            }
+            for (int i = 1; i + 1 < N; i++) {
+                GravityFxClient.gglow(m, cam, side[i], w1[i] * 0.9, al[i] * 0.5F, VIOLET);
+                GravityFxClient.gglow(m, cam, side[i], w0[i] * 1.2, al[i], EDGE);
+            }
         }
         // hairline cracks running out across the air, branching, flickering a little
         for (int k = 0; k < 9; k++) {
