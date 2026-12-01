@@ -200,6 +200,16 @@ public final class MeridianFx {
                 have.add(to);
             }
         }
+        var reaver = io.redspace.ironsspellbooks.api.registry.SpellRegistry.getSpell(new net.minecraft.resources.ResourceLocation("iron_spell_grimoire", "call_dayreaver"));
+        if (reaver != null) {
+            if (night && have.contains("call_dayreaver")) {   // the sun-axe's page sleeps through the night
+                if (edit == null) edit = c.mutableCopy();
+                edit.removeSpell(reaver);
+            } else if (!night && !have.contains("call_dayreaver")) {
+                if (edit == null) edit = c.mutableCopy();
+                edit.addSpell(reaver, 1, true);
+            }
+        }
         if (edit == null) return false;
         io.redspace.ironsspellbooks.api.spells.ISpellContainer.set(book, edit.toImmutable());
         return true;
@@ -231,7 +241,7 @@ public final class MeridianFx {
         if (!day && s.wasDay) say(p, DUSK, true);
         s.wasDay = day;
         // the book turns its own pages with the sun: day pages while it's up, night pages once it's low
-        int want = sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;
+        int want = zenith(p) ? 0 : sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;   // (Zenith Unbound - Borrowed Noon too - brings the day pages back)
         if (want != s.pages) {
             boolean first = s.pages < 0;
             if (turnPages(p, want == 1) || first) {
@@ -245,6 +255,11 @@ public final class MeridianFx {
                 }
             }
             s.pages = want;
+        }
+        if (s.pages == 1 && p.getMainHandItem().is(AddonItemRegistry.DAYREAVER.get())) {   // the sun-axe can't be held at night
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.displayClientMessage(Component.literal("The Dayreaver fades with the sun.").withStyle(ChatFormatting.GOLD), true);
+            play(sl, p.position(), "meridian_dawn", 0.6f, 0.6f);
         }
         // Unbowed: hold your ground and Pride grows; run and it's lost
         LivingEntity foe = nearestFoe(p, 12);
