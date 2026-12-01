@@ -33,10 +33,10 @@ import net.minecraftforge.fml.common.Mod;
  * <ul>
  *   <li>The Gale Road (Wind): grows with the harm its pages carry. Tailwind (speed on every blow); the Blades, Spirits
  *       and Air branches; the G wheel - ways to move and keep clear, none of which strikes: Gust Step (always),
- *       Updraft, Crosswind, Sylph's Shelter.</li>
+ *       Updraft, Crosswind, Sylph Ward.</li>
  *   <li>The Sun's Arc (Meridian): grows with the harm the sun deals. Gather Light (the sun meter climbs on every blow);
  *       the Day, Night and Horizon branches; the G wheel: Turn the Page (always: the other pages for 30 s, whatever the
- *       sun says), Solar Step, Morning Light, Borrowed Glow.</li>
+ *       sun says), Solar Step, Morning Light, Sun Gift.</li>
  * </ul>
  * The pages' own numbers are untouched - only the learned nodes add to them. Their blows come through AstaFx.damage:
  * {@link #mult} and {@link #afterHit}; the wheels' particles are client/EdgeParticles (FxPacket shape 106, kinds 21-24).
@@ -216,7 +216,7 @@ public final class SkyTrees {
                 if (r(p, "a1") > 0) TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, STEP, "Light Step", 0.05 * r(p, "a1"), AttributeModifier.Operation.MULTIPLY_TOTAL, 30);
             } else if (r(p, "h1") > 0) TimedModifiers.apply(p, Attributes.MAX_HEALTH, BODY, "Sunlit Body", 2.0 * r(p, "h1"), AttributeModifier.Operation.ADDITION, 30);
         }
-        if (k == BookTree.WIND && s.shelterUntil > now) {   // Sylph's Shelter: projectiles torn apart before they reach you
+        if (k == BookTree.WIND && s.shelterUntil > now) {   // Sylph Ward: projectiles torn apart before they reach you
             for (Projectile pr : sl.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(3), x -> x.getOwner() != p && x.isAlive())) {
                 fx(sl, 22, pr.position(), pr.getDeltaMovement().normalize().scale(-1), 0.6f, 6);
                 pr.discard();
@@ -263,7 +263,7 @@ public final class SkyTrees {
                     sl.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.2f, 0.7f);
                     return true;
                 }
-                default -> {   // Sylph's Shelter
+                default -> {   // Sylph Ward
                     s.shelterUntil = now + 80;
                     fx(sl, 23, p.position(), Vec3.ZERO, 1.6f, 80, p.getId());
                     sl.playSound(null, p.blockPosition(), SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.4f, 1.6f);
@@ -296,7 +296,7 @@ public final class SkyTrees {
                 sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);
                 return true;
             }
-            default -> {   // Borrowed Glow
+            default -> {   // Sun Gift
                 MeridianFx.glow(p, 400);
                 fx(sl, 24, p.position(), Vec3.ZERO, 2f, 30, p.getId());
                 sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.5f);

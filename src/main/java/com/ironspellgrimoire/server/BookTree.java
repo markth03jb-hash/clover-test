@@ -415,7 +415,7 @@ public final class BookTree {
         // the G wheel: ways to move and to keep clear - none of them strikes
         l.add(n("w1", 1, 5, "g4", 1, 2, WHEEL, "Updraft", "G wheel: the wind lifts you high into the air, and you drift down light as a leaf.", "wind_updraft"));
         l.add(n("w2", 4, 5, "s4", 1, 2, WHEEL, "Crosswind", "G wheel: a gust that blows every foe within 8 blocks away from you.", "wind_crosswind"));
-        l.add(n("w3", 7, 5, "a4", 1, 2, WHEEL, "Sylph's Shelter", "G wheel: 4 s of wind round you - projectiles that reach you are torn apart, and whoever strikes you up close is thrown back.", "wind_shelter"));
+        l.add(n("w3", 7, 5, "a4", 1, 2, WHEEL, "Sylph Ward", "G wheel: 4 s of wind round you - projectiles that reach you are torn apart, and whoever strikes you up close is thrown back.", "wind_shelter"));
         // keystones
         l.add(k("K1", 1, 6, "g5|w1", "K2", "Gale Force", "Your pages strike 15% harder - but you take 10% more from everything."));
         l.add(k("K2", 3, 6, "g5|s5", "K1", "Calm Air", "While your mana is above half, blows on you land 15% softer."));
@@ -449,7 +449,7 @@ public final class BookTree {
         // the G wheel: ways to move, mend and turn the day - none of them strikes
         l.add(n("w1", 1, 5, "d4", 1, 2, WHEEL, "Solar Step", "G wheel: a dash of 6 blocks on a trail of light.", "sun_step"));
         l.add(n("w2", 4, 5, "h4", 1, 2, WHEEL, "Morning Light", "G wheel: soft light mends you - 4 health over 4 s, and +20% speed while it lasts.", "sun_morning"));
-        l.add(n("w3", 7, 5, "n4", 1, 2, WHEEL, "Borrowed Glow", "G wheel: your sun meter is 30% higher for 20 s.", "sun_glow"));
+        l.add(n("w3", 7, 5, "n4", 1, 2, WHEEL, "Sun Gift", "G wheel: your sun meter is 30% higher for 20 s.", "sun_glow"));
         // keystones
         l.add(k("K1", 1, 6, "d5|w1", "K2", "Day's Champion", "The day pages strike 20% harder - the night pages 10% softer."));
         l.add(k("K2", 3, 6, "d5|h5", "K1", "Night's Keeper", "The night pages strike 20% harder - the day pages 10% softer."));
@@ -587,7 +587,7 @@ public final class BookTree {
             {"Detonate All", "Fuse Mode", "Primed Coin", "Defuse"}, {"Glimpse", "Borrowed Second", "Foretold Strike", "Fate Thread"},
             {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"},
             {"Sword Call", "Black Divergence", "Null Ward", "Falling Cleave"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"},
-            {"Gust Step", "Updraft", "Crosswind", "Sylph's Shelter"}, {"Turn the Page", "Solar Step", "Morning Light", "Borrowed Glow"}};
+            {"Gust Step", "Updraft", "Crosswind", "Sylph Ward"}, {"Turn the Page", "Solar Step", "Morning Light", "Sun Gift"}};
     public static final String[][] WHEEL_ICONS = {{"vec_stance", "vec_hover", "vec_reverse", "vec_lance"},
             {"detonate", "fuse_mode", "fuse_coin", "fuse_defuse"}, {"fore_glimpse", "fore_second", "fore_strike", "fore_thread"},
             {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"},

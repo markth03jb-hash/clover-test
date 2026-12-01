@@ -36,7 +36,7 @@ public class BookTreeWheel extends Screen {
             return x[1] > 0 ? "TAKEN OVER" : x[3] > 0 ? "Awake - " + (x[3] + 19) / 20 + " s" : "Possession " + x[0] + "%  -  " + mode;
         }
         if (b == BookTree.BLACK) return x.length > 1 ? (x[1] > 0 ? "Null Ward - " + (x[1] + 19) / 20 + " s" : new String[]{"No sword drawn", "One sword drawn", "Both swords drawn"}[Math.max(0, Math.min(2, x[0]))]) : "";
-        if (b == BookTree.WIND) return x.length > 1 ? (x[0] > 0 ? "Sylph's Shelter - " + (x[0] + 19) / 20 + " s" : x[1] > 0 ? "Tailwind x" + x[1] : "The wind is still") : "";
+        if (b == BookTree.WIND) return x.length > 1 ? (x[0] > 0 ? "Sylph Ward - " + (x[0] + 19) / 20 + " s" : x[1] > 0 ? "Tailwind x" + x[1] : "The wind is still") : "";
         if (b == BookTree.MERIDIAN) return x.length > 1 ? (x[0] == 1 ? "Night pages" : "Day pages") + (x[1] > 0 ? " (turned by hand)" : "") : "";
         if (b == BookTree.DARK) return x.length > 0 ? (x[0] > 0 ? "Dark Cloak - " + (x[0] + 19) / 20 + " s" : "Blade bare") : "";
         if (b == BookTree.OMEN) return x.length > 2 ? (x[2] > 0 ? "The Law holds - " + (x[2] + 19) / 20 + " s" : x[0] + " marked  -  fullest bar " + x[1] + "%") : "";

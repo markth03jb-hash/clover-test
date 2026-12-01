@@ -595,6 +595,7 @@ public final class UiShotsServer {
         if (which.charAt(0) == 'H') { hunger(p, w); return; }
         if (which.charAt(0) == 'T') { twins(p, w); return; }
         if (which.charAt(0) == 'A') { architect(p, w); return; }
+        if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
         if (which.charAt(0) == 'M') { meridian(p, w); return; }
         if (which.charAt(0) == 'O' && w.equals("tree")) {   // the Ledger of Ill Luck part-learned, open
             ItemStack b = BookTree.book(p);
@@ -605,7 +606,6 @@ public final class UiShotsServer {
         }
         if (which.charAt(0) == 'O') { omen(p, w); return; }
         if (which.charAt(0) == 'K' || which.charAt(0) == 'N') { edge(p, which.charAt(0) == 'K', w); return; }
-        if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
         if (which.charAt(0) == 'Y' && w.equals("storm")) { WindFx.spiritStorm(p, 10f); return; }
         if ("XQF".indexOf(which.charAt(0)) >= 0) { trio(p, w); return; }
         if (which.charAt(0) == 'B') { bound(p, w); return; }

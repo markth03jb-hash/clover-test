@@ -2259,6 +2259,8 @@ final class GameTestCases {
                         int toks = OmenFx.testTokens(p);
                         BookTree.useWheel(p, 2);
                         if (OmenFx.testTokens(p) != toks + 1) bad.add("Bad Penny didn't leave a token");
+                    } else if (kind == BookTree.WIND || kind == BookTree.MERIDIAN) {
+                        // tree, wheel and passive were checked at the start
                     } else {
                         if (ForeseenFx.testHeld(p) != 0) bad.add("the held blow never resolved");
                         if (GameTests.playerHits > hits0) bad.add("the blow landed though you stepped out of reach");

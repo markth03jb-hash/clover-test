@@ -123,7 +123,7 @@ public final class MeridianFx {
     /** The Sun Meter: 0 to 1.25 (the extra from fighting in daylight). In Zenith, at least full. */
     public static float meter(Player p) {
         State s = st(p);
-        float m = Math.min(1.25f, base(p) + s.climb + (s.glowUntil > p.level().getGameTime() ? 0.3f : 0f));   // (Borrowed Glow: +30%)
+        float m = Math.min(1.25f, base(p) + s.climb + (s.glowUntil > p.level().getGameTime() ? 0.3f : 0f));   // (Sun Gift: +30%)
         return zenith(p) ? Math.max(1f, m) : m;
     }
 
