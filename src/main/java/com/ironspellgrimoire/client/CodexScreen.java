@@ -96,7 +96,7 @@ public class CodexScreen extends Screen {
          "## Wanted Posters",
          "The Poster Board hands out bounties on the bosses: find the boss's lair within three days and bring it down for merit stars and grimoire upgrades. The Bosses chapter has the rest.",
          "## The world boss",
-         "About once a real day the Cinder Sovereign rises somewhere in the world and every mage is told where. All who hurt it share the reward. Once it has fallen on the server it returns in its second form: below a quarter of its health it takes the Ashen Crown - its fire burns white-blue, rings of ash fall under every mage, and pillars of white fire follow you.",
+         "About once a real day the Cinder Sovereign rises somewhere in the world - near a mage with 50 merit stars or more - and every mage is told where. All who hurt it share the reward. Once it has fallen on the server it returns in its second form: below a quarter of its health it takes the Ashen Crown - its fire burns white-blue, rings of ash fall under every mage, and pillars of white fire follow you.",
          "## The Grimoire Library",
          "Every mage ever chosen gets a copy of their grimoire on the Library's shelves. Read it at the archive in a Grimoire Tower, or from any altar.",
          "## Familiars",
@@ -114,7 +114,7 @@ public class CodexScreen extends Screen {
          "## Architect of Ruin Grimoire",
          "A fortress inside a book. Earn Stone from foes, build rooms on a floor plan that grows, pair rooms side by side, claim banners for a garrison, raise Siege Mode's walls and towers round you (a Ring, a Line or a Horseshoe) and command it with G. A finished fortress can be rebuilt for stars. Its own menu has a guided tour and a full guide."},
         {"Exclusive Trees and the G Wheel",
-         "Some grimoires grow a tree of their own, apart from the Mana Tree: the Vector Field, the Fuse Board, the Sightlines and the Bond Tree.",
+         "Some grimoires grow a skill tree of their own (open it with the G key): the Vector Field, the Fuse Board, the Sightlines, the Bond Tree and the Ledger of Ill Luck.",
          "## Growing it",
          "Each of those books counts what it does best - force turned aside, foes caught in a blast, blows dodged, battles fought for others - and that growth makes levels, up to 30. Every level is a point, and every mastery level two more (the Bond Tree, the biggest, gets twice the growth's).",
          "## What's in a tree",
@@ -251,7 +251,7 @@ public class CodexScreen extends Screen {
         pageScroll = 0;
     }
 
-    /** Your Grimoire: the book you wear - its mastery and the way to the next level, evolved spells, Mana Tree leaves,
+    /** Your Grimoire: the book you wear - its mastery and the way to the next level, evolved spells,
      *  and its own tree's level and points if it has one. */
     private void yours(List<Line> out, int w) {
         var mc = Minecraft.getInstance();
@@ -263,7 +263,6 @@ public class CodexScreen extends Screen {
         para(out, "Mastery level " + lvl + " of " + cap + (lvl >= cap ? " - the most it can reach." : " - " + (th[lvl + 1] - xp) + " experience to level " + (lvl + 1) + "."), w);
         int ev = b.hasTag() ? b.getTag().getCompound("Evolved").size() : 0;
         para(out, "Spells evolved: " + ev + ".  " + (GrimoireMastery.ascended(b) ? "Ascended." : ""), w);
-        para(out, "Mana Tree leaves spent: " + com.ironspellgrimoire.server.SkillTree.spent(b) + ".", w);
         int k = com.ironspellgrimoire.server.BookTree.kind(b);
         if (k >= 0) {
             float txp = com.ironspellgrimoire.server.BookTree.xp(b);

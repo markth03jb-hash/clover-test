@@ -45,6 +45,17 @@ public final class UiShots {
     static final boolean ON = Boolean.getBoolean("isg.uishots") || TESTS;
     private static final int[] SHOT_SCALES = {2, 4};
 
+    /** A Dungeon Rift's crack in space, set right in front of you (client/RiftCrackClient). */
+    private static void riftCrack(double dist) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        var look = mc.player.getLookAngle().multiply(1, 0, 1).normalize();
+        FxPacket k = new FxPacket();
+        k.shape = 105; k.c = mc.player.position().add(look.scale(dist)); k.r = 4.6f; k.life = 400; k.a1 = 4242;
+        RiftCrackClient.clear();
+        RiftCrackClient.spawn(k);
+    }
+
     private record Step(String name, Runnable action, int delay, boolean hud) {}
 
     /** First-person calibration: turn the held item's first-person transform on the live model (NaN puts it back). */
@@ -142,7 +153,7 @@ public final class UiShots {
         steps.add(new Step("first_steps_codex", () -> FirstStepsHud.force(1 | 2 | 8, -40, 500), 10, true));
         steps.add(new Step("first_steps_done", () -> { FirstStepsHud.force(1 | 2 | 4 | 8, 0, 0); }, 10, true));
         steps.add(new Step("first_steps_off", () -> FirstStepsHud.set(0, 0, 0), 4, true));
-        for (String part : new String[]{"spells:0", "spells:1", "spells:3", "combos", "path", "upgrades", "tree", "memories:0", "memories:1"})
+        for (String part : new String[]{"spells:0", "spells:1", "spells:3", "path", "upgrades", "memories:0", "memories:1"})
             steps.add(new Step("book_" + part.replace(':', '_'), () -> book(part), 15, false));
         steps.add(new Step("board_bounty", () -> onServer(p -> UiShotsServer.board(p, Boards.BOUNTY)), 20, false));
         steps.add(new Step("board_bounty_record", () -> { if (mc.screen instanceof BoardScreen b) b.showRecord(true); }, 5, false));
@@ -186,6 +197,11 @@ public final class UiShots {
         steps.add(new Step("story2_catacomb", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "catacomb")); }, 40, true));
         steps.add(new Step("story2_vault", () -> onServer(p -> UiShotsServer.story(p, "vault")), 60, true));
         steps.add(new Step("story2_vault_view", () -> mc.setScreen(null), 30, true));
+        steps.add(new Step("rift_crack", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); riftCrack(6); }, 40, true));
+        steps.add(new Step("rift_crack_near", () -> riftCrack(3.2), 20, true));
+        steps.add(new Step("hands_ours", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "ours")); }, 30, true));
+        steps.add(new Step("hands_irons", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "irons")); }, 30, true));
+        steps.add(new Step("hands_clear", () -> onServer(p -> UiShotsServer.hands(p, "clear")), 5, true));
         steps.add(new Step("story3_cast", () -> { mc.setScreen(null); onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "cast3"); }); }, 20, true));
         steps.add(new Step("story3_mother", () -> onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "mother"); }), 20, true));
         steps.add(new Step("story3_ashwick", () -> onServer(p -> UiShotsServer.story(p, "ashwick")), 60, true));
@@ -989,6 +1005,22 @@ public final class UiShots {
         steps.add(new Step("fxs_omen_ledger_slam", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:none")); }, 6, true));
         steps.add(new Step("fxs_omen_law", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.showcase(p, "O:o_law")); }, 14, true));
         steps.add(new Step("fxs_omen_law_fp", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:none")); }, 4, true));
+        steps.add(new Step("fxs_omen_cal_weight", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal0")); }, 5, true));
+        steps.add(new Step("fxs_omen_cal_weight_hit", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal0")); }, 14, true));
+        steps.add(new Step("fxs_omen_cal_hands", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal1")); }, 8, true));
+        steps.add(new Step("fxs_omen_cal_vines", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal4")); }, 12, true));
+        steps.add(new Step("fxs_omen_cal_fumble", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal5")); }, 8, true));
+        steps.add(new Step("fxs_omen_cal_signpost", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal7")); }, 12, true));
+        steps.add(new Step("fxs_omen_cal_cloud", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal11")); }, 10, true));
+        steps.add(new Step("fxs_omen_cal_slab", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal12")); }, 3, true));
+        steps.add(new Step("fxs_omen_cal_bell", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal14")); }, 14, true));
+        steps.add(new Step("fxs_omen_cal_wind", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal15")); }, 5, true));
+        steps.add(new Step("fxs_omen_cal_topple", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal16")); }, 5, true));
+        steps.add(new Step("fxs_omen_cal_cat", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal17")); }, 12, true));
+        steps.add(new Step("fxs_omen_cal_horseshoe", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal18")); }, 8, true));
+        steps.add(new Step("fxs_omen_cal_snowball", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal19")); }, 5, true));
+        steps.add(new Step("fxs_omen_cal_rebound", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal8")); }, 3, true));
+        steps.add(new Step("fxs_omen_cal_straw", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:cal13")); }, 4, true));
         steps.add(new Step("fxs_omen_calamity_sign", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.showcase(p, "O:calamity")); }, 8, true));
         steps.add(new Step("fxs_omen_clear", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "O:o_clear")); }, 4, true));
         steps.add(new Step("fxs_fuse_arm", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.showcase(p, "Q:q_arm")); }, 8, true));
@@ -1094,10 +1126,12 @@ public final class UiShots {
         }
         if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
+        if (step.startsWith("rift_crack")) return new Class<?>[]{RiftCrackClient.class, FxRenderer.class};
+        if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};
         if (step.startsWith("pose_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("fxs_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, com.ironspellgrimoire.server.HitFx.class, com.ironspellgrimoire.server.VectorFx.class, com.ironspellgrimoire.server.OmenFx.class,
                 com.ironspellgrimoire.server.BoundFx.class, com.ironspellgrimoire.server.SeraphFx.class, OmenClient.class, BoundClient.class, FxRenderer.class, PixelFx.class,
-                com.ironspellgrimoire.server.MeridianFx.class, MeridianFxClient.class, VectorFxClient.class, OmenFxClient.class, FuseFxClient.class, com.ironspellgrimoire.server.FuseFx.class, ForeseenFxClient.class, BoundFxClient.class, com.ironspellgrimoire.server.ForeseenFx.class};
+                com.ironspellgrimoire.server.MeridianFx.class, MeridianFxClient.class, VectorFxClient.class, OmenFxClient.class, CalamityScenes.class, FuseFxClient.class, com.ironspellgrimoire.server.FuseFx.class, ForeseenFxClient.class, BoundFxClient.class, com.ironspellgrimoire.server.ForeseenFx.class};
         if (step.startsWith("arch_")) return new Class<?>[]{com.ironspellgrimoire.server.FortressSpells.class, com.ironspellgrimoire.server.UiShotsServer.class, FxRenderer.class, PixelFx.class};
         if (step.startsWith("story3_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.Story.class,
                 com.ironspellgrimoire.server.StoryArc3.class, com.ironspellgrimoire.server.StoryStage.class, com.ironspellgrimoire.server.StoryStage3.class, com.ironspellgrimoire.entity.StoryNpc.class,

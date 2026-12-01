@@ -83,6 +83,8 @@ public final class VectorFx {
     static void warp(ServerLevel sl, Vec3 c, float r, int life) { var p = fx(1, c, life + 4); p.r = r; send(sl, p); }
     /** Vector Absolute's black jets (re-sent while it lasts). */
     static void jets(ServerLevel sl, ServerPlayer p, long now) { send(sl, on(6, p, 8)); }
+    /** The wings at rest: always there while the Vector grimoire is worn (smaller, slower; Vector Absolute spreads them). */
+    static void restingJets(ServerLevel sl, ServerPlayer p) { var f = on(6, p, 8); f.a0 = 1; send(sl, f); }
 
     static final UUID PLATING = UUID.fromString("7a1e0000-0000-4000-8000-0000000000f1"), SLIP = UUID.fromString("7a1e0000-0000-4000-8000-0000000000f2"),
             FLOW = UUID.fromString("7a1e0000-0000-4000-8000-0000000000f3");
@@ -296,7 +298,7 @@ public final class VectorFx {
             }
             if (now % 10 == 0) { var f = on(8, p, 14); f.r = abs ? 2.6f : 1.8f; send(sl, f); }
         }
-        if (abs && now % 4 == 0) jets(sl, p, now);
+        if (now % 4 == 0 && !p.isInvisible() && !p.isSpectator()) { if (abs) jets(sl, p, now); else restingJets(sl, p); }
         if (abs) {   // everything rushing you is turned about
             for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(16))) {
                 Vec3 to = new Vec3(p.getX() - t.getX(), 0, p.getZ() - t.getZ());

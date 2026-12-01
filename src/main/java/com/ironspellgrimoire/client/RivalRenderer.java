@@ -205,6 +205,9 @@ public class RivalRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerM
     public String skinName() { return skin; }
     @Override protected void scale(T e, PoseStack ps, float pt) { ps.scale(size, size, size); }
 
+    /** Pieces worn on an arm rather than held in the hand. */
+    static final java.util.Set<String> WORN = java.util.Set.of("wrist_chain", "brannoch_pauldron", "brannoch_tower");
+
     static boolean kneeling(Mob e) { return e instanceof Rival r && (r.flag() & Rival.YIELDED) != 0 || e instanceof com.ironspellgrimoire.entity.YieldingBoss s && s.yielded(); }
 
     @Override
@@ -228,6 +231,7 @@ public class RivalRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerM
             if (skin.startsWith("family_") || skin.startsWith("twin_") || skin.startsWith("story_")) {   // a hand that holds something sits forward, as on the model sheet
                 List<Piece> g = FAMILY_GEAR.get(skin);
                 if (g != null) for (Piece p : g) {
+                    if (WORN.contains(p.model())) continue;   // worn on the arm (a chain, a pauldron), not held: the arm hangs
                     if (p.bone() == Bone.RARM) this.rightArm.xRot = this.rightArm.xRot * 0.5F + p.armDeg() * Mth.DEG_TO_RAD;
                     if (p.bone() == Bone.LARM) this.leftArm.xRot = this.leftArm.xRot * 0.5F + p.armDeg() * Mth.DEG_TO_RAD;
                 }

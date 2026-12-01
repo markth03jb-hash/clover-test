@@ -271,6 +271,31 @@ public final class UiShotsServer {
         }
     }
 
+    /** A row of humanoid mobs seen side-on, empty-handed - to check their arms hang loose when they hold nothing. */
+    public static void hands(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+        if (what.equals("clear")) return;
+        p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        faceForward(p);
+        String[] ids = what.equals("ours")
+                ? new String[]{"iron_spell_grimoire:hooded_mage", "iron_spell_grimoire:twin_oswin", "iron_spell_grimoire:twin_haldric", "iron_spell_grimoire:story_ilsa", "iron_spell_grimoire:ashwick_militia", "iron_spell_grimoire:story_refugee", "iron_spell_grimoire:licht", "iron_spell_grimoire:wren_bellmar"}
+                : new String[]{"irons_spellbooks:pyromancer", "irons_spellbooks:cryomancer", "irons_spellbooks:necromancer", "irons_spellbooks:archevoker", "irons_spellbooks:priest", "irons_spellbooks:apothecarist", "irons_spellbooks:cultist", "irons_spellbooks:magehunter_vindicator"};
+        for (int i = 0; i < ids.length; i++) {
+            var t = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation(ids[i]));
+            if (t == null) continue;
+            var en = t.create(sl);
+            if (!(en instanceof net.minecraft.world.entity.Mob m)) continue;
+            for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND}) m.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            m.getPersistentData().putBoolean("isg_hands", true);
+            m.moveTo(p.getX() + (i - 3.5) * 2.0, p.getY(), p.getZ() + 8, 90, 0);   // side-on: facing along the row
+            m.setYBodyRot(90); m.setYHeadRot(90);
+            m.setNoAi(true);
+            m.setInvulnerable(true);
+            sl.addFreshEntity(m);
+        }
+    }
+
     public static void folk(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.WildFolk.class, p.getBoundingBox().inflate(24))) e.discard();
@@ -1202,6 +1227,7 @@ public final class UiShotsServer {
         { var look = p.getLookAngle().multiply(1, 0, 1).normalize(); var at = p.position().add(look.scale(7)); h.teleportTo(at.x, p.getY(), at.z); h.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
         h.setInvulnerable(w[1].length() > 2 && w[1].charAt(1) == '_');   // the effect pictures: the dummy must outlive the blasts and seekers aimed at it
         if (w[1].startsWith("o_")) { OmenFx.showcase(p, h, w[1].substring(2)); return; }
+        if (w[1].startsWith("cal") && w[1].length() > 3 && Character.isDigit(w[1].charAt(3))) { OmenFx.testForce = Integer.parseInt(w[1].substring(3)); OmenFx.calamity(p, h, false); return; }
         if (w[1].startsWith("q_")) { FuseFx.showcase(p, h, w[1].substring(2)); return; }
         if (w[1].startsWith("f_")) { ForeseenFx.showcase(p, h, w[1].substring(2)); return; }
         if (w[1].startsWith("b_")) { BoundFx.showcase(p, h, w[1].substring(2)); return; }

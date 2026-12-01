@@ -103,7 +103,7 @@ public class FxRenderer extends FxBase {
       if (p.shape == 42) { FxSync.cast(p.id, p.sweep, p.life); return; }
       if (p.shape == 67) { BountyHud.set(p); return; }   // the bounty tracker and compass
       if (p.shape == 68) { BountyHud.rift(p); return; }  // the Rift Compass
-      if (p.shape == 48) { ComboHint.set(p.sweep, p.life); return; }   // combo hint: the spell that finishes a combo pulses on the wheel
+      if (p.shape == 48) return;   // (was the combo hint; combos are gone)
       if (p.shape == 43) { ScreenCut.start(p.life, p.sweep); return; }
       if (p.shape == 44) { PixelFx.ghostBlade(p); return; }   // Equinox's invisible sword
       if (p.shape == 45) { GrimoireCeremonyRenderer.start(p); return; }   // the grimoire tower ceremony
@@ -143,7 +143,8 @@ public class FxRenderer extends FxBase {
       if (p.shape == 101) { OmenFxClient.spawn(p); return; }     // the Grimoire of Ill Omen (server/OmenFx)
       if (p.shape == 102) { FuseFxClient.spawn(p); return; }     // the Grimoire of the Quiet Fuse (server/FuseFx)
       if (p.shape == 103) { ForeseenFxClient.spawn(p); return; }     // the Foreseen Grimoire (server/ForeseenFx)
-      if (p.shape == 104) { BoundFxClient.spawn(p); return; }     // the Bound Demon Grimoire and its Last Seraph (server/BoundFx, SeraphFx)
+      if (p.shape == 104) { BoundFxClient.spawn(p); return; }
+      if (p.shape == 105) { RiftCrackClient.spawn(p); return; }     // a Dungeon Rift's entrance: a crack in space (server/Rifts.entrance)     // the Bound Demon Grimoire and its Last Seraph (server/BoundFx, SeraphFx)
       if (p.shape == 100) { VectorFxClient.spawn(p); return; }     // the Vector Grimoire (server/VectorFx)
       if (p.shape == 97) { DreamFxClient.spawn(p); return; }   // the Dream Grimoire (server/DreamFx)
       if (p.shape == 98) { ShadowClient.spawn(p); return; }   // the Shadow Grimoire (server/ShadowFx)
@@ -336,7 +337,7 @@ public class FxRenderer extends FxBase {
             TRACK.clear();
             ORBITS.clear();
             WHIPS.clear();
-            GolemFx.GOLEMS.clear(); AltarFx.clear(); ModeAuraFx.clear(); LightFxClient.clear(); BloodFxClient.clear(); IceFxClient.clear(); ShadowClient.clear(); DreamFxClient.clear(); GravityFxClient.clear(); SoundFxClient.clear(); InkFxClient.clear(); ErrorFxClient.clear(); TreasureFxClient.clear(); ChainFxClient.clear(); HunterFxClient.clear(); VoidFxClient.clear(); GamblerFxClient.clear(); TarotFxClient.clear(); AbyssFxClient.clear(); MechFxClient.clear(); WeatherFxClient.clear(); OverdriveFxClient.clear(); MeridianFxClient.clear(); VectorFxClient.clear(); OmenFxClient.clear(); FuseFxClient.clear(); ForeseenFxClient.clear(); BoundFxClient.clear();
+            GolemFx.GOLEMS.clear(); AltarFx.clear(); ModeAuraFx.clear(); LightFxClient.clear(); BloodFxClient.clear(); IceFxClient.clear(); ShadowClient.clear(); DreamFxClient.clear(); GravityFxClient.clear(); SoundFxClient.clear(); InkFxClient.clear(); ErrorFxClient.clear(); TreasureFxClient.clear(); ChainFxClient.clear(); HunterFxClient.clear(); VoidFxClient.clear(); GamblerFxClient.clear(); TarotFxClient.clear(); AbyssFxClient.clear(); MechFxClient.clear(); WeatherFxClient.clear(); OverdriveFxClient.clear(); MeridianFxClient.clear(); VectorFxClient.clear(); OmenFxClient.clear(); FuseFxClient.clear(); ForeseenFxClient.clear(); BoundFxClient.clear(); RiftCrackClient.clear();
          } else {
             double now = (double)mc.level.getGameTime();
             FxSync.tick();   // release effects held for the swing BEFORE walking the list (adding while iterating crashes)
@@ -565,6 +566,7 @@ public class FxRenderer extends FxBase {
             FuseFxClient.draw(vc, m, n, cam, now, pt);
             ForeseenFxClient.draw(vc, m, n, cam, now, pt);
             BoundFxClient.draw(vc, m, n, cam, now, pt);
+            RiftCrackClient.draw(vc, m, n, cam, now, pt);
             VectorFxClient.draw(vc, m, n, cam, now, pt);
             DreamFxClient.draw(vc, m, n, cam, now, pt);
             ShadowClient.draw(vc, m, n, cam, now, pt);

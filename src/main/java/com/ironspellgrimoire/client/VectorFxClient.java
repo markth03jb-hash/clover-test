@@ -52,7 +52,10 @@ public final class VectorFxClient {
         int k = (int) p.h;
         double now = mc.level.getGameTime();
         if (k == 98) { LIVE.removeIf(l -> (int) l.p.v.x == (int) p.v.x && (int) l.p.h == (int) p.a0); return; }
-        if (k == 6 || k == 8) {   // one per mage: a re-send refreshes it
+        if (k == 6) {   // the jets: a re-send keeps them standing (no fade-in replayed, no fade-out while they're re-sent)
+            for (L l : LIVE) if ((int) l.p.h == k && (int) l.p.v.x == (int) p.v.x) { double age = now - l.born; l.p = p; l.p.life = (int) (age + p.life); return; }
+        }
+        if (k == 8) {   // one per mage: a re-send refreshes it
             for (L l : LIVE) if ((int) l.p.h == k && (int) l.p.v.x == (int) p.v.x) { double age = now - l.born; l.p = p; l.born = now - Math.min(age, 10); return; }
         }
         if (LIVE.size() > 400) LIVE.remove(0);
@@ -135,9 +138,12 @@ public final class VectorFxClient {
                 float yaw = (e instanceof net.minecraft.world.entity.LivingEntity le ? le.yBodyRot : e.getYRot()) * Mth.DEG_TO_RAD;
                 Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), right = new Vec3(-fwd.z, 0, fwd.x);
                 Vec3 root = e.position().add(0, e.getBbHeight() * 0.75, 0).subtract(fwd.scale(0.3));
-                for (int side = -1; side <= 1; side += 2) for (int k = 0; k < 2; k++) {
+                boolean calm = p.a0 > 0;
+                double S = calm ? 0.55 : 1;
+                if (calm && r.nextInt(3) != 0) return;   // resting wings only smoulder
+                for (int side = -1; side <= 1; side += 2) for (int k = 0; k < (calm ? 1 : 2); k++) {
                     double u = r.nextDouble(0.3, 1.0);
-                    Vec3 at = root.add(right.scale(side * (0.2 + 3.6 * u))).subtract(fwd.scale(0.4 + 1.6 * u)).add(0, 0.3 + 2.4 * u - 0.8 * u * u, 0);
+                    Vec3 at = root.add(right.scale(side * (0.2 + 3.6 * u) * S)).subtract(fwd.scale((0.4 + 1.6 * u) * S)).add(0, (0.3 + 2.4 * u - 0.8 * u * u) * S, 0);
                     DarkSmoke.smoke(at, right.scale(side * 0.06).subtract(fwd.scale(0.05)).add(0, 0.02, 0), (float) r.nextDouble(0.3, 0.6), r.nextInt(12, 20));
                 }
             }
@@ -389,6 +395,9 @@ public final class VectorFxClient {
         Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), right = new Vec3(-fwd.z, 0, fwd.x);
         Vec3 root = f.add(0, e.getBbHeight() * 0.75, 0).subtract(fwd.scale(0.3));
         double grow = Math.min(1, age / 6);
+        boolean calm = p.a0 > 0;   // worn, not Vector Absolute: the wings rest, folded smaller, stirring slowly
+        double S = calm ? 0.55 : 1;
+        if (calm) t *= 0.45;
         for (int side = -1; side <= 1; side += 2) {
             int N = 9;
             Vec3[] pts = new Vec3[N];
@@ -398,8 +407,8 @@ public final class VectorFxClient {
                 double u = i / (double) (N - 1) * grow;
                 double flutter = Math.sin(t * 0.9 + u * 6 + side) * 0.25 * u;
                 double jag = (hash(Math.floor(t / 2) + i * 3.1 + side) - 0.5) * 0.45 * u;   // ragged, re-torn every other tick
-                pts[i] = root.add(right.scale(side * (0.2 + 3.6 * u))).subtract(fwd.scale(0.4 + 1.6 * u)).add(0, 0.3 + 2.4 * u - 0.8 * u * u + flutter * 1.6, 0).add(fwd.scale(jag)).add(0, jag * 0.6, 0);
-                w[i] = (0.38 - 0.3 * u) * (self ? 0.6 : 1);
+                pts[i] = root.add(right.scale(side * (0.2 + 3.6 * u) * S)).subtract(fwd.scale((0.4 + 1.6 * u) * S)).add(0, (0.3 + 2.4 * u - 0.8 * u * u + flutter * 1.6) * S, 0).add(fwd.scale(jag * S)).add(0, jag * 0.6 * S, 0);
+                w[i] = (0.38 - 0.3 * u) * (self ? 0.6 : 1) * (calm ? 0.7 : 1);
                 al[i] = a * (float) (1 - 0.35 * u);
             }
             sstrip(vc, m, n, cam, pts, w, al, BLACK);
@@ -410,7 +419,7 @@ public final class VectorFxClient {
                     double u = i / (double) (N - 1) * grow, an = t * 0.8 + u * 9 + tw * Math.PI + side;
                     Vec3 along = i < N - 1 ? pts[i + 1].subtract(pts[i]) : pts[i].subtract(pts[i - 1]);
                     Vec3[] fr = frame(along.lengthSqr() < 1e-6 ? UP : along.normalize());
-                    double rr = (0.18 + 0.35 * u) * (self ? 0.6 : 1);
+                    double rr = (0.18 + 0.35 * u) * (self ? 0.6 : 1) * S;
                     q[i] = pts[i].add(fr[0].scale(Math.cos(an) * rr)).add(fr[1].scale(Math.sin(an) * rr));
                     wq[i] = (0.12 - 0.08 * u) * (self ? 0.6 : 1);
                 }

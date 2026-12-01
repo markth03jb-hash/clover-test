@@ -488,7 +488,7 @@ public final class GrimoireMastery {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         ItemStack book = equipped(p);
         sortSlots(book);
-        if (p.tickCount % 100 == 0) for (ItemStack st : p.getInventory().items) sortSlots(st);
+        if (p.tickCount % 100 == 0) { SkillTreeServer.strip(book); for (ItemStack st : p.getInventory().items) { sortSlots(st); if (bookOf(st) != null) SkillTreeServer.strip(st); } }
         Book b = bookOf(book);
         boolean on = AddonConfig.progression() && b != null;
         int bonus = on ? level(book) - 1 : 0;
@@ -543,6 +543,8 @@ public final class GrimoireMastery {
             if (sp == null || "none".equals(sp.getSpellResource().getPath())) { stale = true; continue; }
             var id = sp.getSpellResource();
             if (want.contains(id)) have.add(id); else extra.add(sl);
+            String twin = stack.is(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_GRIMOIRE.get()) ? MeridianFx.partner(id.getPath()) : null;
+            if (twin != null) have.add(new net.minecraft.resources.ResourceLocation(id.getNamespace(), twin));   // Meridian's day and night pages stand in for each other
         }
         if (!stale && have.containsAll(want) && c.getMaxSpellCount() >= want.size() + extra.size()) return false;
         var fresh = io.redspace.ironsspellbooks.api.spells.ISpellContainer.create(want.size() + extra.size(), c.isSpellWheel(), c.mustEquip());
@@ -626,20 +628,30 @@ public final class GrimoireMastery {
     // ------------------------------------------------------------------ commands
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("grimoire").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("progression")
-                        .then(Commands.literal("on").executes(c -> toggle(c, true)))
-                        .then(Commands.literal("off").executes(c -> toggle(c, false)))
+        e.getDispatcher().register(Commands.literal("grimoire")
+                .then(Commands.literal("reroll")   // (the one /grimoire subcommand every player may use - when an operator has allowed it)
+                        .then(Commands.argument("allowed", com.mojang.brigadier.arguments.BoolArgumentType.bool()).requires(src -> src.hasPermission(2))
+                                .executes(c -> {
+                                    boolean on = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "allowed");
+                                    AddonConfig.REROLL.set(on);
+                                    AddonConfig.REROLL.save();
+                                    c.getSource().sendSuccess(() -> Component.literal(on ? "Grimoire rerolls are on: any player can now use /grimoire reroll." : "Grimoire rerolls are off.").withStyle(ChatFormatting.GOLD), true);
+                                    return 1;
+                                }))
+                        .executes(c -> GrimoireCeremony.reroll(c.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("progression").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("on").requires(src -> src.hasPermission(2)).executes(c -> toggle(c, true)))
+                        .then(Commands.literal("off").requires(src -> src.hasPermission(2)).executes(c -> toggle(c, false)))
                         .executes(c -> {
                             c.getSource().sendSuccess(() -> Component.translatable(AddonConfig.progression() ? "ui.iron_spell_grimoire.mastery.is_on" : "ui.iron_spell_grimoire.mastery.is_off"), false);
                             return 1;
                         }))
-                .then(Commands.literal("mastery")
-                        .then(Commands.literal("set").then(Commands.argument("level", IntegerArgumentType.integer(1, AWAKENED_MAX))
+                .then(Commands.literal("mastery").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("set").requires(src -> src.hasPermission(2)).then(Commands.argument("level", IntegerArgumentType.integer(1, AWAKENED_MAX))
                                 .executes(c -> setLevel(c, c.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(c -> setLevel(c, EntityArgument.getPlayer(c, "player"))))))
-                        .then(Commands.literal("add").then(Commands.argument("xp", IntegerArgumentType.integer(1))
+                        .then(Commands.literal("add").requires(src -> src.hasPermission(2)).then(Commands.argument("xp", IntegerArgumentType.integer(1))
                                 .executes(c -> {
                                     ServerPlayer p = c.getSource().getPlayerOrException();
                                     ItemStack book = equipped(p);

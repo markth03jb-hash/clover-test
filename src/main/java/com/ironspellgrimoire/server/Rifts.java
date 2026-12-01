@@ -505,13 +505,12 @@ public final class Rifts {
         List<ServerPlayer> near = new ArrayList<>();
         for (ServerPlayer p : world.players()) if (p.position().distanceToSqr(at) < 96 * 96) near.add(p);
         if (near.isEmpty()) return;
-        if (tick % 40 == 0) {   // a tall crack of light with a second one crossing it, a ring on the ground and a beam up into the sky
-            RiftFx.cut(world, at.add(0, 2.2, 0), new Vec3(0, 1, 0), new Vec3(1, 0, 0), 2.6f, 44);
-            RiftFx.cut(world, at.add(0, 2.2, 0), new Vec3(0.35, 1, 0).normalize(), new Vec3(0, 0, 1), 2.0f, 44);
-            FxSend.ring(world, VOIDP, at.add(0, 0.1, 0), 2.2f, 2.3f, 0.06f, 42);
-            FxSend.beam(world, VOIDP, at.add(0, 4.5, 0), at.add(0, 60, 0), 0.6f, 42);
+        if (tick % 20 == 0) {   // the crack in space itself (client/RiftCrackClient): re-sent while anyone's near, so it stays
+            com.ironspellgrimoire.network.FxPacket k = new com.ironspellgrimoire.network.FxPacket();
+            k.shape = 105; k.c = at; k.r = 4.6f; k.life = 30;
+            k.a1 = (float) Math.floorMod((long) r.x * 73856093L ^ (long) r.z * 19349663L, 100000L);
+            FxSend.sendNear(world, at, k);
         }
-        if (tick % 10 == 0) Kit.orb(world, VOIDP, at.add(ThreadLocalRandom.current().nextDouble(-1.5, 1.5), 0.3, ThreadLocalRandom.current().nextDouble(-1.5, 1.5)), new Vec3(0, 0.08, 0), 0.15f, 20);
         if (tick % 60 == 0) for (ServerPlayer p : near) if (p.position().distanceToSqr(at) < 18 * 18)
             world.playSound(null, BlockPos.containing(at), SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 1.2f, 0.6f);   // its hum
         for (ServerPlayer p : near) {

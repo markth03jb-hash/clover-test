@@ -256,7 +256,7 @@ public final class SpaceFx {
         List<LivingEntity> hit = new ArrayList<>();
         hit.add(main);
         for (LivingEntity t : enemies(sl, p, main.getBoundingBox().inflate(2.5))) if (t != main && hit.size() < 4) hit.add(t);
-        int height = ComboChain.boosted(p, "sky_drop") ? 30 : 18;
+        int height = 18;
         for (LivingEntity t : hit) {
             Vec3 floor = t.position().add(0, 0.05, 0);
             cube(sl, floor.add(0, t.getBbHeight() * 0.5, 0), Math.max(0.7f, t.getBbWidth() * 0.9f), 8);   // the space around them is cut out
@@ -325,7 +325,7 @@ public final class SpaceFx {
         ServerLevel sl = p.serverLevel();
         LivingEntity t = aimed(p, 36, 14);
         Vec3 c = t != null ? mid(t) : lookPoint(p, 30);
-        boolean big = ComboChain.boosted(p, "space_deletion");
+        boolean big = false;
         double R = big ? 6.0 : 4.5;
         Vec3 face = p.getEyePosition().subtract(c).normalize();
         Vec3 rt = rightOf(face), up = rt.cross(face).normalize();

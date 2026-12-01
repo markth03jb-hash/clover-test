@@ -83,6 +83,7 @@ public final class MeridianFx {
         int pride, prideTick;
         long lastCombat = -1000, zenithUntil, borrowDay = -1, coalUntil, starUntil, lastVoice = -10000;
         boolean borrowed, wasDay, init;
+        int pages = -1;   // which pages the book holds: 0 day, 1 night (-1 not yet set)
         double lastDist = -1;
         Vec3 star;
         float starSize;
@@ -165,6 +166,45 @@ public final class MeridianFx {
         p.displayClientMessage(Component.literal(lines[(int) (now / 20 % lines.length)]).withStyle(proud ? ChatFormatting.GOLD : ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
     }
 
+    // ================================================================== day and night pages
+    /** The pages that trade places with the sun: {day page, night page} (each pair unlocks at the same mastery level). */
+    static final String[][] PAIRS = {{"hearth_star", "lamplight"}, {"noonwave", "warm_hands"}, {"haughty_flare", "last_coal"}};
+
+    /** The page's partner on the other side of the day, or null (Call Dayreaver and Zenith Unbound stay in all day). */
+    public static String partner(String id) {
+        for (String[] pr : PAIRS) { if (pr[0].equals(id)) return pr[1]; if (pr[1].equals(id)) return pr[0]; }
+        return null;
+    }
+
+    /** Swaps the worn Meridian book's pages to the night set (or back): each page trades places with its partner,
+     *  keeping its slot, level and lock; where both are in the book, the one out of season is set aside. True if changed. */
+    static boolean turnPages(ServerPlayer p, boolean night) {
+        ItemStack book = book(p);
+        if (book == null || !book.is(AddonItemRegistry.MERIDIAN_GRIMOIRE.get()) || !io.redspace.ironsspellbooks.api.spells.ISpellContainer.isSpellContainer(book)) return false;
+        var c = io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(book);
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (var sl : c.getAllSpells()) if (sl != null && sl.getSpell() != null) have.add(sl.getSpell().getSpellResource().getPath());
+        io.redspace.ironsspellbooks.api.spells.ISpellContainerMutable edit = null;
+        for (var sl : c.getAllSpells()) {
+            if (sl == null || sl.getSpell() == null) continue;
+            String id = sl.getSpell().getSpellResource().getPath();
+            boolean dayPage = false, nightPage = false;
+            for (String[] pr : PAIRS) { if (pr[0].equals(id)) dayPage = true; if (pr[1].equals(id)) nightPage = true; }
+            if (!(night ? dayPage : nightPage)) continue;   // already in season
+            String to = partner(id);
+            if (edit == null) edit = c.mutableCopy();
+            edit.removeSpellAtIndex(sl.index());
+            if (!have.contains(to)) {
+                var sp = io.redspace.ironsspellbooks.api.registry.SpellRegistry.getSpell(new net.minecraft.resources.ResourceLocation("iron_spell_grimoire", to));
+                if (sp != null) edit.addSpellAtIndex(sp, sl.getLevel(), sl.index(), sl.isLocked());
+                have.add(to);
+            }
+        }
+        if (edit == null) return false;
+        io.redspace.ironsspellbooks.api.spells.ISpellContainer.set(book, edit.toImmutable());
+        return true;
+    }
+
     // ================================================================== the tick
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
@@ -190,6 +230,22 @@ public final class MeridianFx {
         }
         if (!day && s.wasDay) say(p, DUSK, true);
         s.wasDay = day;
+        // the book turns its own pages with the sun: day pages while it's up, night pages once it's low
+        int want = sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;
+        if (want != s.pages) {
+            boolean first = s.pages < 0;
+            if (turnPages(p, want == 1) || first) {
+                if (!first) {
+                    p.displayClientMessage(Component.literal(want == 1 ? "Dusk: your grimoire turns to its night pages." : "Dawn: your grimoire turns back to its day pages.")
+                            .withStyle(want == 1 ? ChatFormatting.GOLD : ChatFormatting.YELLOW), true);
+                    var f = fx(want == 1 ? 6 : 8, p.position(), want == 1 ? 30 : 24);
+                    if (want == 1) { f.v = new Vec3(p.getId(), 0, 0); f.a0 = 1; }
+                    send(sl, f);
+                    play(sl, p.position(), "meridian_dawn", 0.8f, want == 1 ? 0.7f : 1f);
+                }
+            }
+            s.pages = want;
+        }
         // Unbowed: hold your ground and Pride grows; run and it's lost
         LivingEntity foe = nearestFoe(p, 12);
         if (fighting && foe != null) {

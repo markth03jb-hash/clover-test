@@ -83,7 +83,9 @@ public final class GrimoireWheel {
 
     /** The Blood Grimoire (GrimoireMastery.BOOKS) and the theme its menus take under the Scarlet Moon. */
     static final int BLOOD = 20, GRAVITY = 21, SOUND = 22, INK = 23, ERROR = 24, TREASURE = 25,
-            CHAIN = 26, HUNTER = 27, VOID = 28, GAMBLER = 29, TAROT = 30, ABYSS = 31, MECH = 32, WEATHER = 33, OVERDRIVE = 34, DREAM = 35, SHADOW = 36, ICE = 37;
+            CHAIN = 26, HUNTER = 27, VOID = 28, GAMBLER = 29, TAROT = 30, ABYSS = 31, MECH = 32, WEATHER = 33, OVERDRIVE = 34, DREAM = 35, SHADOW = 36,
+            PARASITE = 37, HUNGER = 38, ARCHITECT = 39, MERIDIAN = 40, BOUND = 41, VECTOR = 42, FUSE = 43, FORESEEN = 44, OMEN = 45, TWINS = 46,
+            ICE = 100;   // (not a grimoire: the Blood Grimoire's look under the Scarlet Moon)
 
     /** The theme every menu should wear right now: the equipped grimoire's, or the ice one under the Scarlet Moon. */
     static int themeIndex() { return themeFor(grimoireIndex()); }
@@ -148,7 +150,7 @@ public final class GrimoireWheel {
         float ease = backOut(open);
         double time = now / 1.0E9;
 
-        Theme th = THEMES[book >= 0 && book < THEMES.length ? book : 0];
+        Theme th = theme(book);
         float[] col = th.accent;
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         double rIn = 24.0 * ease, rOut = Mth.clamp(60.0 + count * 2.0, 66.0, 84.0) * ease;
@@ -247,13 +249,6 @@ public final class GrimoireWheel {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, A);
             g.blit(icon(sp), ix, iy, 0, 0, size, size, size, size);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            float hint = ComboHint.pulse(sp.getSpellName());
-            if (hint > 0f) {   // this spell finishes a combo: a soft pulsing frame in the grimoire's accent colour
-                int al = (int) (hint * 150 * A) & 0xFF;
-                int hintCol = (al << 24) | (((int) (th.accent[0] * 255) & 0xFF) << 16) | (((int) (th.accent[1] * 255) & 0xFF) << 8) | ((int) (th.accent[2] * 255) & 0xFF);
-                g.renderOutline(ix - 2, iy - 2, size + 4, size + 4, hintCol);
-                g.renderOutline(ix - 3, iy - 3, size + 6, size + 6, (al / 3 << 24) | (hintCol & 0xFFFFFF));
-            }
             float cd = ClientMagicData.getCooldownPercent(sp);
             if (cd > 0.0F) g.fill(ix, iy + (int) (size * (1.0F - cd)), ix + size, iy + size, 0xAA000000);
         }
@@ -355,13 +350,35 @@ public final class GrimoireWheel {
             new Theme(c(0x120C24), c(0x3A2A6A), c(0xFF9AA2), c(0x3CE0D0), c(0x281C4C), 3, O_DROPS, M_DOTS, true, 0x140E28, 0xFFF0F4),
             // Shadow: black pages, blue-fire trim, a pale blue glint, wisps of smoke rising off every page
             new Theme(c(0x05060C), c(0x141C34), c(0x3C78E0), c(0x8CC8FF), c(0x0C1224), 3, O_DROPS, M_DOTS, true, 0x06080F, 0xD8ECFF),
-            // the Scarlet Moon's ice (the Blood Grimoire under its mode): frosted blue pages, white trim, crystals of ice round the ring
-            new Theme(c(0x08142A), c(0x2E5884), c(0xF2F8FF), c(0xBFE6FF), c(0xDDEEFF), 6, O_FROST, M_DOTS, false, 0x0A1828, 0xEAF6FF),
+            // Parasite: raw-flesh pages, bone-pink trim, red veins pulsing through every page, blood off the ring
+            new Theme(c(0x12040A), c(0x481222), c(0xE8B8B0), c(0xFF3050), c(0x5A1020), 3, O_BLOOD, M_NOTCHES, true, 0x140608, 0xFFC8C8),
+            // Hunger Blade: rust-black iron pages, bone trim, a hungry ember-red edge, a fanged blade on every page
+            new Theme(c(0x0E0806), c(0x3A2014), c(0xE6DCC8), c(0xFF5A28), c(0x40261A), 3, O_BONES, M_NOTCHES, true, 0x100A08, 0xFFD8C0),
+            // Architect: blueprint-blue pages, chalk-white trim, a cyan line, a drafted plan on every page
+            new Theme(c(0x041228), c(0x0E3A6E), c(0xF0F6FF), c(0x6AE0FF), c(0x14467A), 4, O_RIVETS, M_NOTCHES, false, 0x05142A, 0xE0F4FF),
+            // Meridian: sun-gold pages, white-gold trim, fire round the ring, a little sun on every page
+            new Theme(c(0x1A0C02), c(0x6A3A06), c(0xFFF2C8), c(0xFFB82E), c(0x8A5208), 3, O_FIRE, M_DOTS, true, 0x1C0E03, 0xFFF0C0),
+            // Bound Demon: black pages with a blue sheen, crimson edge, black smoke curling, a claw mark on every page
+            new Theme(c(0x030308), c(0x10142C), c(0x6A7ADC), c(0xE00A1E), c(0x0A0A14), 5, O_SMOKE, M_CRESCENTS, true, 0x05050A, 0xFFB8C0),
+            // Vector: black pages, hard white trim, an arrow (a vector) pointing out of every page, wind racing round
+            new Theme(c(0x020204), c(0x18181E), c(0xFFFFFF), c(0xC8D8FF), c(0x0C0C10), 3, O_WIND, M_NOTCHES, false, 0x050507, 0xFFFFFF),
+            // Quiet Fuse: soot pages, brass trim, a bomb with a fizzing wick on every page
+            new Theme(c(0x0C0806), c(0x2E1E14), c(0xD9A94C), c(0xFF7A1E), c(0x3A2418), 3, O_FIRE, M_DOTS, true, 0x0E0906, 0xFFD8A0),
+            // Foreseen: pale glass pages, silver trim, a watching eye on every page, cracks of light round the ring
+            new Theme(c(0x0A101C), c(0x2E3E5A), c(0xEEF4FF), c(0x9CC8FF), c(0x3A4A66), 3, O_BOLTS, M_CRESCENTS, false, 0x0C121E, 0xEAF2FF),
+            // Ill Omen: ink-black pages, ash-white trim, a pale-blue calamity glint, a cracked coin on every page
+            new Theme(c(0x06070C), c(0x1A1C2A), c(0xDCDCE4), c(0x5C8CFF), c(0x101220), 3, O_DROPS, M_RUNES, true, 0x08090E, 0xD8E4FF),
+            // Masked Twins: pages split light and dark, gold trim, a mask on every page
+            new Theme(c(0x0E0A12), c(0x3A2E48), c(0xF0D27A), c(0xE8E0FF), c(0x2A2034), 3, O_SMOKE, M_DOTS, true, 0x100C14, 0xFFF0D0),
     };
+    /** The Scarlet Moon's ice (the Blood Grimoire under its mode): frosted blue pages, white trim, crystals of ice round the ring. */
+    private static final Theme ICE_THEME = new Theme(c(0x08142A), c(0x2E5884), c(0xF2F8FF), c(0xBFE6FF), c(0xDDEEFF), 6, O_FROST, M_DOTS, false, 0x0A1828, 0xEAF6FF);
+
+    private static Theme theme(int book) { return book == ICE ? ICE_THEME : THEMES[book >= 0 && book < THEMES.length ? book : 0]; }
 
     /** {page inside, page edge, trim, accent, panel, title} as RGB ints, for the grimoire book screen and others. */
     static int[] themeColors(int book) {
-        Theme t = THEMES[Mth.clamp(book, 0, THEMES.length - 1)];
+        Theme t = theme(book);
         return new int[]{rgb(t.pageIn), rgb(t.pageOut), rgb(t.trim), rgb(t.accent), t.panel, t.title};
     }
 
@@ -665,6 +682,86 @@ public final class GrimoireWheel {
                 tri(bb, m, cx, cy, am - w * 0.03, ri + 4, am + w * 0.05, ri + 4, am, ri + 4 + h * 0.96, 1.0F, 1.0F, 1.0F, 0.7F * A);
                 seg(bb, m, cx, cy, am - w * 0.1, ri + 4, am - w * 0.32, ri + 9, 0.6, 0.85F, 0.93F, 1.0F, 0.6F * A);
                 seg(bb, m, cx, cy, am + w * 0.1, ri + 4, am + w * 0.32, ri + 9, 0.6, 0.85F, 0.93F, 1.0F, 0.6F * A);
+            }
+            case PARASITE -> {   // Parasite: a vein branching through each page, its knot pulsing with the heartbeat
+                double beat = 0.5 + 0.5 * Math.sin(time * 5 + am * 2);
+                seg(bb, m, cx, cy, am, ri + 3, am + w * 0.06, mid, 1.2, ac[0], ac[1], ac[2], (0.55F + 0.35F * p) * A);
+                seg(bb, m, cx, cy, am + w * 0.06, mid, am - w * 0.14, ro - 4, 0.9, ac[0], ac[1], ac[2], (0.5F + 0.3F * p) * A);
+                seg(bb, m, cx, cy, am + w * 0.06, mid, am + w * 0.22, ro - 6, 0.7, ac[0], ac[1], ac[2], (0.45F + 0.3F * p) * A);
+                double px = cx + Math.sin(am + w * 0.06) * mid, py = cy - Math.cos(am + w * 0.06) * mid;
+                disc(bb, m, px, py, 1.6 + 0.8 * beat, ac[0], ac[1] * 0.6F, ac[2] * 0.6F, (0.7F + 0.3F * (float) beat) * A);
+            }
+            case HUNGER -> {   // Hunger Blade: a fang - a curved blade tooth - jutting out of each page's rim
+                tri(bb, m, cx, cy, am - w * 0.14, ro - 1, am + w * 0.1, ro - 1, am + w * 0.04, ro + 5 + 3 * p, 0.9F, 0.86F, 0.78F, 0.95F * A);
+                seg(bb, m, cx, cy, am - w * 0.14, ro - 1, am + w * 0.04, ro + 5 + 3 * p, 0.6, ac[0], ac[1], ac[2], 0.85F * A);
+                seg(bb, m, cx, cy, am - w * 0.2, ri + 5, am + w * 0.2, ri + 5, 0.7, ac[0], ac[1], ac[2], (0.35F + 0.4F * p) * A);
+            }
+            case ARCHITECT -> {   // Architect: a drafted plan - a square with a cross through it, and a ruler line
+                double rr = mid, d = 3.6 + 0.6 * p;
+                seg(bb, m, cx, cy, am - w * 0.16, rr - d, am + w * 0.16, rr - d, 0.6, t[0], t[1], t[2], 0.9F * A);
+                seg(bb, m, cx, cy, am + w * 0.16, rr - d, am + w * 0.16, rr + d, 0.6, t[0], t[1], t[2], 0.9F * A);
+                seg(bb, m, cx, cy, am + w * 0.16, rr + d, am - w * 0.16, rr + d, 0.6, t[0], t[1], t[2], 0.9F * A);
+                seg(bb, m, cx, cy, am - w * 0.16, rr + d, am - w * 0.16, rr - d, 0.6, t[0], t[1], t[2], 0.9F * A);
+                seg(bb, m, cx, cy, am - w * 0.16, rr - d, am + w * 0.16, rr + d, 0.4, ac[0], ac[1], ac[2], 0.8F * A);
+                seg(bb, m, cx, cy, am - w * 0.3, ro - 3, am + w * 0.3, ro - 3, 0.5, ac[0], ac[1], ac[2], (0.4F + 0.4F * p) * A);
+            }
+            case MERIDIAN -> {   // Meridian: a little sun on each page, its rays turning
+                double px = cx + Math.sin(am) * mid, py = cy - Math.cos(am) * mid;
+                for (int k = 0; k < 8; k++) {
+                    double ra = time * 0.8 + k * Math.PI / 4;
+                    double ax = px + Math.cos(ra) * 3.2, ay = py + Math.sin(ra) * 3.2, bx = px + Math.cos(ra) * (5.0 + p), by = py + Math.sin(ra) * (5.0 + p);
+                    seg(bb, m, cx, cy, Math.atan2(ax - cx, -(ay - cy)), Math.hypot(ax - cx, ay - cy), Math.atan2(bx - cx, -(by - cy)), Math.hypot(bx - cx, by - cy), 0.55, ac[0], ac[1], ac[2], 0.9F * A);
+                }
+                disc(bb, m, px, py, 2.6, ac[0], ac[1], ac[2], A);
+                disc(bb, m, px, py, 1.5, 1.0F, 0.97F, 0.85F, A);
+            }
+            case BOUND -> {   // Bound Demon: three claw marks torn across each page, crimson in the wound
+                for (int k = -1; k <= 1; k++) {
+                    double o = k * w * 0.11;
+                    seg(bb, m, cx, cy, am + o - w * 0.08, ro - 3, am + o + w * 0.08, ri + 4, 1.3, 0.02F, 0.02F, 0.05F, 0.95F * A);
+                    seg(bb, m, cx, cy, am + o - w * 0.08, ro - 3, am + o + w * 0.08, ri + 4, 0.5, ac[0], ac[1], ac[2], (0.6F + 0.35F * p) * A);
+                }
+            }
+            case VECTOR -> {   // Vector: an arrow pointing out of each page - a vector - its head white
+                seg(bb, m, cx, cy, am, ri + 4, am, ro - 2 + 2 * p, 0.9, t[0], t[1], t[2], 0.95F * A);
+                tri(bb, m, cx, cy, am - w * 0.1, ro - 5 + 2 * p, am + w * 0.1, ro - 5 + 2 * p, am, ro + 1 + 2 * p, 1.0F, 1.0F, 1.0F, 0.95F * A);
+                seg(bb, m, cx, cy, am - w * 0.22, mid - 2, am - w * 0.22, mid + 3, 0.5, ac[0], ac[1], ac[2], 0.6F * A);
+            }
+            case FUSE -> {   // Quiet Fuse: a bomb on each page, its wick fizzing
+                double px = cx + Math.sin(am) * (mid - 1.5), py = cy - Math.cos(am) * (mid - 1.5);
+                disc(bb, m, px, py, 3.3, 0.06F, 0.05F, 0.05F, 0.97F * A);
+                disc(bb, m, px - 1.1, py - 1.1, 0.9, 0.6F, 0.6F, 0.65F, 0.8F * A);
+                double fz = 0.5 + 0.5 * Math.sin(time * 9 + am * 5);
+                seg(bb, m, cx, cy, am, mid + 1.6, am + w * 0.08, mid + 5, 0.6, t[0], t[1], t[2], 0.9F * A);
+                double sx = cx + Math.sin(am + w * 0.08) * (mid + 5.5), sy = cy - Math.cos(am + w * 0.08) * (mid + 5.5);
+                disc(bb, m, sx, sy, 0.9 + 0.6 * fz, ac[0], ac[1], ac[2], (0.6F + 0.4F * (float) fz) * A);
+            }
+            case FORESEEN -> {   // Foreseen: an eye on each page, its pupil following the turn of the ring
+                double rr = mid;
+                for (int k = 0; k < 8; k++) {   // the eye's lids
+                    double u0 = am - w * 0.17 + w * 0.34 * k / 8.0, u1 = am - w * 0.17 + w * 0.34 * (k + 1) / 8.0;
+                    double b0 = 3.2 * Math.sin(Math.PI * k / 8.0), b1 = 3.2 * Math.sin(Math.PI * (k + 1) / 8.0);
+                    seg(bb, m, cx, cy, u0, rr + b0, u1, rr + b1, 0.6, t[0], t[1], t[2], 0.9F * A);
+                    seg(bb, m, cx, cy, u0, rr - b0, u1, rr - b1, 0.6, t[0], t[1], t[2], 0.9F * A);
+                }
+                double look = Math.sin(time * 0.9 + am) * w * 0.05;
+                double px = cx + Math.sin(am + look) * rr, py = cy - Math.cos(am + look) * rr;
+                disc(bb, m, px, py, 1.7 + 0.4 * p, ac[0], ac[1], ac[2], A);
+                disc(bb, m, px, py, 0.8, 0.02F, 0.03F, 0.06F, A);
+            }
+            case OMEN -> {   // Ill Omen: a coin on each page with a crack through it
+                double px = cx + Math.sin(am) * mid, py = cy - Math.cos(am) * mid;
+                disc(bb, m, px, py, 3.6, t[0] * 0.75F, t[1] * 0.75F, t[2] * 0.7F, 0.95F * A);
+                disc(bb, m, px, py, 2.8, 0.12F, 0.13F, 0.18F, 0.95F * A);
+                seg(bb, m, cx, cy, am - w * 0.06, mid + 3.4, am + w * 0.02, mid, 0.5, ac[0], ac[1], ac[2], (0.6F + 0.4F * p) * A);
+                seg(bb, m, cx, cy, am + w * 0.02, mid, am - w * 0.03, mid - 3.4, 0.5, ac[0], ac[1], ac[2], (0.6F + 0.4F * p) * A);
+            }
+            case TWINS -> {   // Masked Twins: a mask on each page - half pale, half dark - with two eye slits
+                double px = cx + Math.sin(am) * mid, py = cy - Math.cos(am) * mid;
+                disc(bb, m, px, py, 4.0, 0.92F, 0.9F, 0.96F, 0.95F * A);
+                disc(bb, m, px + 1.4, py, 2.6, 0.08F, 0.06F, 0.1F, 0.9F * A);
+                disc(bb, m, px - 1.6, py - 1.0, 0.7, 0.05F, 0.05F, 0.08F, A);
+                disc(bb, m, px + 1.6, py - 1.0, 0.7, ac[0], ac[1], ac[2], A);
             }
             case 13 -> {   // Langris: a straight cut of violet light across each page, with a crack off it
                 seg(bb, m, cx, cy, a0 + w * 0.12, ro - 3, a1 - w * 0.12, ri + 4, 1.4, ac[0], ac[1], ac[2], 0.9F * A);

@@ -290,9 +290,12 @@ public final class OmenFx {
         BookTree.grow(p, BookTree.OMEN, 1);
         if (r(p, "c5") > 0) { var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p); md.setMana(md.getMana() + 5); }
         int kind = pick(p, t, f, nested);
-        if (byLaw) { var sh = fx(11, t.position(), 10); sh.u = p.position().add(0, 6, 0); send(sl, sh); }
         omen(sl, t, nested);
-        strike(p, t, f, kind, scale);
+        scene(p, t, kind);
+        { final float sc0 = scale; final int k0 = kind;   // the blow lands when the thing strikes
+          int wait = DELAY[kind];
+          if (wait <= 0) strike(p, t, f, kind, scale);
+          else AstaFx.later(wait, () -> { if (t.isAlive()) strike(p, t, fate(t), k0, sc0); }); }
         if (r(p, "c2") > 0) for (LivingEntity o : sl.getEntitiesOfClass(LivingEntity.class, t.getBoundingBox().inflate(3), x -> x != t && x != p && x.isAlive() && hostile(p, x)))
             AstaFx.damage(p, o, 5f * scale * 0.3f, "the_law_itself");   // Wide Sign
         if (r(p, "K6") > 0 && t.isAlive() && t.getHealth() < t.getMaxHealth() * 0.3f) { final float sc = scale; final int kk = kind; AstaFx.later(6, () -> { if (t.isAlive()) strike(p, t, fate(t), kk, sc); }); }   // Executioner
@@ -314,6 +317,25 @@ public final class OmenFx {
                 AstaFx.later(6, () -> { int was = chainDepth; chainDepth = depth; nextScale = lead; try { calamity(p, n, false); } finally { chainDepth = was; nextScale = 1f; } });
             }
         }
+    }
+
+    /** How long each calamity's scene takes to reach its target (client/CalamityScenes.IMPACT), less any wait the
+     *  accident already has of its own (Falling Weight, Slip, Collision and Bad Landing time their own blows). */
+    static final int[] DELAY = {0, 4, 4, 0, 6, 3, 3, 6, 4, 0, 3, 6, 0, 6, 0, 2, 6, 4, 6, 8};
+    static final int[] SCENE_LIFE = {40, 26, 14, 30, 50, 34, 30, 40, 16, 18, 12, 34, 22, 24, 50, 18, 26, 30, 30, 20};
+
+    /** The calamity, played out where everyone can see it (client/CalamityScenes). */
+    static void scene(ServerPlayer p, LivingEntity t, int kind) {
+        ServerLevel sl = p.serverLevel();
+        var q = fx(20, t.position(), SCENE_LIFE[kind]);
+        q.a0 = kind;
+        q.v = new Vec3(t.getId(), 0, 0);
+        q.d = away(p, t);
+        q.r = t.getBbHeight();
+        q.a1 = ThreadLocalRandom.current().nextFloat() * 100f;
+        if (kind == 2) { double ang = ThreadLocalRandom.current().nextDouble(Math.PI * 2); q.u = mid(t).add(Math.cos(ang) * 6, 1.5, Math.sin(ang) * 6); }
+        if (kind == 9) { LivingEntity o = neighbour(p, t, 4, false); q.u = o == null ? Vec3.ZERO : mid(t).add(mid(o)).scale(0.5); }
+        send(sl, q);
     }
 
     /** The calamity's sign, before the accident lands: a black-blue sigil opens on the ground under it, cracked and

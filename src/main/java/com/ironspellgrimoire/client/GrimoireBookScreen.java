@@ -1,7 +1,6 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.AddonClientConfig;
-import com.ironspellgrimoire.server.ComboChain;
 import com.ironspellgrimoire.server.GrimoireMastery;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
@@ -52,8 +51,6 @@ public class GrimoireBookScreen extends Screen {
     private boolean memories = false;
     /** The Blood Grimoire: read its pages as the Scarlet Moon's ice moves without being in the mode. */
     private boolean iceView = false;
-    /** The Tree tab (the Mana Tree, server/SkillTree). */
-    private boolean treeMode = false;
     /** The Path tab (what's left on the way to Ascension) and the Upgrades tab (everything bound into this grimoire). */
     private boolean pathMode = false, upgMode = false;
     private int mpage = 0;
@@ -76,14 +73,12 @@ public class GrimoireBookScreen extends Screen {
     /** The Blood Grimoire's ice view (the automatic screenshot run). */
     public void iceView(boolean on) { iceView = on; }
 
-    /** Turns straight to a part of the book (the automatic screenshot run, UiShots): spells:N, combos, path, upgrades, tree, memories:N. */
+    /** Turns straight to a part of the book (the automatic screenshot run, UiShots): spells:N, path, upgrades, memories:N. */
     public void showPart(String part) {
-        memories = treeMode = pathMode = upgMode = false; flipAt = -100;
+        memories = pathMode = upgMode = false; flipAt = -100;
         if (part.startsWith("spells:")) page = Math.min(pages() - 1, Integer.parseInt(part.substring(7)));
-        else if (part.equals("combos")) page = ids.size();
         else if (part.equals("path")) pathMode = true;
         else if (part.equals("upgrades")) upgMode = true;
-        else if (part.equals("tree")) treeMode = true;
         else if (part.startsWith("memories:")) { memories = true; mpage = Math.min(MSPREADS - 1, Integer.parseInt(part.substring(9))); }
     }
 
@@ -105,10 +100,8 @@ public class GrimoireBookScreen extends Screen {
         try { return SpellRegistry.getSpell(ResourceLocation.fromNamespaceAndPath("iron_spell_grimoire", ids.get(i))); } catch (Throwable t) { return null; }
     }
 
-    /** One page per spell, then the combo page. */
-    private int pages() { return ids.size() + 1; }
-
-    private boolean onCombos() { return page == ids.size(); }
+    /** One page per spell. */
+    private int pages() { return Math.max(1, ids.size()); }
 
     private void turn(int dir) {
         if (memories) {
@@ -140,7 +133,7 @@ public class GrimoireBookScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         int x0 = (width - BW) / 2, y0 = (height - BH) / 2;
-        if (book == GrimoireWheel.BLOOD && inside(mx, my, x0 + BW + 7, y0 + 134, 54, 16)) {   // the Blood Grimoire's sixth ribbon: Ice / Blood
+        if (book == GrimoireWheel.BLOOD && inside(mx, my, x0 + BW + 7, y0 + 90, 54, 16)) {   // the Blood Grimoire's fourth ribbon: Ice / Blood
             iceView = !iceView; flipAt = ticks; flipDir = iceView ? 1 : -1;
             Minecraft.getInstance().player.playSound(iceView ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.BOOK_PAGE_TURN, 1.0F, iceView ? 1.4F : 0.8F);
             return true;
@@ -148,31 +141,19 @@ public class GrimoireBookScreen extends Screen {
         if (pathClick(mx, my, x0, y0)) return true;
         if (inside(mx, my, x0 - 2, y0 + BH - 20, 22, 16)) { turn(-1); return true; }
         if (inside(mx, my, x0 + BW - 20, y0 + BH - 20, 22, 16)) { turn(1); return true; }
-        if (inside(mx, my, x0 + BW + 7, y0 + 90, 54, 16)) {   // the fourth ribbon: the Path
-            pathMode = !pathMode; upgMode = false; treeMode = false; memories = false; flipAt = ticks; flipDir = pathMode ? 1 : -1;
-            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.65F);
-            return true;
-        }
-        if (inside(mx, my, x0 + BW + 7, y0 + 112, 54, 16)) {   // the fifth ribbon: the Upgrades
-            upgMode = !upgMode; pathMode = false; treeMode = false; memories = false; flipAt = ticks; flipDir = upgMode ? 1 : -1;
-            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.75F);
-            return true;
-        }
-        if (inside(mx, my, x0 + BW + 7, y0 + 68, 54, 16)) {   // the third ribbon: the Mana Tree (or back to the spells)
-            treeMode = !treeMode; memories = false; pathMode = false; upgMode = false; flipAt = ticks; flipDir = treeMode ? 1 : -1;
-            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.6F);
-            return true;
-        }
-        if (treeMode && treeClick(mx, my, x0, y0)) return true;
-        if (inside(mx, my, x0 + BW + 7, y0 + 46, 54, 16)) {   // the second ribbon: the Memories (or back to the spells)
-            memories = !memories; treeMode = false; pathMode = false; upgMode = false; flipAt = ticks; flipDir = memories ? 1 : -1;
+        if (inside(mx, my, x0 + BW + 7, y0 + 24, 54, 16)) {   // the first ribbon: the Memories (or back to the spells)
+            memories = !memories; pathMode = false; upgMode = false; flipAt = ticks; flipDir = memories ? 1 : -1;
             Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.7F);
             return true;
         }
-        if (inside(mx, my, x0 + BW + 7, y0 + 24, 46, 16)) {   // the ribbon tab on the edge of the book: jump to the combos (or back to the spells)
-            if (memories || treeMode || pathMode || upgMode) { memories = false; treeMode = false; pathMode = false; upgMode = false; page = ids.size(); flipAt = ticks; flipDir = -1; Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.8F); return true; }
-            int to = onCombos() ? 0 : ids.size();
-            if (to != page) { flipDir = to > page ? 1 : -1; page = to; flipAt = ticks; Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.8F); }
+        if (inside(mx, my, x0 + BW + 7, y0 + 46, 54, 16)) {   // the second ribbon: the Path
+            pathMode = !pathMode; upgMode = false; memories = false; flipAt = ticks; flipDir = pathMode ? 1 : -1;
+            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.65F);
+            return true;
+        }
+        if (inside(mx, my, x0 + BW + 7, y0 + 68, 54, 16)) {   // the third ribbon: the Upgrades
+            upgMode = !upgMode; pathMode = false; memories = false; flipAt = ticks; flipDir = upgMode ? 1 : -1;
+            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.75F);
             return true;
         }
         if (inside(mx, my, x0 + BW - 92, y0 - 16, 92, 12)) {
@@ -210,28 +191,11 @@ public class GrimoireBookScreen extends Screen {
         String ms = "\u2605 " + BountyHud.stars() + " merit stars";
         g.drawString(f, ms, x0 + (BW - f.width(ms)) / 2, y0 + BH + 6, 0xFFFFD27A, true);
 
-        // the ribbon tab on the book's edge: Combos (or back to the Spells)
-        boolean tabHot = inside(mx, my, x0 + BW + 7, y0 + 24, 46, 16);
-        g.fill(x0 + BW + 5, y0 + 24, x0 + BW + 54, y0 + 40, 0xFF000000 | dark(c[2], 0.35F));
-        g.fill(x0 + BW + 6, y0 + 25, x0 + BW + 53, y0 + 39, 0xFF000000 | (tabHot || (onCombos() && !memories && !treeMode && !pathMode && !upgMode) ? c[2] : c[4]));
-        String tab = onCombos() && !memories && !treeMode && !pathMode && !upgMode ? "Spells" : "Combos";
-        boolean tabOn = tabHot || (onCombos() && !memories && !treeMode && !pathMode && !upgMode);
-        g.drawString(f, tab, x0 + BW + 30 - f.width(tab) / 2, y0 + 29, tabOn ? 0xFF000000 | c[4] : 0xFF000000 | c[5], false);
-        // the second ribbon: Memories
-        boolean memHot = inside(mx, my, x0 + BW + 7, y0 + 46, 54, 16);
-        g.fill(x0 + BW + 5, y0 + 46, x0 + BW + 62, y0 + 62, 0xFF000000 | dark(c[2], 0.35F));
-        g.fill(x0 + BW + 6, y0 + 47, x0 + BW + 61, y0 + 61, 0xFF000000 | (memHot || memories ? c[2] : c[4]));
-        boolean treeHot = inside(mx, my, x0 + BW + 7, y0 + 68, 54, 16);
-        g.fill(x0 + BW + 5, y0 + 68, x0 + BW + 62, y0 + 84, 0xFF000000 | dark(c[2], 0.35F));
-        g.fill(x0 + BW + 6, y0 + 69, x0 + BW + 61, y0 + 83, 0xFF000000 | (treeHot || treeMode ? c[2] : c[4]));
-        String tt = treeMode ? "Spells" : "Tree";
-        g.drawString(f, tt, x0 + BW + 34 - f.width(tt) / 2, y0 + 73, treeHot || treeMode ? 0xFF000000 | c[4] : 0xFF000000 | c[5], false);
-        String mt = memories ? "Spells" : "Memories";
-        g.drawString(f, mt, x0 + BW + 34 - f.width(mt) / 2, y0 + 51, memHot || memories ? 0xFF000000 | c[4] : 0xFF000000 | c[5], false);
-        ribbon(g, f, x0, y0 + 90, pathMode ? "Spells" : "Path", pathMode, mx, my, c);
-        ribbon(g, f, x0, y0 + 112, upgMode ? "Spells" : "Upgrades", upgMode, mx, my, c);
-        if (book == GrimoireWheel.BLOOD) ribbon(g, f, x0, y0 + 134, iceView ? "Blood" : "\u2744 Ice", iceView, mx, my, c);
-        if (treeMode) { drawTree(g, f, x0, y0, mid, mx, my, c); return; }
+        // the ribbons on the book's edge: Memories, the Path, the Upgrades (and the Blood Grimoire's Ice)
+        ribbon(g, f, x0, y0 + 24, memories ? "Spells" : "Memories", memories, mx, my, c);
+        ribbon(g, f, x0, y0 + 46, pathMode ? "Spells" : "Path", pathMode, mx, my, c);
+        ribbon(g, f, x0, y0 + 68, upgMode ? "Spells" : "Upgrades", upgMode, mx, my, c);
+        if (book == GrimoireWheel.BLOOD) ribbon(g, f, x0, y0 + 90, iceView ? "Blood" : "\u2744 Ice", iceView, mx, my, c);
         if (pathMode) { drawPath(g, f, x0, y0, mid); return; }
         if (upgMode) { drawUpgrades(g, f, x0, y0, mid); return; }
         if (memories) {
@@ -251,11 +215,8 @@ public class GrimoireBookScreen extends Screen {
         if (page > 0) g.drawString(f, "<", x0 + 6, y0 + BH - 15, inside(mx, my, x0 - 2, y0 + BH - 20, 22, 16) ? RED_INK : INK, false);
         if (page < pages() - 1) g.drawString(f, ">", x0 + BW - 12, y0 + BH - 15, inside(mx, my, x0 + BW - 20, y0 + BH - 20, 22, 16) ? RED_INK : INK, false);
 
-        AbstractSpell sp = onCombos() ? null : spell(page);
-        if (onCombos()) {
-            hidden = false;
-            drawCombos(g, f, x0 + 16, mid + 14, y0 + 14, BW / 2 - 30, BH - 34);
-        } else if (sp != null) {
+        AbstractSpell sp = spell(Math.min(page, ids.size() - 1));
+        if (sp != null) {
             hidden = !unlocked(page);   // not unlocked yet: the page is written, but scribbled - you can't read it
             boolean was = com.ironspellgrimoire.spells.IceView.on;
             if (iceView) com.ironspellgrimoire.spells.IceView.on = true;   // the ice move's name and picture
@@ -342,7 +303,7 @@ public class GrimoireBookScreen extends Screen {
 
     /** At the foot of a Blood spell's right page: its two paths, the chosen one marked; open at mastery 5. */
     private void drawPaths(GuiGraphics g, Font f, int x, int y0, int w, int mx, int my) {
-        if (book != GrimoireWheel.BLOOD || onCombos() || page >= ids.size()) return;
+        if (book != GrimoireWheel.BLOOD || page >= ids.size()) return;
         String[] p = com.ironspellgrimoire.server.BloodPaths.PATHS.get(ids.get(page));
         if (p == null) return;
         boolean open = GrimoireMastery.level(stack) >= com.ironspellgrimoire.server.BloodPaths.NEEDS;
@@ -365,7 +326,7 @@ public class GrimoireBookScreen extends Screen {
     }
 
     private boolean pathClick(double mx, double my, int x0, int y0) {
-        if (book != GrimoireWheel.BLOOD || memories || treeMode || pathMode || upgMode || onCombos() || page >= ids.size()) return false;
+        if (book != GrimoireWheel.BLOOD || memories || pathMode || upgMode || page >= ids.size()) return false;
         if (!com.ironspellgrimoire.server.BloodPaths.PATHS.containsKey(ids.get(page)) || GrimoireMastery.level(stack) < com.ironspellgrimoire.server.BloodPaths.NEEDS) return false;
         int x = x0 + BW / 2 + 14, w = BW / 2 - 30, y = y0 + BH - 62;
         for (int i = 0; i < 2; i++) {
@@ -401,7 +362,9 @@ public class GrimoireBookScreen extends Screen {
             if (com.ironspellgrimoire.server.SpellEvolution.evolved(bk, id)) evolved++;
             else best = Math.max(best, com.ironspellgrimoire.server.SpellEvolution.casts(bk, id));
         }
-        boolean crown = com.ironspellgrimoire.server.SkillTree.has(bk, "crown");
+        int treeKind = com.ironspellgrimoire.server.BookTree.kind(bk);   // the newer grimoires' own skill trees (server/BookTree)
+        boolean treeLive = treeKind >= 0 && BookTreeClient.book == treeKind;
+        int treeSpent = treeLive ? BookTreeClient.spent() : 0, treePts = treeLive ? BookTreeClient.points : 0;
         int mem = 0;
         for (int ch = 0; ch < com.ironspellgrimoire.server.MemoryStory.CH; ch++) if (MemoryClient.done(ch)) mem++;
         String[][] steps = {
@@ -412,7 +375,9 @@ public class GrimoireBookScreen extends Screen {
                 {asc ? "y" : "n", "Ascension", "Awakened and at mastery 8: face your Reflection in the Ascension Trial, from the altar."},
                 {evolved >= sp.size() && !sp.isEmpty() ? "y" : evolved > 0 ? "h" : "n", "Spell Evolution (" + evolved + " / " + sp.size() + ")",
                         "Each spell evolves after " + com.ironspellgrimoire.server.SpellEvolution.EVOLVE_AT + " casts. Closest: " + best + " / " + com.ironspellgrimoire.server.SpellEvolution.EVOLVE_AT + "."},
-                {crown ? "y" : "n", "Crown of the Tree", "Learn five Element nodes on the Mana Tree, then its Crown."},
+                treeKind < 0 ? new String[]{GrimoireMastery.level(bk) >= cap ? "y" : "h", "Grimoire Upgrades", "Bind upgrades into it at a Grimoire Altar: sigils, rift ink, devil shards, empowered spells."}
+                        : new String[]{treeLive && treePts > 0 && treeSpent >= treePts ? "y" : treeSpent > 0 ? "h" : "n", "Skill Tree" + (treeLive ? " (" + treeSpent + " / " + treePts + " points)" : ""),
+                        "Its own skill tree: open it with the G key. Points come with the tree's level and your mastery."},
                 {mem >= 3 ? "y" : mem > 0 ? "h" : "n", "Lost Memories (" + mem + " / 3)", "Bosses drop torn Memory Pages; each chapter ends with a Memory Guardian."}};
         int lx = x0 + 16, y = y0 + 12;
         g.drawString(f, Component.literal("The Path").withStyle(ChatFormatting.BOLD), lx, y, RED_INK, false);
@@ -487,8 +452,7 @@ public class GrimoireBookScreen extends Screen {
                 "Ink: " + ink(t, "RiftInk", true) + ink(t, "RiftInk2", t.getBoolean("InkSlot2")) + ink(t, "RiftInk3", t.getBoolean("InkSlot3")),
                 "Devil Shards: " + t.getInt("DevilShards"),
                 "Empowered spells: " + t.getCompound("StarBoost").size() + ", mutated: " + t.getCompound("StarMut").size(),
-                "Evolved spells: " + t.getCompound("Evolved").size(),
-                "Mana Tree: " + com.ironspellgrimoire.server.SkillTree.spent(bk) + " leaves spent"};
+                "Evolved spells: " + t.getCompound("Evolved").size()};
         for (String ln : lines) for (FormattedCharSequence l : f.split(Component.literal(ln), w)) { g.drawString(f, l, rx, ry, INK, false); ry += 10; }
     }
 
@@ -499,7 +463,7 @@ public class GrimoireBookScreen extends Screen {
         return (key.equals("RiftInk") ? "" : ", ") + n;
     }
 
-    // ------------------------------------------------------------------ the Mana Tree
+    // ------------------------------------------------------------------ the live book (what the server has made of it)
     private ItemStack treeBook() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return stack;
@@ -510,130 +474,11 @@ public class GrimoireBookScreen extends Screen {
         return stack;
     }
 
-    /** The grimoire is on you (equipped, held or carried): its tree can grow from here. */
-    private boolean equipped() { return treeBook() != stack; }
-
-    private int[] nodeXY(com.ironspellgrimoire.server.SkillTree.Node n, int x0, int y0) {
-        int mid = x0 + BW / 2;
-        int cx = n.branch() == com.ironspellgrimoire.server.SkillTree.ROOT ? x0 + 66 : n.branch() == com.ironspellgrimoire.server.SkillTree.BODY ? x0 + BW - 66 : mid;
-        if (n.branch() == com.ironspellgrimoire.server.SkillTree.CROWN) return new int[]{mid, y0 + 30};
-        return new int[]{cx + (n.lane() - 1) * 28, y0 + BH - 38 - (n.tier() - 1) * 31};
-    }
-
-    private com.ironspellgrimoire.server.SkillTree.Node nodeAt(double mx, double my, int x0, int y0) {
-        for (var n : com.ironspellgrimoire.server.SkillTree.nodes(book)) {
-            int[] p = nodeXY(n, x0, y0);
-            int r = n.branch() == com.ironspellgrimoire.server.SkillTree.CROWN ? 10 : 8;
-            if (Math.abs(mx - p[0]) <= r && Math.abs(my - p[1]) <= r) return n;
-        }
-        return null;
-    }
-
-    private boolean treeClick(double mx, double my, int x0, int y0) {
-        Minecraft mc = Minecraft.getInstance();
-        var n = nodeAt(mx, my, x0, y0);
-        if (n != null) {
-            if (equipped() && com.ironspellgrimoire.server.SkillTree.blocked(treeBook(), n, MemoryClient.chapter()) == null) {
-                com.ironspellgrimoire.network.AddonNetwork.CHANNEL.sendToServer(new com.ironspellgrimoire.network.TreePackets.Act(0, n.id() + "@" + book));
-                mc.player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 1.3F);
-            } else mc.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3F, 0.6F);
-            return true;
-        }
-        String rs = "Reset tree";
-        int rw = font.width(rs);
-        if (inside(mx, my, x0 + BW / 2 - rw / 2 - 2, y0 + BH - 14, rw + 4, 11)) {
-            com.ironspellgrimoire.network.AddonNetwork.CHANNEL.sendToServer(new com.ironspellgrimoire.network.TreePackets.Act(1, "@" + book));
-            mc.player.playSound(SoundEvents.BOOK_PAGE_TURN, 0.8F, 0.7F);
-            return true;
-        }
-        return false;
-    }
-
     private static void line(GuiGraphics g, int x1, int y1, int x2, int y2, int col) {
         int n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
         for (int i = 0; i <= n; i++) {
             int x = x1 + (x2 - x1) * i / Math.max(1, n), y = y1 + (y2 - y1) * i / Math.max(1, n);
             g.fill(x, y, x + 2, y + 2, col);
-        }
-    }
-
-    /** The Mana Tree, across both pages: Root on the left, the grimoire's own Element up the middle to its Crown, Body on the right. */
-    private void drawTree(GuiGraphics g, Font f, int x0, int y0, int mid, int mx, int my, int[] c) {
-        ItemStack bk = treeBook();
-        boolean eq = equipped();
-        int mem = MemoryClient.chapter();
-        int earned = com.ironspellgrimoire.server.SkillTree.earned(bk, mem), free = earned - com.ironspellgrimoire.server.SkillTree.spent(bk);
-        g.drawString(f, Component.literal("Mana Tree").withStyle(ChatFormatting.BOLD), x0 + 16, y0 + 10, RED_INK, false);
-        String lv = "\u2618 " + free + " / " + earned + " leaves";
-        g.drawString(f, lv, x0 + BW - 26 - f.width(lv), y0 + 10, free > 0 ? 0xFF2A6A20 : INK_SOFT, false);
-        String[] lab = {"Root", com.ironspellgrimoire.server.SkillTree.CROWNS.length > 0 ? "Element" : "", "Body"};
-        g.drawString(f, lab[0], x0 + 66 - f.width(lab[0]) / 2, y0 + BH - 26, INK_SOFT, false);
-        g.drawString(f, lab[1], mid - f.width(lab[1]) / 2, y0 + BH - 26, INK_SOFT, false);
-        g.drawString(f, lab[2], x0 + BW - 66 - f.width(lab[2]) / 2, y0 + BH - 26, INK_SOFT, false);
-        var nodes = com.ironspellgrimoire.server.SkillTree.nodes(book);
-        // the branches first
-        for (var n : nodes) {
-            int[] p = nodeXY(n, x0, y0);
-            if (n.parent() != null) {
-                var par = com.ironspellgrimoire.server.SkillTree.node(book, n.parent());
-                int[] q = nodeXY(par, x0, y0);
-                boolean on = com.ironspellgrimoire.server.SkillTree.has(bk, n.id());
-                line(g, q[0] - 1, q[1] - 1, p[0] - 1, p[1] - 1, on ? 0xFF000000 | c[2] : 0x605A4630);
-            } else if (n.branch() == com.ironspellgrimoire.server.SkillTree.CROWN) {
-                for (String e : new String[]{"e6", "e7"}) {
-                    int[] q = nodeXY(com.ironspellgrimoire.server.SkillTree.node(book, e), x0, y0);
-                    line(g, q[0] - 1, q[1] - 1, p[0] - 1, p[1] - 1, com.ironspellgrimoire.server.SkillTree.has(bk, "crown") ? 0xFFD8AE50 : 0x405A4630);
-                }
-            }
-        }
-        com.ironspellgrimoire.server.SkillTree.Node hover = nodeAt(mx, my, x0, y0);
-        for (var n : nodes) {
-            int[] p = nodeXY(n, x0, y0);
-            boolean crown = n.branch() == com.ironspellgrimoire.server.SkillTree.CROWN;
-            int r = crown ? 10 : 7;
-            boolean has = com.ironspellgrimoire.server.SkillTree.has(bk, n.id());
-            boolean can = eq && !has && com.ironspellgrimoire.server.SkillTree.blocked(bk, n, mem) == null;
-            int border = has ? 0xFFD8AE50 : can ? INK : 0x705A4630;
-            int fill = has ? 0xFF000000 | c[4] : can ? 0xFFF2E6C8 : 0x30000000;
-            if (can) {   // ready to learn: it breathes
-                float k = 0.5F + 0.5F * Mth.sin(ticks * 0.25F);
-                g.fill(p[0] - r - 2, p[1] - r - 2, p[0] + r + 2, p[1] + r + 2, ((int) (0x60 * k) << 24) | 0x2A6A20);
-            }
-            g.fill(p[0] - r - 1, p[1] - r - 1, p[0] + r + 1, p[1] + r + 1, border);
-            g.fill(p[0] - r, p[1] - r, p[0] + r, p[1] + r, fill);
-            if (crown && has) { g.fill(p[0] - r - 3, p[1] - r - 3, p[0] + r + 3, p[1] - r - 2, 0xFFD8AE50); g.fill(p[0] - r - 3, p[1] + r + 2, p[0] + r + 3, p[1] + r + 3, 0xFFD8AE50); }
-            String glyph = crown ? "\u2655" : n.name().substring(0, 1);
-            int gc = has ? 0xFF000000 | c[5] : can ? INK : 0x905A4630;
-            g.drawString(f, glyph, p[0] - f.width(glyph) / 2 + 1, p[1] - 3, gc, false);
-            if (n == hover) g.fill(p[0] - r, p[1] - r, p[0] + r, p[1] + r, 0x30FFFFFF);
-        }
-        String rs = "Reset tree";
-        int rw = f.width(rs);
-        boolean rh = inside(mx, my, x0 + BW / 2 - rw / 2 - 2, y0 + BH - 14, rw + 4, 11);
-        g.drawString(f, rs, x0 + BW / 2 - rw / 2, y0 + BH - 12, rh ? RED_INK : INK_SOFT, false);
-        if (!eq) {   // on the left page, clear of the crown in the middle
-            int wy = y0 + 22;
-            for (FormattedCharSequence l : f.split(Component.literal("Equip this grimoire to grow its tree."), mid - x0 - 50)) { g.drawString(f, l, x0 + 16, wy, RED_INK, false); wy += 9; }
-        }
-        if (hover != null) {
-            java.util.List<Component> tip = new java.util.ArrayList<>();
-            tip.add(Component.literal(hover.name()).withStyle(hover.branch() == com.ironspellgrimoire.server.SkillTree.CROWN ? ChatFormatting.GOLD : ChatFormatting.WHITE, ChatFormatting.BOLD));
-            for (FormattedCharSequence l : f.split(Component.literal(com.ironspellgrimoire.server.SkillTree.describe(book, hover)), 200))
-                tip.add(Component.literal(toStr(l)).withStyle(ChatFormatting.GRAY));
-            tip.add(Component.literal("Cost: " + hover.cost() + (hover.cost() == 1 ? " leaf" : " leaves")).withStyle(ChatFormatting.DARK_GREEN));
-            String why = com.ironspellgrimoire.server.SkillTree.blocked(bk, hover, mem);
-            tip.add(why == null ? Component.literal(eq ? "Click to learn" : "Carry the grimoire to learn").withStyle(ChatFormatting.YELLOW)
-                    : Component.literal(why).withStyle(why.equals("Learned") ? ChatFormatting.GREEN : ChatFormatting.RED));
-            g.renderComponentTooltip(f, tip, mx, my);
-        } else if (inside(mx, my, x0 + BW - 26 - f.width(lv), y0 + 8, f.width(lv), 12)) {
-            g.renderComponentTooltip(f, java.util.List.of(Component.literal("Grimoire Leaves").withStyle(ChatFormatting.GREEN),
-                    Component.literal("2 per mastery level, 1 per evolved spell (up to 6),").withStyle(ChatFormatting.GRAY),
-                    Component.literal("2 each for the Exam, Awakening and Ascension,").withStyle(ChatFormatting.GRAY),
-                    Component.literal("1 per Lost Memory chapter recovered.").withStyle(ChatFormatting.GRAY)), mx, my);
-        } else if (rh) {
-            g.renderComponentTooltip(f, java.util.List.of(Component.literal("Reset the tree").withStyle(ChatFormatting.GOLD),
-                    Component.literal("Stand by a Grimoire Altar. The first reset is free;").withStyle(ChatFormatting.GRAY),
-                    Component.literal("after that, " + com.ironspellgrimoire.server.SkillTree.RESPEC_COST + " merit stars.").withStyle(ChatFormatting.GRAY)), mx, my);
         }
     }
 
@@ -692,40 +537,6 @@ public class GrimoireBookScreen extends Screen {
             ly += 10;
         }
         g.pose().popPose();
-    }
-
-    /** The combo page: this grimoire's combos - the name and the two spells on the left, what it does on the right. */
-    private void drawCombos(GuiGraphics g, Font f, int lx, int rx, int y, int w, int h) {
-        g.drawString(f, Component.literal("Combos").withStyle(ChatFormatting.BOLD), lx, y, RED_INK, false);
-        g.drawString(f, Component.literal("What they do").withStyle(ChatFormatting.BOLD), rx, y, RED_INK, false);
-        int ly = y + 14, ry = y + 14;
-        int lvl = GrimoireMastery.level(stack);
-        boolean any = false;
-        for (ComboChain.Combo cb : ComboChain.COMBOS) {
-            int a = ids.indexOf(cb.first()), b = ids.indexOf(cb.second());
-            if (a < 0 || b < 0) continue;
-            any = true;
-            int need = Math.max(unlockAt.get(a), unlockAt.get(b));
-            hidden = MasteryClient.enabled() && lvl < need;   // a combo whose spells you haven't earned yet stays scribbled
-            Component name = Component.literal(cb.name()).withStyle(ChatFormatting.BOLD);
-            Component seq = Component.translatable("spell.iron_spell_grimoire." + cb.first()).append(Component.literal("  >  "))
-                    .append(Component.translatable("spell.iron_spell_grimoire." + cb.second()));
-            int before = ly;
-            for (FormattedCharSequence l : f.split(ink(name), w)) { g.drawString(f, l, lx, ly, INK, false); ly += 10; }
-            for (FormattedCharSequence l : f.split(ink(seq), w)) { g.drawString(f, l, lx, ly, INK_SOFT, false); ly += 10; }
-            if (hidden) { g.drawString(f, "Needs mastery " + need, lx, ly, RED_INK, false); ly += 10; }
-            for (FormattedCharSequence l : f.split(ink(Component.literal(cb.what())), w)) { g.drawString(f, l, rx, ry, INK, false); ry += 10; }
-            ly += 6; ry += 6;
-            int used = Math.max(ly, ry);
-            ly = ry = used;   // keep both pages' rows lined up
-            if (ly > y + h - 50) break;
-        }
-        hidden = false;
-        if (!any) g.drawString(f, "This grimoire has no combos.", lx, ly, INK_SOFT, false);
-        String hint = "Cast the second spell within 4 seconds of the first.";
-        var hl = f.split(Component.literal(hint), w);
-        int hy = y + h - 18 - hl.size() * 9;   // kept clear of the page number below
-        for (FormattedCharSequence l : hl) { g.drawString(f, l, rx, hy, INK_SOFT, false); hy += 9; }
     }
 
     private static String pretty(String s) {

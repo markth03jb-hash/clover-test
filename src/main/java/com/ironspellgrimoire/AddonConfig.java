@@ -10,7 +10,7 @@ public final class AddonConfig {
     public static final ForgeConfigSpec.BooleanValue PROGRESSION;
     public static final ForgeConfigSpec.DoubleValue XP_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue SPELL_DAMAGE, SPELL_REACH;
-    public static final ForgeConfigSpec.BooleanValue KEEP_GRIMOIRE, SOULBOUND;
+    public static final ForgeConfigSpec.BooleanValue KEEP_GRIMOIRE, SOULBOUND, REROLL;
     public static final ForgeConfigSpec.BooleanValue PVP;
     public static final ForgeConfigSpec.BooleanValue WORLD_BOSSES;
     public static final ForgeConfigSpec.BooleanValue RIFTS;
@@ -73,6 +73,8 @@ public final class AddonConfig {
         KEEP_GRIMOIRE = b.comment("A mage keeps their grimoires when they die (only this mod's grimoires; everything else drops as usual).").define("keep_grimoire_on_death", true);
         SOULBOUND = b.comment("A grimoire is bound to the first mage who wears it: no one else can cast from it, and if it's lost - dropped, or",
                 "carried off by another player - it finds its way back to its mage after a minute.").define("soulbound_grimoires", true);
+        REROLL = b.comment("Players may reroll their grimoire with /grimoire reroll: the one they carry is taken back and a new one chooses them.",
+                "Set in game by an operator with /grimoire reroll true|false.").define("grimoire_reroll", false);
         b.pop();
         SPEC = b.build();
     }
@@ -90,6 +92,7 @@ public final class AddonConfig {
     public static double spellReach() { return get(SPELL_REACH::get, 1.2); }
     public static boolean keepGrimoire() { return get(KEEP_GRIMOIRE::get, true); }
     public static boolean soulbound() { return get(SOULBOUND::get, true); }
+    public static boolean reroll() { return get(REROLL::get, false); }
     /** A spell's gathering box, grown by the reach setting about its centre. */
     public static net.minecraft.world.phys.AABB reach(net.minecraft.world.phys.AABB box) {
         double k = spellReach() - 1.0;

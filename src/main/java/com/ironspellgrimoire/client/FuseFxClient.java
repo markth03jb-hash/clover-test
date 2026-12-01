@@ -235,18 +235,7 @@ public final class FuseFxClient {
             }
             GravityFxClient.gglow(m, cam, fc, R * 0.35 * fb, fa, WHITE);
         }
-        // smoke: dark puffs rolling up and out, thinning
-        if (age > 2) {
-            double sq = Mth.clamp((age - 2) / (p.life - 2), 0, 1);
-            for (int i = 0; i < 9; i++) {
-                double an = s * 2 + i * TAU / 9, out = R * (0.3 + 0.5 * hash(i + s)) * (0.4 + sq), up = R * (0.2 + 1.3 * sq * (0.6 + 0.6 * hash(i * 3 + s)));
-                Vec3 pc = c.add(Math.cos(an) * out, up, Math.sin(an) * out);
-                double pr = R * (0.35 + 0.4 * sq) * (0.7 + 0.5 * hash(i * 7 + s));
-                float pa = (float) ((1 - sq) * Mth.clamp((age - 2) / 3, 0, 1)) * 0.75F;
-                puff(vc, m, n, cam, pc, pr, i % 3 == 0 ? SOOT : SMOKE, pa, pa * 0.2F, s + i);
-                if (age < 10) GravityFxClient.gglow(m, cam, pc, pr * 0.6, pa * (float) (1 - age / 10) * 0.6F, ORA);   // lit from inside, at first
-            }
-        }
+        // (the smoke itself is real now: rolling particles thrown off in emit(), not flat puffs)
         // the shock ring along the ground, and a scorch
         if (age < 10) {
             double rq = age / 10;
@@ -321,10 +310,6 @@ public final class FuseFxClient {
         FxPacket p = l.p;
         Vec3 c = pos(l, t);
         float a = (float) Mth.clamp(age / 3, 0, 1);
-        for (int i = 0; i < l.hist.size(); i++) {   // smoke behind it
-            float sa = a * 0.5F * (1 - i / (float) l.hist.size());
-            puff(vc, m, n, cam, l.hist.get(i).add(0, i * 0.03, 0), 0.12 + i * 0.03, SMOKE, sa, 0, p.a1 + i);
-        }
         puff(vc, m, n, cam, c, 0.22, BOMB, a, a, p.a1);   // the bomb
         GravityFxClient.ring(m, cam, c, c.subtract(cam).normalize(), 0.22, 0.025, RED, a * 0.8F);   // a hot rim
         GravityFxClient.gglow(m, cam, c.add(0.07, 0.08, 0), 0.06, a, WHITE);

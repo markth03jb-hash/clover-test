@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
-/** The Mana Tree (server/SkillTree): client -> server, 0 learn node {@code id}, 1 reset the tree (at a Grimoire Altar). */
+/** The grimoire screen -> server: 11 / 12 choose a Blood Grimoire spell's path (server/BloodPaths). */
 public final class TreePackets {
     private TreePackets() {}
 
