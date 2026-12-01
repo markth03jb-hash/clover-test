@@ -557,6 +557,14 @@ public final class UiShotsServer {
 
     /** The Black (K) and Dark (N) Grimoires' trees and their living particles (server/EdgeTrees). */
     /** The Wind (w) and Meridian (M) Grimoires' trees (server/SkyTrees). */
+    /** The Overdrive (o) and Weather (w) Grimoires' trees (server/DriveTrees). */
+    static void drive(ServerPlayer p, boolean od) {
+        ItemStack b = BookTree.book(p);
+        BookTree.testXp(b, 1500);
+        for (String s : od ? new String[]{"d1", "d2", "d4", "p1", "p2", "s1", "s2", "w1"} : new String[]{"k1", "k2", "k4", "f1", "f2", "c1", "c2", "w1"}) BookTree.testSet(b, s, 1);
+        BookTree.sync(p, true);
+    }
+
     static void sky(ServerPlayer p, boolean wind) {
         ItemStack b = BookTree.book(p);
         BookTree.testXp(b, 1500);
@@ -596,6 +604,7 @@ public final class UiShotsServer {
         if (which.charAt(0) == 'T') { twins(p, w); return; }
         if (which.charAt(0) == 'A') { architect(p, w); return; }
         if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
+        if ((which.charAt(0) == 'o' || which.charAt(0) == 'w') && w.equals("tree")) { drive(p, which.charAt(0) == 'o'); return; }
         if (which.charAt(0) == 'M') { meridian(p, w); return; }
         if (which.charAt(0) == 'O' && w.equals("tree")) {   // the Ledger of Ill Luck part-learned, open
             ItemStack b = BookTree.book(p);

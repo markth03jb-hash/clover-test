@@ -236,6 +236,49 @@ public final class EdgeParticles {
                     DarkSmoke.streakTinted(at, new Vec3(-Math.sin(a), 0.03, Math.cos(a)).scale(0.3), 0.05F, 8, 0.85F, 1F, 0.95F);
                 }
             }
+            case 30 -> {   // Afterimage (Overdrive): a crimson ghost where you stood; struck, it shatters
+                if (p.life <= 12) {
+                    if (!first) return;
+                    for (int i = 0; i < 24; i++) DarkSmoke.beadTinted(c.add(rnd(r).scale(0.4)).add(0, r.nextDouble(-0.8, 0.8), 0), rnd(r).scale(r.nextDouble(0.1, 0.3)), 0.06F, r.nextInt(10, 18), 1F, 0.15F, 0.2F);
+                    return;
+                }
+                if (((long) age) % 3 != 0) return;
+                for (int i = 0; i < 3; i++) DarkSmoke.streakTinted(c.add(r.nextDouble(-0.25, 0.25), r.nextDouble(-0.9, 0.8), r.nextDouble(-0.25, 0.25)), new Vec3(0, 0.02, 0), 0.05F, 10, 1F, 0.2F, 0.25F);
+            }
+            case 31 -> {   // Sheathe (Overdrive): red streaks left hanging as you spring back
+                if (age > Math.min(10, p.life)) return;
+                Vec3 d = p.u.lengthSqr() > 1e-4 ? p.u.normalize() : new Vec3(0, 0, 1);
+                for (int i = 0; i < 3; i++) DarkSmoke.streakTinted(c.add(0, 1, 0).add(rnd(r).scale(0.5)), d.scale(-0.25), 0.05F, r.nextInt(6, 10), 1F, 0.2F, 0.25F);
+            }
+            case 32 -> {   // Pulse Sense: a foe's heart beating over it - a red bead, twice, every second
+                long a = (long) age % 20;
+                if (a != 0 && a != 5) return;
+                Vec3 top = c.add(0, R + 0.5, 0);
+                for (int i = 0; i < 8; i++) { double q = i * TAU / 8; DarkSmoke.beadTinted(top, new Vec3(Math.cos(q) * 0.06, Math.sin(q) * 0.06, 0), 0.07F, 8, 1F, 0.12F, 0.2F); }
+            }
+            case 33 -> {   // Umbrella (Weather): rain running off a little roof of cloud; a projectile breaking on it
+                if (p.life <= 6) {
+                    if (!first) return;
+                    for (int i = 0; i < 12; i++) DarkSmoke.beadTinted(c, rnd(r).scale(0.2), 0.05F, 10, 0.75F, 0.85F, 1F);
+                    return;
+                }
+                for (int i = 0; i < 2; i++) {
+                    double q = r.nextDouble(TAU);
+                    Vec3 rim = c.add(Math.cos(q) * R, 2.3, Math.sin(q) * R);
+                    DarkSmoke.streakTinted(rim, new Vec3(Math.cos(q) * 0.04, -0.4, Math.sin(q) * 0.04), 0.04F, 6, 0.75F, 0.85F, 1F);
+                }
+                if (((long) age) % 4 == 0) DarkSmoke.greySmoke(c.add(r.nextDouble(-0.6, 0.6), 2.5, r.nextDouble(-0.6, 0.6)), new Vec3(0, 0.005, 0), 0.7F, 14, 0.9F);
+            }
+            case 34 -> {   // a change of sky (Weather): motes in the colour of the new forecast
+                if (age > 8) return;
+                int f = (int) p.u.x;
+                float[][] col = {{1F, 0.85F, 0.3F}, {0.6F, 0.75F, 1F}, {1F, 0.95F, 0.5F}, {0.9F, 0.97F, 1F}, {0.8F, 1F, 0.9F}, {0.8F, 0.82F, 0.86F}};
+                float[] k = col[Math.max(0, Math.min(5, f))];
+                for (int i = 0; i < 6; i++) {
+                    double q = r.nextDouble(TAU), rr = r.nextDouble(0.4, R);
+                    DarkSmoke.beadTinted(c.add(Math.cos(q) * rr, r.nextDouble(0.2, 2), Math.sin(q) * rr), new Vec3(0, r.nextDouble(0.02, 0.06), 0), 0.05F, r.nextInt(14, 22), k[0], k[1], k[2]);
+                }
+            }
             case 24 -> {   // sunlight: golden motes rising round you
                 for (int i = 0; i < 2; i++) {
                     double a = r.nextDouble(TAU), rr = r.nextDouble(0.3, R);

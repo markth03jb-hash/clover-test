@@ -179,6 +179,12 @@ public final class DarkSmoke {
         if (last != null) last.bead = true;
     }
 
+    /** A small bead of light in a chosen colour (blood-red sparks, raindrops, motes). */
+    public static void beadTinted(Vec3 at, Vec3 vel, float size, int life, float r, float g, float b) {
+        add(at, vel, size, size * 0.5F, life, true);
+        if (last != null) { Puff p = last; p.bead = true; p.tinted = true; p.tr = r; p.tg = g; p.tb = b; }
+    }
+
     /** A wind streak: a thin mint-white line of light stretched along its velocity (Yuno's wind). */
     public static void streak(Vec3 at, Vec3 vel, float size, int life) {
         add(at, vel, size, size * 0.6F, life, true);

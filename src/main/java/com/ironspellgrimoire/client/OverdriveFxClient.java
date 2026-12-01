@@ -139,10 +139,14 @@ public final class OverdriveFxClient {
     static void draw(VertexConsumer vc, Matrix4f m, Matrix3f n, Vec3 cam, double now, float pt) {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // the living layer: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         for (int i = LIVE.size() - 1; i >= 0; i--) {
             L l = LIVE.get(i);
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(i); continue; }
+            if (emit) emit(mc, l.p, age, pt);
             switch ((int) l.p.h) {
                 case 0 -> spike(m, cam, l.p, age, now);
                 case 1 -> pulses(m, cam, l.p, age, now);
@@ -157,6 +161,97 @@ public final class OverdriveFxClient {
                 case 10 -> spark(m, cam, l.p, age);
                 default -> LIVE.remove(i);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ the living layer: blood-red sparks, heat, breath
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    private static void red(Vec3 at, Vec3 vel, java.util.concurrent.ThreadLocalRandom r, int life) {
+        DarkSmoke.beadTinted(at, vel, (float) r.nextDouble(0.04, 0.08), life, 1F, (float) r.nextDouble(0.08, 0.25), 0.15F);
+    }
+
+    private static void emit(Minecraft mc, FxPacket p, double age, float pt) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        switch ((int) p.h) {
+            case 0, 3 -> {   // a cut / a thrust: sparks thrown off the length of it, a hot streak along the edge
+                if (!first || p.d == null) return;
+                Vec3 d = p.d.normalize();
+                double L = Math.max(1, p.r);
+                for (int i = 0; i < 26; i++) {
+                    Vec3 at = p.c.add(d.scale(r.nextDouble(0.3, L)));
+                    red(at, rnd(r).scale(r.nextDouble(0.05, 0.2)).add(d.scale(0.15)).add(0, 0.08, 0), r, r.nextInt(8, 16));
+                    if (i % 2 == 0) DarkSmoke.streakTinted(at, d.scale(r.nextDouble(0.4, 0.8)), 0.05F, r.nextInt(5, 9), 1F, 0.3F, 0.3F);
+                }
+                for (int i = 0; i < 8; i++) DarkSmoke.spark(p.c.add(d.scale(r.nextDouble(L))), rnd(r).scale(0.25), 0.04F, r.nextInt(4, 8));
+            }
+            case 2 -> {   // the rush: afterimages smeared along the path, dust kicked where you left
+                if (!first || p.u == null) return;
+                Vec3 ax = p.u.subtract(p.c);
+                double L = ax.length();
+                if (L < 0.1) return;
+                Vec3 d = ax.scale(1 / L);
+                for (int i = 0; i < 30; i++) {
+                    Vec3 at = p.c.add(d.scale(r.nextDouble(L))).add(0, r.nextDouble(0.2, 1.8), 0).add(rnd(r).scale(0.25));
+                    DarkSmoke.streakTinted(at, d.scale(r.nextDouble(0.3, 0.7)), 0.06F, r.nextInt(6, 12), 1F, 0.25F, 0.3F);
+                }
+                for (int i = 0; i < 10; i++) { Vec3 o = rnd(r).multiply(1, 0, 1); DarkSmoke.dust(p.c.add(o.scale(0.4)).add(0, 0.1, 0), o.scale(0.15).subtract(d.scale(0.1)).add(0, 0.04, 0), 0.6F, r.nextInt(14, 22)); }
+            }
+            case 4 -> {   // the storm of cuts: sparks bursting all over it while it lasts
+                if (age > p.life - 4) return;
+                double R = Math.max(1, p.r);
+                for (int i = 0; i < 4; i++) {
+                    Vec3 at = p.c.add(r.nextDouble(-R, R), r.nextDouble(0.3, 2), r.nextDouble(-R, R));
+                    for (int k = 0; k < 3; k++) red(at, rnd(r).scale(r.nextDouble(0.08, 0.2)), r, r.nextInt(6, 12));
+                    if (r.nextInt(3) == 0) DarkSmoke.spark(at, rnd(r).scale(0.2), 0.04F, 6);
+                }
+            }
+            case 6 -> {   // the Redline: heat rising off you, blood-red embers, the air shimmering
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null) return;
+                Vec3 at = e.position();
+                double q = r.nextDouble(Math.PI * 2);
+                red(at.add(Math.cos(q) * 0.4, r.nextDouble(0.2, 1.8), Math.sin(q) * 0.4), new Vec3(0, r.nextDouble(0.06, 0.12), 0), r, r.nextInt(10, 18));
+                if (r.nextInt(3) == 0) DarkSmoke.greySmoke(at.add(r.nextDouble(-0.3, 0.3), 1.9, r.nextDouble(-0.3, 0.3)), new Vec3(0, 0.05, 0), 0.4F, 14, 0.15F);
+            }
+            case 7 -> {   // the Final Beat: dead still - then the one cut tears the air open, ground and all
+                int charge = (int) p.sweep;
+                if ((long) age != charge || p.d == null) return;
+                Vec3 d = p.d.normalize(), rt = new Vec3(-d.z, 0, d.x);
+                double L = Math.max(4, p.r), W = Math.max(1, p.r2);
+                for (int i = 0; i < 70; i++) {
+                    Vec3 at = p.c.add(d.scale(r.nextDouble(L))).add(rt.scale(r.nextDouble(-W, W) * 0.5));
+                    red(at, d.scale(r.nextDouble(0.2, 0.6)).add(rnd(r).scale(0.15)).add(0, 0.1, 0), r, r.nextInt(12, 24));
+                    if (i % 3 == 0) DarkSmoke.streakTinted(at, d.scale(r.nextDouble(0.8, 1.4)), 0.08F, r.nextInt(6, 10), 1F, 0.35F, 0.35F);
+                    if (i % 4 == 0) DarkSmoke.dust(new Vec3(at.x, p.c.y - 0.9, at.z), rt.scale(r.nextBoolean() ? 0.3 : -0.3).add(0, 0.06, 0), 0.8F, r.nextInt(18, 30));
+                }
+                for (int i = 0; i < 14; i++) DarkSmoke.chip(p.c.add(d.scale(r.nextDouble(L))).add(0, -0.9, 0), new Vec3(r.nextDouble(-0.2, 0.2), r.nextDouble(0.3, 0.6), r.nextDouble(-0.2, 0.2)), 0.1F, 22, 0.22F, 0.2F, 0.18F);
+            }
+            case 8 -> {   // the sword drawn out of the chest: red light spiralling out with it
+                if (age > 14) return;
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null) return;
+                Vec3 h = hand(mc, e, pt);
+                for (int i = 0; i < 3; i++) { double q = age * 0.9 + i * 2.1; red(h.add(Math.cos(q) * 0.3, Math.sin(q) * 0.3, 0), new Vec3(0, 0.05, 0), r, 10); }
+            }
+            case 9 -> {   // a breath: pale mist out of you, the heat going with it
+                if (age > 14) return;
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null) return;
+                Vec3 f = e.getLookAngle();
+                DarkSmoke.greySmoke(e.getEyePosition().add(f.scale(0.3)), f.scale(0.06).add(0, 0.015, 0), 0.25F, r.nextInt(18, 26), 0.95F);
+                if (age < 2) for (int i = 0; i < 6; i++) red(e.position().add(rnd(r).scale(0.4)).add(0, 1, 0), new Vec3(0, -0.05, 0), r, 10);
+            }
+            case 10 -> {   // a cut landing: a spray of red and a white flash
+                if (!first) return;
+                double s0 = Math.max(0.4, p.r);
+                for (int i = 0; i < (int) (8 + 8 * s0); i++) red(p.c, rnd(r).scale(r.nextDouble(0.1, 0.3) * s0).add(0, 0.08, 0), r, r.nextInt(8, 16));
+                for (int i = 0; i < 4; i++) DarkSmoke.spark(p.c, rnd(r).scale(0.3), 0.05F, 5);
+            }
+            default -> {}
         }
     }
 

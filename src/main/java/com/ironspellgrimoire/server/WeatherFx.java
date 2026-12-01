@@ -368,7 +368,7 @@ public final class WeatherFx {
     public static void eyeOfTheStorm(ServerPlayer p, float power) {
         setForecast(p, STORM);
         ServerLevel sl = p.serverLevel();
-        final int T = 400;
+        final int T = 400 + DriveTrees.eyeBonus(p);   // (Eye Wall: longer)
         final float R = 6.5f;
         eye(sl, p, R, T);
         Moves.mode(p, MODE, T, 20, pl -> {

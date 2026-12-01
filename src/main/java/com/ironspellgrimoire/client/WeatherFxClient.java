@@ -24,6 +24,140 @@ public final class WeatherFxClient {
     private WeatherFxClient() {}
 
     private static final double TAU = Math.PI * 2;
+    // ------------------------------------------------------------------ the living layer: real rain, hail, fog, sun and storm
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    private static Vec3 in(Vec3 c, double R, java.util.concurrent.ThreadLocalRandom r) {
+        double a = r.nextDouble(TAU), rr = R * Math.sqrt(r.nextDouble());
+        return c.add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+    }
+
+    /** One raindrop falling from h above the ground at g, and its splash when it gets there. */
+    private static void drop(Vec3 g, double h, java.util.concurrent.ThreadLocalRandom r) {
+        DarkSmoke.streakTinted(g.add(0, h, 0), new Vec3(0.02, -0.9, 0), 0.035F, (int) Math.max(2, h / 0.9), 0.72F, 0.82F, 1F);
+        if (r.nextInt(2) == 0) DarkSmoke.beadTinted(g.add(0, 0.05, 0), new Vec3(r.nextDouble(-0.06, 0.06), r.nextDouble(0.08, 0.16), r.nextDouble(-0.06, 0.06)), 0.035F, 6, 0.8F, 0.88F, 1F);
+    }
+
+    /** One hailstone: falls hard, bounces where it lands. */
+    private static void stone(Vec3 g, double h, java.util.concurrent.ThreadLocalRandom r) {
+        DarkSmoke.chip(g.add(0, h, 0), new Vec3(r.nextDouble(-0.05, 0.05), -0.6, r.nextDouble(-0.05, 0.05)), (float) r.nextDouble(0.06, 0.12), (int) Math.max(3, h / 0.6) + 6, 0.92F, 0.96F, 1F);
+    }
+
+    private static void fogWisp(Vec3 at, java.util.concurrent.ThreadLocalRandom r, float size) {
+        DarkSmoke.greySmoke(at, new Vec3(r.nextDouble(-0.02, 0.02), 0.004, r.nextDouble(-0.02, 0.02)), size, r.nextInt(40, 70), 0.9F);
+    }
+
+    private static void sunMote(Vec3 at, java.util.concurrent.ThreadLocalRandom r) {
+        DarkSmoke.emberSpark(at, new Vec3(0, r.nextDouble(0.01, 0.04), 0), 0.035F, r.nextInt(14, 24));
+    }
+
+    private static void emit(Minecraft mc, FxPacket p, double age) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        boolean first = age < 1;
+        double R = Math.max(0.5, p.r);
+        switch ((int) p.h) {
+            case 0 -> {   // sunbeam: motes in the light, heat haze and scorched dust where it lands
+                for (int i = 0; i < 3; i++) sunMote(in(p.c, R, r).add(0, r.nextDouble(0, 5), 0), r);
+                if (r.nextInt(2) == 0) DarkSmoke.greySmoke(in(p.c, R * 0.6, r).add(0, 0.1, 0), new Vec3(0, 0.04, 0), 0.35F, 16, 0.6F);
+            }
+            case 1 -> { for (int i = 0; i < (int) (4 + R * 2); i++) drop(in(p.c, R, r), 5.3, r); }   // a raincloud: real rain
+            case 2 -> {   // a bolt: sparks thrown off the strike, grit and smoke
+                if (!first) return;
+                for (int i = 0; i < 24; i++) DarkSmoke.spark(p.c.add(0, 0.2, 0), rnd(r).add(0, 0.6, 0).normalize().scale(r.nextDouble(0.2, 0.6)), 0.05F, r.nextInt(6, 14));
+                for (int i = 0; i < 10; i++) DarkSmoke.blueSpark(p.c.add(0, 0.5, 0), rnd(r).scale(0.4), 0.05F, r.nextInt(5, 10));
+                for (int i = 0; i < 8; i++) { Vec3 o = rnd(r).multiply(1, 0, 1); DarkSmoke.dust(p.c.add(o.scale(0.3)).add(0, 0.1, 0), o.scale(0.2).add(0, 0.05, 0), 0.6F, r.nextInt(16, 26)); }
+                DarkSmoke.greySmoke(p.c.add(0, 0.3, 0), new Vec3(0, 0.05, 0), 0.8F, 30, 0.3F);
+            }
+            case 3 -> { for (int i = 0; i < (int) (3 + R * 1.5); i++) stone(in(p.c, R, r), 5.5, r); }   // hail: real stones
+            case 4 -> {   // a gale: streaks and grit driven along it
+                if (age > p.life - 3 || p.d == null) return;
+                Vec3 d = p.d.normalize();
+                for (int i = 0; i < 6; i++) {
+                    Vec3 at = p.c.add(d.scale(r.nextDouble(0, Math.max(1, p.r) * 0.5))).add(rnd(r).scale(1.6)).add(0, 0.6, 0);
+                    DarkSmoke.streakTinted(at, d.scale(r.nextDouble(0.6, 1.1)), 0.05F, r.nextInt(6, 10), 0.88F, 1F, 0.94F);
+                }
+                if (r.nextInt(2) == 0) DarkSmoke.dust(p.c.add(rnd(r).multiply(1, 0, 1).scale(1.2)), d.scale(0.4).add(0, 0.04, 0), 0.5F, 18);
+            }
+            case 5 -> {   // fog: banks of it rolling and drifting round you
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                Vec3 c = e != null ? e.position() : p.c;
+                if (age > p.life - 20) return;
+                for (int i = 0; i < 2; i++) fogWisp(in(c, R, r).add(0, r.nextDouble(0.1, 1.6), 0), r, (float) r.nextDouble(1.0, 1.8));
+            }
+            case 6 -> {   // a cyclone: dust and debris drawn round and up it as it crawls
+                double k = Mth.clamp(age / p.life, 0, 1);
+                Vec3 c = p.c.add(p.u.subtract(p.c).scale(k));
+                for (int i = 0; i < 6; i++) {
+                    double a = r.nextDouble(TAU), h = r.nextDouble(0, 5), rr = R * (0.3 + 0.15 * h);
+                    Vec3 at = c.add(Math.cos(a) * rr, h, Math.sin(a) * rr);
+                    Vec3 tan = new Vec3(-Math.sin(a), 0.25, Math.cos(a));
+                    if (i % 2 == 0) DarkSmoke.dust(at, tan.scale(0.35), 0.5F, 14);
+                    else DarkSmoke.streakTinted(at, tan.scale(0.6), 0.05F, 8, 0.88F, 1F, 0.94F);
+                }
+                if (r.nextInt(3) == 0) DarkSmoke.chip(c.add(rnd(r).multiply(1, 0, 1).scale(R)), new Vec3(0, r.nextDouble(0.3, 0.5), 0), 0.08F, 20, 0.3F, 0.27F, 0.22F);
+            }
+            case 7 -> {   // a rainbow: a fine sparkle of spray under it
+                if (age > p.life * 0.7) return;
+                float[] k = BOW[r.nextInt(BOW.length)];
+                DarkSmoke.beadTinted(in(p.c, R * 0.6, r).add(0, r.nextDouble(0.5, 3), 0), new Vec3(0, 0.03, 0), 0.04F, 16, k[0], k[1], k[2]);
+            }
+            case 8 -> {   // the eye of the storm: rain and wind racing round the ring, sparks off the wall
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null) return;
+                Vec3 c = e.position();
+                for (int i = 0; i < 6; i++) {
+                    double a = r.nextDouble(TAU), rr = R + r.nextDouble(-1, 1);
+                    Vec3 at = c.add(Math.cos(a) * rr, r.nextDouble(0.2, 3.5), Math.sin(a) * rr);
+                    DarkSmoke.streakTinted(at, new Vec3(-Math.sin(a), -0.3, Math.cos(a)).scale(0.7), 0.04F, 6, 0.75F, 0.85F, 1F);
+                }
+                if (r.nextInt(5) == 0) { double a = r.nextDouble(TAU); DarkSmoke.blueSpark(c.add(Math.cos(a) * R, r.nextDouble(0.5, 3), Math.sin(a) * R), rnd(r).scale(0.2), 0.05F, 6); }
+            }
+            case 9 -> {   // a cataclysm, at its worst
+                if (age > p.life - 6) return;
+                switch ((int) p.a0) {
+                    case 0 -> { for (int i = 0; i < 6; i++) sunMote(in(p.c, R, r).add(0, r.nextDouble(0, 3), 0), r); if (r.nextInt(2) == 0) DarkSmoke.greySmoke(in(p.c, R, r).add(0, 0.1, 0), new Vec3(0, 0.05, 0), 0.6F, 20, 0.55F); }
+                    case 1 -> { for (int i = 0; i < (int) (8 + R * 2); i++) drop(in(p.c, R, r), 8, r); }
+                    case 2 -> { for (int i = 0; i < (int) (4 + R); i++) drop(in(p.c, R, r), 8, r); if (r.nextInt(4) == 0) DarkSmoke.blueSpark(in(p.c, R, r).add(0, 0.3, 0), rnd(r).scale(0.3), 0.06F, 8); }
+                    case 3 -> {   // blizzard: driven sideways
+                        for (int i = 0; i < (int) (6 + R); i++) {
+                            Vec3 g = in(p.c, R, r).add(0, r.nextDouble(0.3, 4), 0);
+                            DarkSmoke.chip(g, new Vec3(0.35, -0.25, 0.1), (float) r.nextDouble(0.05, 0.1), 14, 0.92F, 0.96F, 1F);
+                        }
+                    }
+                    case 4 -> {   // the great tornado's debris
+                        for (int i = 0; i < 8; i++) {
+                            double a = r.nextDouble(TAU), h = r.nextDouble(0, 12), rr = R * 0.55 * (0.3 + 0.07 * h);
+                            Vec3 at = p.c.add(Math.cos(a) * rr, h, Math.sin(a) * rr);
+                            DarkSmoke.dust(at, new Vec3(-Math.sin(a), 0.3, Math.cos(a)).scale(0.5), 0.8F, 16);
+                        }
+                    }
+                    default -> { for (int i = 0; i < 3; i++) fogWisp(in(p.c, R, r).add(0, r.nextDouble(0.1, 2.5), 0), r, (float) r.nextDouble(1.5, 2.5)); }
+                }
+            }
+            case 10 -> {   // your own little sky: a few drops, stones, motes or wisps out of the cloud over your head
+                if (((long) age) % 3 != 0) return;
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null || e == mc.player && mc.options.getCameraType().isFirstPerson()) return;
+                Vec3 c = e.position().add(0, e.getBbHeight() + 0.7, 0);
+                Vec3 g = in(c, 0.45, r);
+                switch ((int) p.a0) {
+                    case 0 -> sunMote(g, r);
+                    case 1, 2 -> DarkSmoke.streakTinted(g, new Vec3(0, -0.5, 0), 0.03F, 4, 0.72F, 0.82F, 1F);
+                    case 3 -> DarkSmoke.chip(g, new Vec3(0, -0.3, 0), 0.05F, 6, 0.92F, 0.96F, 1F);
+                    case 4 -> DarkSmoke.streakTinted(g, new Vec3(0.3, 0, 0.1), 0.03F, 6, 0.88F, 1F, 0.94F);
+                    default -> DarkSmoke.greySmoke(g, new Vec3(0, 0.005, 0), 0.3F, 20, 0.9F);
+                }
+            }
+            case 11 -> {   // a splash
+                if (!first) return;
+                for (int i = 0; i < 14; i++) DarkSmoke.beadTinted(p.c.add(0, 0.1, 0), rnd(r).add(0, 1, 0).normalize().scale(r.nextDouble(0.1, 0.25)), 0.045F, 10, 0.75F, 0.85F, 1F);
+            }
+            default -> {}
+        }
+    }
+
     private static final Vec3 UP = new Vec3(0, 1, 0);
     static final float[] CLOUD = {0.92F, 0.94F, 0.97F}, GREY = {0.55F, 0.58F, 0.64F}, DARK = {0.25F, 0.27F, 0.33F}, RAINC = {0.6F, 0.78F, 1.0F},
             BOLT = {0.75F, 0.85F, 1.0F}, WHITE = {1, 1, 1}, SUN = {1.0F, 0.82F, 0.35F}, SUN_W = {1.0F, 0.96F, 0.8F}, ICE = {0.85F, 0.95F, 1.0F},
@@ -120,11 +254,14 @@ public final class WeatherFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // the living layer: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         List<L> live = new ArrayList<>(LIVE);
         for (L l : live) {
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(l); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, p, age);
             switch ((int) p.h) {
                 case 0 -> sunbeam(m, cam, p.c, p.r, age, p.life, p.id, now);
                 case 1 -> rain(vc, m, n, cam, p.c, p.r, age, p.life, p.id, now, new float[]{0.74F, 0.77F, 0.83F}, true);
