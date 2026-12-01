@@ -244,7 +244,6 @@ public final class LimitFx {
             case 32 -> MechFx.awaken(p);
             case 33 -> WeatherFx.awaken(p);
             case 34 -> OverdriveFx.awaken(p);
-            case 35 -> DreamFx.awaken(p);
             case 36 -> ShadowFx.awaken(p);
             case 8 -> {    // Klaus: steel plates rise around him in a circle, ringing like a bell
                 for (int k = 0; k < 8; k++) {

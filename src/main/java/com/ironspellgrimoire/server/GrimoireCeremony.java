@@ -53,7 +53,10 @@ public final class GrimoireCeremony {
     }
 
     /** The grimoire that chose this player (index into GrimoireMastery.BOOKS), or -1. */
-    public static int chosen(Player p) { return persisted(p).getInt(KEY) - 1; }
+    public static int chosen(Player p) {
+        int i = persisted(p).getInt(KEY) - 1;
+        return i >= 0 && i < GrimoireMastery.BOOKS.size() && GrimoireMastery.BOOKS.get(i).retired() ? -1 : i;   // a retired book (Earth, Dream): free to be chosen again
+    }
 
     public static void begin(ServerPlayer p, BlockPos altar) {
         if (RUNNING.contains(p.getUUID())) return;
@@ -170,7 +173,7 @@ public final class GrimoireCeremony {
         if (had >= 0) taken.add(had);
         java.util.List<Integer> pool = new java.util.ArrayList<>();
         for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++)
-            if (!taken.contains(i) && com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
+            if (!taken.contains(i) && !GrimoireMastery.BOOKS.get(i).retired() && com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
         int pick = pool.isEmpty() ? pick(p) : pool.get(p.getRandom().nextInt(pool.size()));
         ItemStack fresh = make(p, pick);
         Component name = fresh.getHoverName().copy();   // (taken now: adding it to the pack empties this stack)
@@ -202,8 +205,8 @@ public final class GrimoireCeremony {
     /** Any grimoire the config hasn't excluded, each with the same chance. */
     private static int pick(ServerPlayer p) {
         java.util.List<Integer> pool = new java.util.ArrayList<>();
-        for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++) if (com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
-        if (pool.isEmpty()) return p.getRandom().nextInt(Math.max(1, GrimoireMastery.BOOKS.size()));
+        for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++) if (!GrimoireMastery.BOOKS.get(i).retired() && com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
+        if (pool.isEmpty()) return 0;
         return pool.get(p.getRandom().nextInt(pool.size()));
     }
 

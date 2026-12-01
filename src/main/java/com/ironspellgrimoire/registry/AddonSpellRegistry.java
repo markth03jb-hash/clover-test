@@ -380,37 +380,20 @@ public class AddonSpellRegistry {
                 com.ironspellgrimoire.item.SlashGrimoireItem.class, "ui.iron_spell_grimoire.slash_grimoire_only", cd, mana, power,
                 com.ironspellgrimoire.spells.BookSpell.anim(anim), fx);
     }
-    public static final RegistryObject<AbstractSpell> PHANTOM_SLASH = registerSpell(slash("phantom_slash", 4, 20, 10, "iron_spell_grimoire:dark_dimension_slash", com.ironspellgrimoire.server.SlashFx::phantomSlash));
-    public static final RegistryObject<AbstractSpell> CRESCENT_CUT = registerSpell(slash("crescent_cut", 8, 30, 10, "iron_spell_grimoire:dark_avidya", com.ironspellgrimoire.server.SlashFx::crescentCut));
-    public static final RegistryObject<AbstractSpell> SHADOW_STEP_SLASH = registerSpell(slash("shadow_step_slash", 10, 35, 14, "iron_spell_grimoire:dark_death_thrust", com.ironspellgrimoire.server.SlashFx::shadowStepSlash));
-    public static final RegistryObject<AbstractSpell> THOUSAND_CUTS = registerSpell(slash("thousand_cuts", 14, 45, 12, "iron_spell_grimoire:mercury_bullets", com.ironspellgrimoire.server.SlashFx::thousandCuts));
-    public static final RegistryObject<AbstractSpell> CROSS_REAPER = registerSpell(slash("cross_reaper", 16, 55, 12, "iron_spell_grimoire:dark_avidya", com.ironspellgrimoire.server.SlashFx::crossReaper));
-    public static final RegistryObject<AbstractSpell> BLEEDING_EDGE = registerSpell(slash("bleeding_edge", 18, 55, 12, "iron_spell_grimoire:dark_death_thrust", com.ironspellgrimoire.server.SlashFx::bleedingEdge));
-    public static final RegistryObject<AbstractSpell> RIPPER_FRENZY = registerSpell(slash("ripper_frenzy", 55, 85, 8, "iron_spell_grimoire:ripper_frenzy", com.ironspellgrimoire.server.SlashFx::ripperFrenzy));
-    public static final RegistryObject<AbstractSpell> BLOODY_MASSACRE = registerSpell(slash("bloody_massacre", 90, 130, 30, "iron_spell_grimoire:dark_event_horizon", com.ironspellgrimoire.server.SlashFx::bloodyMassacre));
+    public static final RegistryObject<AbstractSpell> PHANTOM_SLASH = registerSpell(slash("phantom_slash", 3, 15, 9, "iron_spell_grimoire:dark_dimension_slash", com.ironspellgrimoire.server.SlashFx::phantomSlash));
+    public static final RegistryObject<AbstractSpell> CRESCENT_CUT = registerSpell(slash("crescent_cut", 6, 25, 12, "iron_spell_grimoire:dark_avidya", com.ironspellgrimoire.server.SlashFx::crescentCut));
+    public static final RegistryObject<AbstractSpell> SHADOW_STEP_SLASH = registerSpell(slash("shadow_step_slash", 8, 30, 14, "iron_spell_grimoire:dark_death_thrust", com.ironspellgrimoire.server.SlashFx::shadowStepSlash));
+    public static final RegistryObject<AbstractSpell> THOUSAND_CUTS = registerSpell(slash("thousand_cuts", 12, 40, 3, "iron_spell_grimoire:mercury_bullets", com.ironspellgrimoire.server.SlashFx::thousandCuts));
+    public static final RegistryObject<AbstractSpell> CROSS_REAPER = registerSpell(slash("cross_reaper", 14, 50, 20, "iron_spell_grimoire:dark_avidya", com.ironspellgrimoire.server.SlashFx::crossReaper));
+    public static final RegistryObject<AbstractSpell> BLEEDING_EDGE = registerSpell(slash("bleeding_edge", 16, 45, 8, "iron_spell_grimoire:dark_death_thrust", com.ironspellgrimoire.server.SlashFx::bleedingEdge));
+    public static final RegistryObject<AbstractSpell> RIPPER_FRENZY = registerSpell(slash("ripper_frenzy", 45, 80, 6, "iron_spell_grimoire:ripper_frenzy", com.ironspellgrimoire.server.SlashFx::ripperFrenzy));
+    public static final RegistryObject<AbstractSpell> BLOODY_MASSACRE = registerSpell(slash("bloody_massacre", 75, 120, 18, "iron_spell_grimoire:dark_event_horizon", com.ironspellgrimoire.server.SlashFx::bloodyMassacre));
 
     /** The eight Slash Grimoire spells, in the order they fill the book. */
     public static final List<RegistryObject<AbstractSpell>> SLASH_SPELLS = List.of(
             PHANTOM_SLASH, CRESCENT_CUT, SHADOW_STEP_SLASH, THOUSAND_CUTS, CROSS_REAPER, BLEEDING_EDGE, RIPPER_FRENZY, BLOODY_MASSACRE);
 
     // ------------------------------------------------------------------ Earth Grimoire (Sol Marron)
-    private static com.ironspellgrimoire.spells.BookSpell earth(String id, int cd, int mana, float power, String anim, com.ironspellgrimoire.spells.BookSpell.Effect fx) {
-        return new com.ironspellgrimoire.spells.BookSpell(id, io.redspace.ironsspellbooks.api.registry.SchoolRegistry.EVOCATION_RESOURCE,
-                com.ironspellgrimoire.item.EarthGrimoireItem.class, "ui.iron_spell_grimoire.earth_grimoire_only", cd, mana, power,
-                com.ironspellgrimoire.spells.BookSpell.anim(anim), fx);
-    }
-    public static final RegistryObject<AbstractSpell> STONE_FIST = registerSpell(earth("stone_fist", 4, 20, 11, "iron_spell_grimoire:lion_punch", com.ironspellgrimoire.server.EarthFx::stoneFist));
-    public static final RegistryObject<AbstractSpell> ROCK_SPIKE = registerSpell(earth("rock_spike", 8, 30, 10, "iron_spell_grimoire:klaus_clench", com.ironspellgrimoire.server.EarthFx::rockSpike));
-    public static final RegistryObject<AbstractSpell> EARTH_WALL = registerSpell(earth("earth_wall", 20, 40, 8, "iron_spell_grimoire:klaus_clench", com.ironspellgrimoire.server.EarthFx::earthWall));
-    public static final RegistryObject<AbstractSpell> BOULDER_TOSS = registerSpell(earth("boulder_toss", 12, 45, 14, "iron_spell_grimoire:fire_fireball", com.ironspellgrimoire.server.EarthFx::boulderToss));
-    public static final RegistryObject<AbstractSpell> QUAKE_STOMP = registerSpell(earth("quake_stomp", 18, 55, 10, "iron_spell_grimoire:lion_ground_punch", com.ironspellgrimoire.server.EarthFx::quakeStomp));
-    public static final RegistryObject<AbstractSpell> STONE_GOLEM = registerSpell(earth("stone_golem", 24, 60, 13, "iron_spell_grimoire:earth_stone_golem", com.ironspellgrimoire.server.EarthFx::stoneGolem));
-    public static final RegistryObject<AbstractSpell> BEDROCK_ARMOR = registerSpell(earth("bedrock_armor", 60, 90, 0, "iron_spell_grimoire:mercury_guardian", com.ironspellgrimoire.server.EarthFx::bedrockArmor));
-    public static final RegistryObject<AbstractSpell> MOUNTAIN_FALL = registerSpell(earth("mountain_fall", 85, 125, 30, "iron_spell_grimoire:fire_cannon", com.ironspellgrimoire.server.EarthFx::mountainFall));
-
-    /** The eight Earth Grimoire spells, in the order they fill the book. */
-    public static final List<RegistryObject<AbstractSpell>> EARTH_SPELLS = List.of(
-            STONE_FIST, ROCK_SPIKE, EARTH_WALL, BOULDER_TOSS, QUAKE_STOMP, STONE_GOLEM, BEDROCK_ARMOR, MOUNTAIN_FALL);
 
     // ------------------------------------------------------------------ Time Grimoire (Julius Novachrono)
     private static com.ironspellgrimoire.spells.BookSpell time(String id, int cd, int mana, float power, String anim, com.ironspellgrimoire.spells.BookSpell.Effect fx) {
@@ -755,26 +738,6 @@ public class AddonSpellRegistry {
     /** The ten Overdrive Grimoire spells, in the order they fill the book. */
     public static final List<RegistryObject<AbstractSpell>> OVERDRIVE_SPELLS = List.of(
             OVERDRIVE_DRAW_HEARTLINE, OVERDRIVE_PULSE_CUT, OVERDRIVE_ADRENALINE_RUSH, OVERDRIVE_HEARTBEAT, OVERDRIVE_FLATLINE, OVERDRIVE_TACHYCARDIA, OVERDRIVE_SECOND_WIND, OVERDRIVE_RIBBON_BIND, OVERDRIVE_REDLINE, OVERDRIVE_FINAL_BEAT);
-
-    // ------------------------------------------------------------------ Dream Grimoire (inspired by a sleepy captain's Dream Magic: DreamFx)
-    private static com.ironspellgrimoire.spells.BookSpell dream(String id, int cd, int mana, float power, String anim, com.ironspellgrimoire.spells.BookSpell.Effect fx) {
-        return new com.ironspellgrimoire.spells.BookSpell(id, io.redspace.ironsspellbooks.api.registry.SchoolRegistry.ENDER_RESOURCE,
-                com.ironspellgrimoire.item.DreamGrimoireItem.class, "ui.iron_spell_grimoire.dream_grimoire_only", cd, mana, power,
-                com.ironspellgrimoire.spells.BookSpell.anim(anim), fx);
-    }
-    public static final RegistryObject<AbstractSpell> DREAM_MOTE = registerSpell(dream("dream_mote", 2, 15, 8, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::lullabyMote));
-    public static final RegistryObject<AbstractSpell> DREAM_SHEEP = registerSpell(dream("counting_sheep", 6, 25, 9, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::countingSheep));
-    public static final RegistryObject<AbstractSpell> DREAM_PILLOW = registerSpell(dream("pillow_fortress", 16, 35, 0, "iron_spell_grimoire:light_heal", com.ironspellgrimoire.server.DreamFx::pillowFortress));
-    public static final RegistryObject<AbstractSpell> DREAM_SLEEPWALK = registerSpell(dream("sleepwalk", 8, 20, 9, "iron_spell_grimoire:light_step", com.ironspellgrimoire.server.DreamFx::sleepwalk));
-    public static final RegistryObject<AbstractSpell> DREAM_CLOCK = registerSpell(dream("dream_clock", 14, 35, 8, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::dreamClock));
-    public static final RegistryObject<AbstractSpell> DREAM_PARADE = registerSpell(dream("toy_parade", 10, 30, 10, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::toyParade));
-    public static final RegistryObject<AbstractSpell> DREAM_NIGHTMARE = registerSpell(dream("nightmare_shard", 10, 30, 11, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::nightmareShard));
-    public static final RegistryObject<AbstractSpell> DREAM_AWAKENING = registerSpell(dream("rude_awakening", 14, 40, 12, "iron_spell_grimoire:light_flash", com.ironspellgrimoire.server.DreamFx::rudeAwakening));
-    public static final RegistryObject<AbstractSpell> DREAM_HALF_ASLEEP = registerSpell(dream("half_asleep", 60, 80, 0, "iron_spell_grimoire:lightning_mode", com.ironspellgrimoire.server.DreamFx::halfAsleep));
-    public static final RegistryObject<AbstractSpell> DREAM_WORLD = registerSpell(dream("dream_world", 45, 120, 15, "iron_spell_grimoire:light_conviction", com.ironspellgrimoire.server.DreamFx::dreamWorld));
-    /** The ten Dream Grimoire spells, in the order they fill the book. */
-    public static final List<RegistryObject<AbstractSpell>> DREAM_SPELLS = List.of(
-            DREAM_MOTE, DREAM_SHEEP, DREAM_PILLOW, DREAM_SLEEPWALK, DREAM_CLOCK, DREAM_PARADE, DREAM_NIGHTMARE, DREAM_AWAKENING, DREAM_HALF_ASLEEP, DREAM_WORLD);
 
     // ------------------------------------------------------------------ Shadow Grimoire (raise the slain as your shadows: ShadowFx, ShadowArmy)
     private static com.ironspellgrimoire.spells.BookSpell shadow(String id, int cd, int mana, float power, String anim, com.ironspellgrimoire.spells.BookSpell.Effect fx) {

@@ -125,7 +125,6 @@ public class GrimoireFloatRenderer {
          case "mirror_grimoire" -> new int[]{20, 15};
          case "lions_flame_grimoire" -> new int[]{23, 16};
          case "slash_grimoire" -> new int[]{25, 17};
-         case "earth_grimoire" -> new int[]{26, 18};
          case "time_grimoire" -> new int[]{29, 19};
          case "blood_grimoire" -> new int[]{18, 20};
          case "gravity_grimoire" -> new int[]{32, 21};
@@ -142,7 +141,6 @@ public class GrimoireFloatRenderer {
          case "mech_grimoire" -> new int[]{43, 32};
          case "weather_grimoire" -> new int[]{44, 33};
          case "overdrive_grimoire" -> new int[]{45, 34};
-         case "dream_grimoire" -> new int[]{46, 35};
          case "shadow_grimoire" -> new int[]{47, 36};
          case "parasite_grimoire" -> new int[]{0, 37};
          case "hunger_grimoire" -> new int[]{0, 38};

@@ -167,7 +167,8 @@ public final class RhyaAI {
         ItemStack s = Utils.getPlayerSpellbookStack(p);
         if (s != null && !s.isEmpty() && GrimoireMastery.bookOf(s) != null) return s;
         List<GrimoireMastery.Book> all = GrimoireMastery.BOOKS;
-        return new ItemStack(all.get(ThreadLocalRandom.current().nextInt(all.size())).item().get());
+        List<GrimoireMastery.Book> live = all.stream().filter(b -> !b.retired()).toList();
+        return new ItemStack(live.get(ThreadLocalRandom.current().nextInt(live.size())).item().get());
     }
 
     private static void copyFrom(Rhya b, ServerLevel sl, Player p) {

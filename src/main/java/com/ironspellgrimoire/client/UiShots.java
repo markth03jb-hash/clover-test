@@ -568,27 +568,6 @@ public final class UiShots {
             b.showPart("spells:0");
         }, 15, false));
         steps.add(new Step("ovd_book_done", () -> mc.setScreen(null), 4, true));
-        steps.add(new Step("drm_target", () -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "d:target")); }, 10, true));
-        steps.add(new Step("drm_dream_mote", () -> { onServer(p -> UiShotsServer.element(p, "d:dream_mote")); }, 6, true));
-        steps.add(new Step("drm_counting_sheep", () -> { onServer(p -> UiShotsServer.element(p, "d:counting_sheep")); }, 12, true));
-        steps.add(new Step("drm_pillow_fortress", () -> { onServer(p -> UiShotsServer.element(p, "d:pillow_fortress")); }, 14, true));
-        steps.add(new Step("drm_dream_clock", () -> { onServer(p -> UiShotsServer.element(p, "d:dream_clock")); }, 14, true));
-        steps.add(new Step("drm_toy_parade", () -> { onServer(p -> UiShotsServer.element(p, "d:toy_parade")); }, 14, true));
-        steps.add(new Step("drm_nightmare_shard", () -> { onServer(p -> UiShotsServer.element(p, "d:nightmare_shard")); }, 8, true));
-        steps.add(new Step("drm_sleepwalk", () -> { onServer(p -> UiShotsServer.element(p, "d:sleepwalk")); }, 12, true));
-        steps.add(new Step("drm_rude_awakening", () -> { onServer(p -> UiShotsServer.element(p, "d:rude_awakening")); }, 8, true));
-        steps.add(new Step("drm_half_asleep", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.element(p, "d:half_asleep")); }, 16, true));
-        steps.add(new Step("drm_dream_world", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "d:dream_world")); }, 26, true));   // the dream unfolding
-        steps.add(new Step("drm_moon", () -> { }, 30, true));   // the moon coming down
-        steps.add(new Step("drm_hud", () -> { mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }, 50, true));   // standing still: dozing off
-        steps.add(new Step("drm_wheel", () -> { onServer(p -> UiShotsServer.element(p, "d:end")); GrimoireWheel.forceOpen = true; }, 14, true));
-        steps.add(new Step("drm_wheel_done", () -> { GrimoireWheel.forceOpen = false; try { io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); } catch (RuntimeException ignored) { } mc.options.hideGui = true; }, 4, true));
-        steps.add(new Step("drm_book", () -> {
-            GrimoireBookScreen b = new GrimoireBookScreen(new net.minecraft.world.item.ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.DREAM_GRIMOIRE.get()));
-            mc.setScreen(b);
-            b.showPart("spells:0");
-        }, 15, false));
-        steps.add(new Step("drm_book_done", () -> mc.setScreen(null), 4, true));
         steps.add(new Step("shd_target", () -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "s:target")); }, 10, true));
         steps.add(new Step("shd_remnant", () -> { onServer(p -> UiShotsServer.element(p, "s:remnant")); }, 14, true));   // a remnant only you can see
         steps.add(new Step("shd_rise", () -> { onServer(p -> UiShotsServer.element(p, "s:rise")); }, 24, true));         // it climbs out as your shadow
@@ -918,6 +897,24 @@ public final class UiShots {
         steps.add(new Step("wx_tree", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; BookTreeScreen.forceHover = "k2"; onServer(p -> UiShotsServer.element(p, "w:tree")); }, 14, false));
         steps.add(new Step("wx_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
         steps.add(new Step("wx_wheel_done", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; }, 4, true));
+        // the Treasure and Slash Grimoires: their trees and wheels (server/BladeTrees), and the reworked Slash pages (server/SlashFx)
+        steps.add(new Step("bt_tr_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "a2"; onServer(p -> UiShotsServer.element(p, "t:tree")); }, 14, false));
+        steps.add(new Step("bt_tr_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 0; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("bt_sl_tree", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; BookTreeScreen.forceHover = "e2"; onServer(p -> UiShotsServer.element(p, "J:tree")); }, 14, false));
+        steps.add(new Step("bt_sl_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("bt_sl_target", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> { p.setXRot(0); UiShotsServer.element(p, "J:target"); }); }, 4, true));
+        steps.add(new Step("bt_sl_hairline", () -> onServer(p -> UiShotsServer.element(p, "J:phantom_slash")), 3, true));          // the line hanging...
+        steps.add(new Step("bt_sl_hairline_split", () -> {}, 4, true));                                                            // ...and split
+        steps.add(new Step("bt_sl_crescent", () -> onServer(p -> UiShotsServer.element(p, "J:crescent_cut")), 3, true));
+        steps.add(new Step("bt_sl_sphere", () -> onServer(p -> UiShotsServer.element(p, "J:mincing_sphere")), 8, true));
+        steps.add(new Step("bt_sl_cross", () -> onServer(p -> UiShotsServer.element(p, "J:cross_reaper")), 7, true));             // the X being drawn
+        steps.add(new Step("bt_sl_cross_tear", () -> {}, 5, true));                                                                // ...torn
+        steps.add(new Step("bt_sl_wounds", () -> onServer(p -> UiShotsServer.element(p, "J:bleeding_edge")), 20, true));
+        steps.add(new Step("bt_sl_carnival", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.element(p, "J:ripper_frenzy")); }, 12, true));
+        steps.add(new Step("bt_sl_behind", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> { UiShotsServer.element(p, "J:end"); UiShotsServer.element(p, "J:shadow_step_slash"); }); }, 3, true));
+        steps.add(new Step("bt_sl_harvest", () -> onServer(p -> { UiShotsServer.element(p, "J:target"); UiShotsServer.element(p, "J:bloody_massacre"); }), 8, true));
+        steps.add(new Step("bt_sl_harvest_end", () -> {}, 8, true));
+        steps.add(new Step("bt_tr_volley", () -> onServer(p -> { UiShotsServer.element(p, "J:end"); UiShotsServer.element(p, "t:target"); UiShotsServer.element(p, "t:vault_volley"); }), 8, true));
         steps.add(new Step("om_marks", () -> { mc.setScreen(null); mc.options.hideGui = false; TrackerMode.set(2); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setXRot(6); onServer(p -> { p.setXRot(6); UiShotsServer.element(p, "O:marks"); }); }, 30, true));
         steps.add(new Step("om_after", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "O:after")); }, 18, true));
         steps.add(new Step("om_law", () -> onServer(p -> UiShotsServer.element(p, "O:law")), 34, true));
@@ -1148,7 +1145,7 @@ public final class UiShots {
         if (step.startsWith("rv_")) return new Class<?>[]{RivalRenderer.class, RivalClient.class, CodexScreen.class, com.ironspellgrimoire.server.Rivals.class, com.ironspellgrimoire.server.UiShotsServer.class};
         Class<?>[] shared = {GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class, FxBase.class, GravityFxClient.class, FxBooks.class, FxBookAuras.class, GrimoireFloatRenderer.class};
         String[][] books = {{"grav_", "Gravity"}, {"snd_", "Sound"}, {"ink_", "Ink"}, {"err_", "Error"}, {"tre_", "Treasure"}, {"chn_", "Chain"}, {"hun_", "Hunter"},
-                {"voi_", "Void"}, {"gam_", "Gambler"}, {"tar_", "Tarot"}, {"aby_", "Abyss"}, {"mec_", "Mech"}, {"wea_", "Weather"}, {"ovd_", "Overdrive"}, {"drm_", "Dream"}, {"shd_", "Shadow"}};
+                {"voi_", "Void"}, {"gam_", "Gambler"}, {"tar_", "Tarot"}, {"aby_", "Abyss"}, {"mec_", "Mech"}, {"wea_", "Weather"}, {"ovd_", "Overdrive"}, {"shd_", "Shadow"}};
         for (String[] b : books) if (step.startsWith(b[0])) {   // each book's pictures depend on its own two classes and the shared drawing code
             try {
                 Class<?>[] r = java.util.Arrays.copyOf(shared, shared.length + 2);
@@ -1160,6 +1157,7 @@ public final class UiShots {
         if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
         if (step.startsWith("bk_") || step.startsWith("dk_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.EdgeTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
+        if (step.startsWith("bt_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, SlashFxClient.class, TreasureFxClient.class, com.ironspellgrimoire.server.BladeTrees.class, com.ironspellgrimoire.server.SlashFx.class, com.ironspellgrimoire.server.TreasureFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("od_") || step.startsWith("wx_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.DriveTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("wd_") || step.startsWith("mr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.SkyTrees.class, com.ironspellgrimoire.server.WindFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("gw_")) return new Class<?>[]{GrimoireWheel.class, ManaBarHud.class};

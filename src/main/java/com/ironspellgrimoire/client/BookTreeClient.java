@@ -33,7 +33,9 @@ public final class BookTreeClient {
             {0xFF04100E, 0xEE071A16, 0xFF1E4A40, 0xFF8AF0D0, 0xFFF0FFFA, 0xFF6E9890},   // Wind Grimoire: pale green-white on a deep sea-green
             {0xFF120A02, 0xEE1C1004, 0xFF5A3A0C, 0xFFFFC23A, 0xFFFFF4D6, 0xFFA08454},   // Meridian: sun-gold on dusk-brown
             {0xFF0C0204, 0xEE160406, 0xFF4E0E16, 0xFFFF3A48, 0xFFFFE6E8, 0xFF9A6A70},   // Overdrive: heart-red on near-black
-            {0xFF060C18, 0xEE0A1426, 0xFF24406A, 0xFF8CC8FF, 0xFFF2F8FF, 0xFF7890B0}};  // Weather: sky-blue on storm-navy
+            {0xFF060C18, 0xEE0A1426, 0xFF24406A, 0xFF8CC8FF, 0xFFF2F8FF, 0xFF7890B0},   // Weather: sky-blue on storm-navy
+            {0xFF100B02, 0xEE1A1204, 0xFF5E4612, 0xFFFFD24A, 0xFFFFF6DA, 0xFFA8925A},   // Treasure: gold on a vault's dark
+            {0xFF030C06, 0xEE06140A, 0xFF1C4A2A, 0xFF66FF8A, 0xFFEAFFEE, 0xFF6E9A7A}};  // Slash: green edge on black-green
 
     public static void sync(BookTreePackets.Sync m) {
         book = m.book; xp = m.xp; points = m.points; cd = m.cd; extra = m.extra; respec = m.respec;

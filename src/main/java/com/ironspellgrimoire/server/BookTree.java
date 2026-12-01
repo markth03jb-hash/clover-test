@@ -57,11 +57,11 @@ public final class BookTree {
                 || s.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO);
     }
 
-    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4, BLACK = 5, DARK = 6, WIND = 7, MERIDIAN = 8, OVERDRIVE = 9, WEATHER = 10;
+    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4, BLACK = 5, DARK = 6, WIND = 7, MERIDIAN = 8, OVERDRIVE = 9, WEATHER = 10, TREASURE = 11, SLASH = 12;
     public static final int STAT = 0, PASSIVE = 1, SKILL = 2, WHEEL = 3, KEY = 4, ROOT = 5;
     public static final int MAX_LEVEL = 30, RESPEC_TICKS = 6000;
-    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck", "The Anti-Magic Edge", "The Night Path", "The Gale Road", "The Sun's Arc", "The Heartbeat Path", "The Forecast"};
-    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called", "Harm cut into the world", "Harm dealt from the dark", "Harm carried on the wind", "Harm dealt by the sun", "Harm dealt at speed", "Harm dealt by your sky"};
+    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck", "The Anti-Magic Edge", "The Night Path", "The Gale Road", "The Sun's Arc", "The Heartbeat Path", "The Forecast", "The Vault", "The Edge"};
+    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called", "Harm cut into the world", "Harm dealt from the dark", "Harm carried on the wind", "Harm dealt by the sun", "Harm dealt at speed", "Harm dealt by your sky", "Harm dealt from the vault", "Harm cut into the world"};
 
     /** One node: where it sits on the board (x 0-8, y 0-7), what it needs (any one of), its ranks and cost a rank,
      *  what kind it is, its words, its icon (a spell icon, or "" for a drawn glyph), and the keystone it excludes. */
@@ -74,7 +74,7 @@ public final class BookTree {
         return new Node(id, x, y, req.split("\\|"), 1, 3, KEY, name, desc, "", excl);
     }
 
-    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark(), wind(), meridian(), overdrive(), weather());
+    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark(), wind(), meridian(), overdrive(), weather(), treasure(), slash());
 
     // ------------------------------------------------------------------ the Vector Field
     private static List<Node> vector() {
@@ -526,6 +526,74 @@ public final class BookTree {
         return l;
     }
 
+    // ------------------------------------------------------------------ the Vault (Treasure Grimoire)
+    private static List<Node> treasure() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Open Ripples", "Every blow of this book's pages gives you 1 mana back.", "vault_volley"));
+        // Arsenal
+        l.add(n("a1", 1, 1, "root", 3, 1, STAT, "Sharper Steel", "+5% damage from Vault Volley, Gilded Spear, Seeking Blades and Treasure Barrage, per rank.", ""));
+        l.add(n("a2", 0, 2, "a1", 1, 2, SKILL, "Heavier Spear", "Gilded Spear strikes 25% harder.", "gilded_spear"));
+        l.add(n("a3", 2, 2, "a1", 1, 2, SKILL, "Keen Hunters", "Seeking Blades strike 25% harder.", "seeking_blades"));
+        l.add(n("a4", 1, 3, "a2|a3", 1, 2, SKILL, "Faster Barrage", "Treasure Barrage strikes 20% harder.", "treasure_barrage"));
+        l.add(n("a5", 1, 4, "a4", 1, 2, PASSIVE, "Gold Edge", "While King's Vault is open, your pages strike 10% harder still.", ""));
+        // Chains
+        l.add(n("c1", 4, 1, "root", 2, 1, STAT, "Gilded Frame", "+2 maximum health while this book is worn, per rank.", ""));
+        l.add(n("c2", 3, 2, "c1", 1, 2, SKILL, "Tighter Chains", "Vault Chains strike 25% harder.", "vault_chains"));
+        l.add(n("c3", 5, 2, "c1", 1, 2, SKILL, "Wall of Edges", "Blade Wall strikes 25% harder.", "blade_wall"));
+        l.add(n("c4", 4, 3, "c2|c3", 1, 2, PASSIVE, "Gilded Guard", "Inside your Vault Aegis, blows land 10% softer still.", ""));
+        l.add(n("c5", 4, 4, "c4", 1, 2, SKILL, "Heavy Rain", "Blade Rain strikes 25% harder.", "blade_rain"));
+        // Vault
+        l.add(n("v1", 7, 1, "root", 2, 1, STAT, "Light Purse", "+5% speed while this book is worn, per rank.", ""));
+        l.add(n("v2", 6, 2, "v1", 1, 2, PASSIVE, "Deep Vault", "Open Vault holds two more portals open (up to seven).", ""));
+        l.add(n("v3", 8, 2, "v1", 1, 2, PASSIVE, "Long Ripples", "Open Vault's portals stay open 4 s longer.", ""));
+        l.add(n("v4", 7, 3, "v2|v3", 1, 2, SKILL, "Key Turn", "Sundering Key strikes 20% harder.", "vault_breaker"));
+        l.add(n("v5", 7, 4, "v4", 1, 2, PASSIVE, "Treasury", "Each page blow gives you 2 mana more.", ""));
+        // the G wheel: ways to move and keep safe - none of them strikes
+        l.add(n("w1", 1, 5, "a4", 1, 2, WHEEL, "Chain Grapple", "G wheel: a chain shoots from a ripple to where you look (24 blocks) and pulls you there.", "tr_grapple"));
+        l.add(n("w2", 4, 5, "c4", 1, 2, WHEEL, "Ripple Ward", "G wheel: for 4 s, projectiles that reach you fall into a portal.", "tr_ward"));
+        l.add(n("w3", 7, 5, "v4", 1, 2, WHEEL, "Gold Lift", "G wheel: a broad blade slides out under you and carries you up 8 blocks; you land soft.", "tr_lift"));
+        // keystones
+        l.add(k("K1", 1, 6, "a5|w1", "K2", "Golden Hoard", "Each open portal makes the weapons 8% harder instead of 5%."));
+        l.add(k("K2", 3, 6, "a5|c5", "K1", "Iron Wall", "While King's Vault is open, blows on you land 15% softer."));
+        l.add(k("K3", 5, 6, "c5|v5", "K4", "King's Hoard", "King's Vault stays open 10 s longer."));
+        l.add(k("K4", 7, 6, "v5|w3", "K3", "Answering Steel", "Vault Aegis answers every blow with two weapons."));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ the Edge (Slash Grimoire)
+    private static List<Node> slash() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Clean Lines", "Your pages cut 10% deeper into anything under half health.", "phantom_slash"));
+        // Precision
+        l.add(n("e1", 1, 1, "root", 3, 1, STAT, "Fine Edge", "+5% damage from this book's pages, per rank.", ""));
+        l.add(n("e2", 0, 2, "e1", 1, 2, SKILL, "Longer Line", "Hairline cuts 25% harder.", "phantom_slash"));
+        l.add(n("e3", 2, 2, "e1", 1, 2, SKILL, "Wide Mantis", "Mantis Crescent cuts 25% harder.", "crescent_cut"));
+        l.add(n("e4", 1, 3, "e2|e3", 1, 2, SKILL, "Deeper Cross", "Reaper's Cross cuts 25% harder.", "cross_reaper"));
+        l.add(n("e5", 1, 4, "e4", 1, 2, SKILL, "Full Harvest", "Grim Harvest cuts 20% harder.", "bloody_massacre"));
+        // Wounds
+        l.add(n("b1", 4, 1, "root", 2, 1, STAT, "Thin Skin", "+2 maximum health while this book is worn, per rank.", ""));
+        l.add(n("b2", 3, 2, "b1", 1, 2, SKILL, "Finer Mince", "Mincing Sphere cuts 25% harder.", "thousand_cuts"));
+        l.add(n("b3", 5, 2, "b1", 1, 2, SKILL, "Opened Wide", "Hidden Wounds burst 25% harder.", "bleeding_edge"));
+        l.add(n("b4", 4, 3, "b2|b3", 1, 2, PASSIVE, "Blood Scent", "Your pages cut 15% harder into anything under half health.", ""));
+        l.add(n("b5", 4, 4, "b4", 1, 2, PASSIVE, "Red Harvest", "Each foe your pages fell gives you 2 health.", ""));
+        // Blur
+        l.add(n("s1", 7, 1, "root", 2, 1, STAT, "Light Feet", "+5% speed while this book is worn, per rank.", ""));
+        l.add(n("s2", 6, 2, "s1", 1, 2, SKILL, "Already There", "Behind You cuts 25% harder.", "shadow_step_slash"));
+        l.add(n("s3", 8, 2, "s1", 1, 2, SKILL, "Longer Carnival", "Cutting Carnival lasts 5 s longer.", "ripper_frenzy"));
+        l.add(n("s4", 7, 3, "s2|s3", 1, 2, PASSIVE, "Afterblur", "For 2 s after a page lands, you move 15% faster.", ""));
+        l.add(n("s5", 7, 4, "s4", 1, 2, PASSIVE, "Edge Mana", "Each page blow gives you 2 mana back.", ""));
+        // the G wheel: ways to move and keep clear - none of them cuts
+        l.add(n("w1", 1, 5, "e4", 1, 2, WHEEL, "Blur Step", "G wheel: a blur of 7 blocks wherever you look.", "sl_blur"));
+        l.add(n("w2", 4, 5, "b4", 1, 2, WHEEL, "Mark Prey", "G wheel: for 6 s every foe within 20 shows a scar where it's weakest, and you move 10% faster.", "sl_mark"));
+        l.add(n("w3", 7, 5, "s4", 1, 2, WHEEL, "Sidestep", "G wheel: a quick step aside - the next blow on you in 2 s misses.", "sl_side"));
+        // keystones
+        l.add(k("K1", 1, 6, "e5|w1", "K2", "Thousand Lines", "Your pages cut 15% harder - but you take 10% more from everything."));
+        l.add(k("K2", 3, 6, "e5|b5", "K1", "Surgeon", "Anything under 30% health takes 25% more from your pages."));
+        l.add(k("K3", 5, 6, "b5|s5", "K4", "Endless Carnival", "Cutting Carnival lasts 10 s longer."));
+        l.add(k("K4", 7, 6, "s5|w3", "K3", "Ghost Step", "After Behind You, the next blow on you in 2 s misses."));
+        return l;
+    }
+
     public static Node node(int book, String id) {
         if (book < 0 || book >= TREES.size()) return null;
         for (Node x : TREES.get(book)) if (x.id().equals(id)) return x;
@@ -546,6 +614,8 @@ public final class BookTree {
         if (b.is(AddonItemRegistry.MERIDIAN_GRIMOIRE.get())) return MERIDIAN;
         if (b.is(AddonItemRegistry.OVERDRIVE_GRIMOIRE.get())) return OVERDRIVE;
         if (b.is(AddonItemRegistry.WEATHER_GRIMOIRE.get())) return WEATHER;
+        if (b.is(AddonItemRegistry.TREASURE_GRIMOIRE.get())) return TREASURE;
+        if (b.is(AddonItemRegistry.SLASH_GRIMOIRE.get())) return SLASH;
         return -1;
     }
     public static ItemStack book(Player p) { ItemStack b = Utils.getPlayerSpellbookStack(p); return b == null ? ItemStack.EMPTY : b; }
@@ -652,19 +722,21 @@ public final class BookTree {
     // ------------------------------------------------------------------ the G wheel
     private static final Map<UUID, long[]> WHEEL_CD = new HashMap<>();
     /** The wheel's four abilities: slot 0 is always there, 1-3 need their wheel node. */
-    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
+    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
     public static final String[][] WHEEL_NAMES = {{"Stance Shift", "Hover Vector", "Reverse Charge", "Air Lance"},
             {"Detonate All", "Fuse Mode", "Primed Coin", "Defuse"}, {"Glimpse", "Borrowed Second", "Foretold Strike", "Fate Thread"},
             {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"},
             {"Sword Call", "Black Divergence", "Null Ward", "Black Leap"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"},
             {"Gust Step", "Updraft", "Crosswind", "Sylph Ward"}, {"Turn the Page", "Solar Step", "Morning Light", "Sun Gift"},
-            {"Quickdraw", "Sheathe", "Breathe", "Pulse Sense"}, {"Change Forecast", "Tailwind Hop", "Umbrella", "Clear Skies"}};
+            {"Quickdraw", "Sheathe", "Breathe", "Pulse Sense"}, {"Change Forecast", "Tailwind Hop", "Umbrella", "Clear Skies"},
+            {"Vault Step", "Chain Grapple", "Ripple Ward", "Gold Lift"}, {"Sheathe", "Blur Step", "Mark Prey", "Sidestep"}};
     public static final String[][] WHEEL_ICONS = {{"vec_stance", "vec_hover", "vec_reverse", "vec_lance"},
             {"detonate", "fuse_mode", "fuse_coin", "fuse_defuse"}, {"fore_glimpse", "fore_second", "fore_strike", "fore_thread"},
             {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"},
             {"sword_call", "black_divergence", "null_ward", "falling_cleave"}, {"dark_cloak", "dark_step", "void_grip", "night_fall"},
             {"wind_gust_step", "wind_updraft", "wind_crosswind", "wind_shelter"}, {"sun_page", "sun_step", "sun_morning", "sun_glow"},
-            {"od_quickdraw", "od_sheathe", "od_breathe", "od_sense"}, {"wx_forecast", "wx_hop", "wx_umbrella", "wx_clear"}};
+            {"od_quickdraw", "od_sheathe", "od_breathe", "od_sense"}, {"wx_forecast", "wx_hop", "wx_umbrella", "wx_clear"},
+            {"tr_step", "tr_grapple", "tr_ward", "tr_lift"}, {"sl_sheathe", "sl_blur", "sl_mark", "sl_side"}};
     public static final String[][] WHEEL_DESC = {
             {"Switch stance: Reflect (projectiles), Return (blows), Flow (no fall damage, faster).", "Hang in the air for 3 s.", "Turn the momentum of everything rushing you.", "A spear of compressed air through everything in its line."},
             {"Set off everything armed - no mana.", "Choose how armed targets blow: on Detonate, on a 3 s timer, or when a foe comes near.", "A coin that arms the first creature it strikes.", "Disarm everything; 8 mana back for each."},
@@ -676,8 +748,10 @@ public final class BookTree {
             {"A gust carries you 6 blocks wherever you look - up, too.", "The wind lifts you high, and you drift down light as a leaf.", "A gust blows every foe within 8 away from you.", "4 s of wind round you: projectiles are torn apart, and strikers up close are thrown back."},
             {"Turn the book to its other pages - day or night - for 30 s, whatever the sun says.", "A dash of 6 blocks on a trail of light.", "Soft light mends you: 4 health over 4 s, and +20% speed while it lasts.", "Your sun meter is 30% higher for 20 s."},
             {"Draw the Heartline into your hand - no beat added.", "Sheathe the blade and spring 5 blocks back.", "One long breath: your heart drops 30 bpm at once.", "6 s: every foe's heartbeat shows over it, and you move 10% quicker."},
-            {"Turn your sky to the next forecast: Sun, Rain, Storm, Hail, Wind, Fog.", "A long leap forward on the wind, landing soft.", "5 s: projectiles that reach you break on your cloud.", "Your sky clears to Sun; fire goes out and harmful effects lift."}};
-    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}, {40, 300, 200, 400}, {900, 120, 400, 900}, {40, 100, 400, 400}, {60, 160, 300, 600}};
+            {"Turn your sky to the next forecast: Sun, Rain, Storm, Hail, Wind, Fog.", "A long leap forward on the wind, landing soft.", "5 s: projectiles that reach you break on your cloud.", "Your sky clears to Sun; fire goes out and harmful effects lift."},
+            {"Step into a ripple and out of another, up to 8 blocks where you look.", "A chain pulls you to where you look, up to 24 blocks.", "4 s: projectiles that reach you fall into a portal.", "A blade carries you up 8 blocks; you land soft."},
+            {"Put the edge away: out of the fight, you move 20% faster for 5 s.", "A blur of 7 blocks wherever you look.", "6 s: every foe within 20 shows a scar, and you move 10% faster.", "Step aside - the next blow on you in 2 s misses."}};
+    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}, {40, 300, 200, 400}, {900, 120, 400, 900}, {40, 100, 400, 400}, {60, 160, 300, 600}, {60, 160, 400, 400}, {200, 60, 400, 200}};
 
     public static boolean wheelOpen(Player p, int slot) {
         int k = kind(p);
@@ -702,6 +776,7 @@ public final class BookTree {
             case BLACK, DARK -> EdgeTrees.wheel(p, k, slot);
             case WIND, MERIDIAN -> SkyTrees.wheel(p, k, slot);
             case OVERDRIVE, WEATHER -> DriveTrees.wheel(p, k, slot);
+            case TREASURE, SLASH -> BladeTrees.wheel(p, k, slot);
             default -> ForeseenFx.wheel(p, slot);
         };
         if (done) WHEEL_CD.computeIfAbsent(p.getUUID(), u -> new long[4])[slot] = p.level().getGameTime() + WHEEL_COOLDOWN[k][slot];
@@ -718,7 +793,7 @@ public final class BookTree {
         if (k >= 0) {
             for (Node x : TREES.get(k)) { int r = rank(b, x.id()); if (r > 0 && x.kind() != ROOT) s.append(x.id()).append(':').append(r).append(','); }
             for (int i = 0; i < 4; i++) cd[i] = wheelCd(p, i);
-            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); case WIND, MERIDIAN -> SkyTrees.extra(p, k); case OVERDRIVE, WEATHER -> DriveTrees.extra(p, k); default -> ForeseenFx.extra(p); };
+            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); case WIND, MERIDIAN -> SkyTrees.extra(p, k); case OVERDRIVE, WEATHER -> DriveTrees.extra(p, k); case TREASURE, SLASH -> BladeTrees.extra(p, k); default -> ForeseenFx.extra(p); };
         }
         long until = RESPEC.getOrDefault(p.getUUID(), 0L);
         AddonNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new BookTreePackets.Sync(k, xp(b), points(b), s.toString(), cd, extra,

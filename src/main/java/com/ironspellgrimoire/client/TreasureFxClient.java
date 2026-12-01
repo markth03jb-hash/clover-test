@@ -50,11 +50,14 @@ public final class TreasureFxClient {
         if (LIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { LIVE.clear(); return; }
+        boolean emit = (long) now != lastEmit;   // the living layer: thrown off once a tick
+        if (emit) lastEmit = (long) now;
         List<L> live = new ArrayList<>(LIVE);
         for (L l : live) {
             double age = now - l.born;
             if (age > l.p.life) { LIVE.remove(l); continue; }
             FxPacket p = l.p;
+            if (emit) emit(mc, p, age);
             switch ((int) p.h) {
                 case 0 -> portal(m, cam, p.c, p.d, p.r, age, p.life, now + p.id);
                 case 1 -> weapon(vc, m, n, cam, p, age);
@@ -66,6 +69,47 @@ public final class TreasureFxClient {
                 case 7 -> key(vc, m, n, cam, mc, p, age, now, pt);
                 default -> LIVE.remove(l);
             }
+        }
+    }
+
+    // ================================================================== the living layer: gold motes, shimmer, sparks and steel
+    private static long lastEmit = Long.MIN_VALUE;
+
+    private static Vec3 rnd(java.util.concurrent.ThreadLocalRandom r) { return new Vec3(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1)).normalize(); }
+
+    private static void gold(Vec3 at, Vec3 vel, java.util.concurrent.ThreadLocalRandom r, int life) {
+        DarkSmoke.beadTinted(at, vel, (float) r.nextDouble(0.03, 0.06), life, 1F, (float) r.nextDouble(0.75, 0.9), 0.3F);
+    }
+
+    private static void emit(Minecraft mc, FxPacket p, double age) {
+        var r = java.util.concurrent.ThreadLocalRandom.current();
+        switch ((int) p.h) {
+            case 0 -> {   // a portal: a shimmer of gold as it opens, motes drifting off its rim while it stays
+                Vec3 f = p.d != null && p.d.lengthSqr() > 1e-4 ? p.d.normalize() : new Vec3(0, 0, 1);
+                Vec3 e1 = f.cross(Math.abs(f.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), e2 = f.cross(e1).normalize();
+                double R = Math.max(0.3, p.r);
+                if (age < 1) for (int i = 0; i < 10; i++) { double q = i * Math.PI * 2 / 10; Vec3 o = e1.scale(Math.cos(q)).add(e2.scale(Math.sin(q))); DarkSmoke.streakTinted(p.c.add(o.scale(R * 0.3)), o.scale(0.12 + R * 0.05), 0.04F, 6, 1F, 0.88F, 0.45F); }
+                else if (age < p.life - 4 && r.nextInt(3) == 0) {
+                    double q = r.nextDouble(Math.PI * 2);
+                    Vec3 o = e1.scale(Math.cos(q)).add(e2.scale(Math.sin(q)));
+                    gold(p.c.add(o.scale(R)), o.scale(0.02).add(0, 0.02, 0), r, r.nextInt(12, 20));
+                }
+            }
+            case 1 -> {   // a weapon: where it lands, sparks and chips of steel
+                int land = p.sweep + (int) p.speed;
+                if ((long) age != land || p.u == null) return;
+                Vec3 d = p.u.subtract(p.c).normalize();
+                for (int i = 0; i < 10; i++) DarkSmoke.spark(p.u, rnd(r).scale(r.nextDouble(0.1, 0.3)).subtract(d.scale(0.1)).add(0, 0.1, 0), 0.04F, r.nextInt(5, 10));
+                for (int i = 0; i < 4; i++) DarkSmoke.chip(p.u, rnd(r).scale(0.15).add(0, 0.2, 0), 0.06F, 16, 0.78F, 0.8F, 0.85F);
+                for (int i = 0; i < 4; i++) gold(p.u, rnd(r).scale(0.15).add(0, 0.1, 0), r, 14);
+            }
+            case 5, 6 -> {   // King's Vault, the Aegis: a slow fall of gold round the player
+                Entity e = p.v == null ? null : mc.level.getEntity((int) p.v.x);
+                if (e == null || r.nextInt(2) == 0) return;
+                double q = r.nextDouble(Math.PI * 2), rr = r.nextDouble(0.6, (int) p.h == 5 ? 3 : 1.4);
+                gold(e.position().add(Math.cos(q) * rr, r.nextDouble(0.5, (int) p.h == 5 ? 3.5 : 2), Math.sin(q) * rr), new Vec3(0, 0.03, 0), r, 18);
+            }
+            default -> {}
         }
     }
 

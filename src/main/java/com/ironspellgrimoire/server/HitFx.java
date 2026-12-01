@@ -124,14 +124,6 @@ public final class HitFx {
             if (heavy) FxSend.shake(sl, at, 0.25f, 3, 12);
             return true;
         }
-        if (book == com.ironspellgrimoire.registry.AddonItemRegistry.DREAM_GRIMOIRE.get()) {   // bubbles that drift up and pop
-            for (int k = 0; k < 3 + (int) s; k++) {
-                Vec3 q = at.add(side.scale(r.nextDouble(-0.5, 0.5) * s)).add(up.scale(r.nextDouble(-0.3, 0.5) * s));
-                Kit.orb(sl, Fx.VOID, q, new Vec3(0, 0.04, 0), 0.12f + r.nextFloat() * 0.12f * s, 10 + r.nextInt(6));
-            }
-            FxSend.wall(sl, Fx.VOID, at, side, up, 0.5f * s, 0.6f * s, -180, 180, 0.03f, 9, 0, 0);
-            return true;
-        }
         if (book == com.ironspellgrimoire.registry.AddonItemRegistry.SHADOW_GRIMOIRE.get()) {   // tendrils of shadow out of the ground, through it
             Vec3 g = at.add(0, -0.9, 0);
             for (int k = 0; k < 3; k++) {

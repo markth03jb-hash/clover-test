@@ -114,7 +114,7 @@ public class CodexScreen extends Screen {
          "## Architect of Ruin Grimoire",
          "A fortress inside a book. Earn Stone from foes, build rooms on a floor plan that grows, pair rooms side by side, claim banners for a garrison, raise Siege Mode's walls and towers round you (a Ring, a Line or a Horseshoe) and command it with G. A finished fortress can be rebuilt for stars. Its own menu has a guided tour and a full guide."},
         {"Exclusive Trees and the G Wheel",
-         "Some grimoires grow a skill tree of their own (open it with the G key): the Vector Field, the Fuse Board, the Sightlines, the Bond Tree, the Ledger of Ill Luck, the Anti-Magic Edge (Black Grimoire), the Night Path (Dark Grimoire), the Gale Road (Wind Grimoire), the Sun's Arc (Meridian Grimoire), the Heartbeat Path (Overdrive Grimoire) and the Forecast (Weather Grimoire).",
+         "Some grimoires grow a skill tree of their own (open it with the G key): the Vector Field, the Fuse Board, the Sightlines, the Bond Tree, the Ledger of Ill Luck, the Anti-Magic Edge (Black Grimoire), the Night Path (Dark Grimoire), the Gale Road (Wind Grimoire), the Sun's Arc (Meridian Grimoire), the Heartbeat Path (Overdrive Grimoire), the Forecast (Weather Grimoire), the Vault (Treasure Grimoire) and the Edge (Slash Grimoire).",
          "## Growing it",
          "Each of those books counts what it does best - force turned aside, foes caught in a blast, blows dodged, battles fought for others - and that growth makes levels, up to 30. Every level is a point, and every mastery level two more (the Bond Tree, the biggest, gets twice the growth's).",
          "## What's in a tree",
@@ -181,7 +181,7 @@ public class CodexScreen extends Screen {
         super(Component.literal("Grimoire Codex"));
         for (int i = 0; i < CHAPTERS.length; i++) index.add(i);
         index.add(-1);
-        for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++) index.add(-(i + 2));
+        for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++) if (!GrimoireMastery.BOOKS.get(i).retired()) index.add(-(i + 2));
         sel = Mth.clamp(at, 0, index.size() - 1);
         if (index.get(sel) == -1) sel++;
     }
