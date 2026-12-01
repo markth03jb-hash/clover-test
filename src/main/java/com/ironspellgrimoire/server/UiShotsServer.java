@@ -531,7 +531,6 @@ public final class UiShotsServer {
             case 'm' -> AddonItemRegistry.MECH_GRIMOIRE.get();
             case 'w' -> AddonItemRegistry.WEATHER_GRIMOIRE.get();
             case 'o' -> AddonItemRegistry.OVERDRIVE_GRIMOIRE.get();
-            case 'd' -> AddonItemRegistry.DREAM_GRIMOIRE.get();
             case 's' -> AddonItemRegistry.SHADOW_GRIMOIRE.get();
             case 'p' -> AddonItemRegistry.PARASITE_GRIMOIRE.get();
             case 'H' -> AddonItemRegistry.HUNGER_GRIMOIRE.get();
@@ -546,6 +545,7 @@ public final class UiShotsServer {
             case 'K' -> AddonItemRegistry.BLACK_GRIMOIRE.get();
             case 'N' -> AddonItemRegistry.DARK_GRIMOIRE.get();
             case 'Y' -> AddonItemRegistry.WIND_GRIMOIRE.get();
+            case 'J' -> AddonItemRegistry.SLASH_GRIMOIRE.get();
             default -> AddonItemRegistry.SOUND_GRIMOIRE.get();
         });
         net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putInt("xp", 10_000_000);
@@ -605,6 +605,13 @@ public final class UiShotsServer {
         if (which.charAt(0) == 'A') { architect(p, w); return; }
         if ((which.charAt(0) == 'Y' || which.charAt(0) == 'M') && w.equals("tree")) { sky(p, which.charAt(0) == 'Y'); return; }
         if ((which.charAt(0) == 'o' || which.charAt(0) == 'w') && w.equals("tree")) { drive(p, which.charAt(0) == 'o'); return; }
+        if ((which.charAt(0) == 't' || which.charAt(0) == 'J') && w.equals("tree")) {   // the Vault / the Edge part-learned, open (server/BladeTrees)
+            ItemStack b = BookTree.book(p);
+            BookTree.testXp(b, 1500);
+            for (String s : which.charAt(0) == 't' ? new String[]{"a1", "a2", "a4", "c1", "c2", "v1", "v2", "w1"} : new String[]{"e1", "e2", "e4", "b1", "b2", "s1", "s2", "w1"}) BookTree.testSet(b, s, 1);
+            BookTree.sync(p, true);
+            return;
+        }
         if (which.charAt(0) == 'M') { meridian(p, w); return; }
         if (which.charAt(0) == 'O' && w.equals("tree")) {   // the Ledger of Ill Luck part-learned, open
             ItemStack b = BookTree.book(p);
@@ -750,6 +757,14 @@ public final class UiShotsServer {
             case "pilot" -> MechFx.pilotMode(p, 10f);
             case "titan_buster" -> MechFx.titanBuster(p, 10f);
             case "sunbeam" -> WeatherFx.sunbeamSpell(p, 10f);
+            case "phantom_slash" -> SlashFx.phantomSlash(p, 10f);
+            case "crescent_cut" -> SlashFx.crescentCut(p, 10f);
+            case "shadow_step_slash" -> SlashFx.shadowStepSlash(p, 10f);
+            case "mincing_sphere" -> SlashFx.thousandCuts(p, 10f);   // (thousand_cuts: the Shadow Grimoire's Nightfang has that name here)
+            case "cross_reaper" -> SlashFx.crossReaper(p, 10f);
+            case "bleeding_edge" -> SlashFx.bleedingEdge(p, 10f);
+            case "ripper_frenzy" -> SlashFx.ripperFrenzy(p, 10f);
+            case "bloody_massacre" -> SlashFx.bloodyMassacre(p, 10f);
             case "downpour" -> WeatherFx.downpour(p, 10f);
             case "thunder_strike" -> WeatherFx.thunderclap(p, 10f);
             case "hailstorm" -> WeatherFx.hailstorm(p, 10f);
@@ -769,16 +784,6 @@ public final class UiShotsServer {
             case "ribbon_bind" -> OverdriveFx.ribbonBind(p, 10f);
             case "redline" -> OverdriveFx.lastMinute(p, 10f);
             case "final_beat" -> OverdriveFx.finalBeat(p, 10f);
-            case "dream_mote" -> DreamFx.lullabyMote(p, 10f);
-            case "counting_sheep" -> DreamFx.countingSheep(p, 10f);
-            case "pillow_fortress" -> DreamFx.pillowFortress(p, 10f);
-            case "sleepwalk" -> DreamFx.sleepwalk(p, 10f);
-            case "dream_clock" -> DreamFx.dreamClock(p, 10f);
-            case "toy_parade" -> DreamFx.toyParade(p, 10f);
-            case "nightmare_shard" -> DreamFx.nightmareShard(p, 10f);
-            case "rude_awakening" -> DreamFx.rudeAwakening(p, 10f);
-            case "half_asleep" -> DreamFx.halfAsleep(p, 10f);
-            case "dream_world" -> DreamFx.dreamWorld(p, 10f);
             case "remnant" -> { faceForward(p); ShadowFx.testRemnant(p, p.position().add(0.6, 0, 4.5)); }   // in front of the camera
             case "rise" -> { faceForward(p); ShadowFx.rise(p, 10f); }
             case "umbral_step" -> { faceForward(p); ShadowFx.umbralStep(p, 10f); }
@@ -877,7 +882,7 @@ public final class UiShotsServer {
             case "sovereigns_domain" -> ShadowFx.sovereignsDomain(p, 10f);
             case "night_legion" -> { faceForward(p); ShadowFx.nightLegion(p, 10f); }
             case "gate_of_shade" -> ShadowFx.gateOfShade(p, 10f);
-            case "end" -> { Moves.ends(p, GravityFx.MODE); Moves.ends(p, SoundFx.MODE); Moves.ends(p, SoundFx.BARRIER); Moves.ends(p, InkFx.MODE); Moves.ends(p, ErrorFx.MODE); Moves.ends(p, TreasureFx.MODE); Moves.ends(p, ChainFx.MODE); Moves.ends(p, HunterFx.MODE); Moves.ends(p, VoidFx.MODE); Moves.ends(p, VoidFx.ABSENCE); Moves.ends(p, GamblerFx.MODE); Moves.ends(p, GamblerFx.INSURED); Moves.ends(p, TarotFx.MODE); Moves.ends(p, TarotFx.READ); Moves.ends(p, AbyssFx.MODE); Moves.ends(p, MechFx.MODE); Moves.ends(p, MechFx.PLATING); Moves.ends(p, WeatherFx.MODE); Moves.ends(p, WeatherFx.FOG_BANK); Moves.ends(p, OverdriveFx.MODE); Moves.ends(p, DreamFx.MODE); Moves.ends(p, ShadowFx.MODE); ShadowArmy.recallAll(p); }
+            case "end" -> { Moves.ends(p, GravityFx.MODE); Moves.ends(p, SoundFx.MODE); Moves.ends(p, SoundFx.BARRIER); Moves.ends(p, InkFx.MODE); Moves.ends(p, ErrorFx.MODE); Moves.ends(p, TreasureFx.MODE); Moves.ends(p, ChainFx.MODE); Moves.ends(p, HunterFx.MODE); Moves.ends(p, VoidFx.MODE); Moves.ends(p, VoidFx.ABSENCE); Moves.ends(p, GamblerFx.MODE); Moves.ends(p, GamblerFx.INSURED); Moves.ends(p, TarotFx.MODE); Moves.ends(p, TarotFx.READ); Moves.ends(p, AbyssFx.MODE); Moves.ends(p, MechFx.MODE); Moves.ends(p, MechFx.PLATING); Moves.ends(p, WeatherFx.MODE); Moves.ends(p, WeatherFx.FOG_BANK); Moves.ends(p, OverdriveFx.MODE); Moves.ends(p, ShadowFx.MODE); Moves.ends(p, SlashFx.CARNIVAL); ShadowArmy.recallAll(p); }
             default -> {}
         }
     }

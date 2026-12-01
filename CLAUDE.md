@@ -40,7 +40,7 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
   grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
   Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`), Dungeon Rift crack 105 (`RiftCrackClient`), Black/Dark Grimoire
-  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`). Next free shape: 110 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
+  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`), Slash 110 (`SlashFxClient`). Next free shape: 111 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
 - Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
   windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
   `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
@@ -48,15 +48,18 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Hits: `server/HitFx` (shared impact layer `weight()`, per-book `own()`).
 - Book rings: `client/FxBookAuras` styles, assigned per grimoire in `client/GrimoireFloatRenderer`.
 - Skill trees: `server/BookTree` (Vector, Quiet Fuse, Foreseen, Bound Demon, Ill Omen, Black, Dark, Wind, Meridian,
-  Overdrive, Weather - Black/Dark run in `server/EdgeTrees`, Wind/Meridian in `server/SkyTrees`, Overdrive/Weather in
-  `server/DriveTrees`). G wheel moves are utility only (no damage) - Black's too. Overdrive/Weather also have a living
+  Overdrive, Weather, Treasure, Slash - Black/Dark run in `server/EdgeTrees`, Wind/Meridian in `server/SkyTrees`,
+  Overdrive/Weather in `server/DriveTrees`, Treasure/Slash in `server/BladeTrees`). G wheel moves are utility only (no damage) - Black's too. Overdrive/Weather also have a living
   particle layer (`emit()` in their FxClients). Grimoires with their own progression (Parasite, Hunger Blade, Architect,
-  Masked Twins, System) need no tree. Still to do (tree + effects): Void, Gambler, Tarot, Abyss, Mech, Dream, Shadow,
+  Masked Twins, System) need no tree. Still to do (tree + effects): Void, Gambler, Tarot, Abyss, Mech, Shadow,
   then Mercury + Fire. The old Mana Tree and the combo
   system are removed (old books are cleaned by `SkillTreeServer.strip`).
+- Earth and Dream Grimoires are removed (1.130.0). Their `GrimoireMastery.BOOKS` slots stay as `retired()` placeholders
+  (Items.AIR, no pages) so every other book keeps its index (themes, Codex bits, ceremony records); skip them in lists.
+- Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.129.0, pushed)
+## Where things stand (1.130.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

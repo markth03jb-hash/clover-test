@@ -127,7 +127,7 @@ public final class GrimoireCeremonyRenderer {
             Vec3 hold = pl == null ? r.top.add(0, 1.5, 0) : holdPos(pl, pt);
             for (int i = 0; i < n; i++) {
                 double[] q = place(r, i, n, t, hold);
-                if (q[3] < 0.03) continue;
+                if (q[3] < 0.03 || GrimoireMastery.BOOKS.get(i).retired()) continue;
                 ItemStack stack = new ItemStack(GrimoireMastery.BOOKS.get(i).item().get());
                 ps.pushPose();
                 ps.translate(q[0] - cam.x, q[1] - cam.y, q[2] - cam.z);

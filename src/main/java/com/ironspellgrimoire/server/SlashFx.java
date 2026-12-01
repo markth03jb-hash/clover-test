@@ -16,25 +16,59 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Jack the Ripper's Slash Magic - the eight spells of the Slash Grimoire. Thin, fast and cruel: lines of blood-red and
- * white that appear a heartbeat before the cut lands, then a blur of Jack himself and nothing but wounds left behind.
+ * The Slash Grimoire - cutting magic that cuts anything (after the anime's green, grinning blade-captain; every name and
+ * look here is original). Lines of green edge with a white-hot core hang in the air for a heartbeat - then the world
+ * splits along them. Drawn by client/SlashFxClient (FxPacket shape 110).
  *
- *  1 Phantom Slash     - a long, hair-thin cut that crosses everything ahead in one instant
- *  2 Crescent Cut      - a great crescent of edge flies out and cuts through all in its way
- *  3 Shadow Step Slash - you are behind your mark before it knows, and it is already cut
- *  4 Thousand Cuts     - a storm of tiny cuts at one spot, faster than the eye
- *  5 Cross Reaper      - an X drawn in the air ahead of you, then it tears apart
- *  6 Bleeding Edge     - every foe ahead is marked with a thin cut that opens two seconds later
- *  7 Ripper Frenzy     - for 15 s you are a blur: far faster, and cuts keep opening round you
- *  8 Bloody Massacre   - you cut through every enemy near you in turn, then it all lands at once
+ *  1 Hairline         (phantom_slash)     - one hair-thin line across 20 blocks ahead; the air holds still, then everything on it splits
+ *  2 Mantis Crescent  (crescent_cut)      - a wide green crescent flies 22 blocks through everything; it leaves its cuts hanging,
+ *                                           and they open again half a second later
+ *  3 Behind You       (shadow_step_slash) - you are behind the foe you aim at (18 blocks) before it turns; an X opens on it
+ *  4 Mincing Sphere   (thousand_cuts)     - a ball of countless cuts where you aim: 16 slices in 1.6 s, drawing foes into it
+ *  5 Reaper's Cross   (cross_reaper)      - you draw a giant X in the air ahead; then it tears outward through everything
+ *  6 Hidden Wounds    (bleeding_edge)     - everything in a wide cone ahead carries a glowing scar; 2 s later they all burst open
+ *  7 Cutting Carnival (ripper_frenzy)     - 15 s: you're a grinning blur - much faster, your blows open an extra cut, and cuts
+ *                                           flicker round you, slicing whatever comes close
+ *  8 Grim Harvest     (bloody_massacre)   - you dart through up to ten foes within 16, leaving lines in the air - back where you
+ *                                           began, every cut opens at once, harder the more there were
  *
- * Passive "Bleed": the cut keeps bleeding, and the nearly dead take 30% more.
+ * Passive "Open Wounds": every cut bleeds, and whatever is nearly dead takes 30% more (Moves.RIPPER).
+ * Numbers (cooldown s / mana / power, in AddonSpellRegistry): 3/15/9, 6/25/12, 8/30/14, 12/40/3, 14/50/20, 16/45/8, 45/80/6, 75/120/18.
  */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "iron_spell_grimoire")
 public final class SlashFx {
     private SlashFx() {}
     private static final int R = Moves.RIPPER, S = Fx.SILVER, D = Fx.CRIMSON;
 
-    /** One hair-thin line of edge from a to b: red outer, white core. */
+    // ================================================================== the client shapes (SlashFxClient, shape 110)
+    private static com.ironspellgrimoire.network.FxPacket pk(int kind, Vec3 c, int life) {
+        com.ironspellgrimoire.network.FxPacket p = new com.ironspellgrimoire.network.FxPacket();
+        p.shape = (byte) 110; p.id = FxSend.nextId(); p.h = kind; p.c = c; p.life = life; p.v = new Vec3(-1, 0, 0);
+        p.a1 = (float) (Math.random() * 1000);
+        return p;
+    }
+    private static void send(ServerLevel sl, com.ironspellgrimoire.network.FxPacket p) { FxSend.sendNear(sl, p.c, p); }
+
+    /** 0 a line of edge a to b: it hangs {@code hold} ticks, then splits apart (w = how thick). */
+    static void edge(ServerLevel sl, Vec3 a, Vec3 b, int hold, float w) { var p = pk(0, a, hold + 9); p.u = b; p.sweep = hold; p.r = w; send(sl, p); }
+    /** 1 a crescent flying from c along d (up = its plane), r wide, speed blocks a tick, for life ticks. */
+    static void crescent(ServerLevel sl, Vec3 c, Vec3 d, Vec3 up, float r, float speed, int life) { var p = pk(1, c, life); p.d = d; p.u = up; p.r = r; p.speed = speed; send(sl, p); }
+    /** 2 an X on c facing d, r big: faint for {@code delay} ticks, then it opens. */
+    static void cross(ServerLevel sl, Vec3 c, Vec3 d, float r, int delay) { var p = pk(2, c, delay + 10); p.d = d; p.r = r; p.sweep = delay; send(sl, p); }
+    /** 3 a sphere of countless cuts at c, radius r. */
+    static void sphere(ServerLevel sl, Vec3 c, float r, int life) { var p = pk(3, c, life); p.r = r; send(sl, p); }
+    /** 4 a giant X drawn in the air at c facing d, r long: drawn over {@code charge} ticks, then it tears. */
+    static void bigCross(ServerLevel sl, Vec3 c, Vec3 d, float r, int charge) { var p = pk(4, c, charge + 14); p.d = d; p.r = r; p.sweep = charge; send(sl, p); }
+    /** 5 a glowing scar on an entity that bursts open after {@code burst} ticks. */
+    static void scar(ServerLevel sl, LivingEntity t, int burst) { var p = pk(5, t.position(), burst + 8); p.v = new Vec3(t.getId(), 0, 0); p.sweep = burst; p.r = t.getBbHeight(); send(sl, p); }
+    /** 5 (held) a scar that only glows - Mark Prey: it never bursts. */
+    static void mark(ServerLevel sl, LivingEntity t, int life) { var p = pk(5, t.position(), life); p.v = new Vec3(t.getId(), 0, 0); p.sweep = life + 100; p.r = t.getBbHeight(); send(sl, p); }
+    /** 6 the Carnival on a player: cuts flickering round them, afterimages behind. */
+    static void carnival(ServerLevel sl, ServerPlayer pl, int life) { var p = pk(6, pl.position(), life); p.v = new Vec3(pl.getId(), 0, 0); send(sl, p); }
+    /** 7 a dart from a to b: a smear of afterimage. */
+    static void dart(ServerLevel sl, Vec3 a, Vec3 b) { var p = pk(7, a, 10); p.u = b; send(sl, p); }
+
+    /** One hair-thin line of edge from a to b (the older shared look, kept for the awakening and the ultimate). */
     static void line(ServerLevel sl, Vec3 a, Vec3 b, float w, int life) {
         FxSend.trail(sl, R, a, b, w, life);
         FxSend.trail(sl, S, a, b, w * 0.3f, Math.max(2, life - 1));
@@ -43,303 +77,277 @@ public final class SlashFx {
     /** A cut across a point, along a direction, of the given half-length. */
     static void cut(ServerLevel sl, Vec3 c, Vec3 along, float half, float w, int life) {
         Vec3 a = along.normalize();
-        line(sl, c.subtract(a.scale(half)), c.add(a.scale(half)), w, life);
+        edge(sl, c.subtract(a.scale(half)), c.add(a.scale(half)), Math.max(1, life / 3), w * 10f);
     }
 
     private static Vec3 tilt(Vec3 rt, double k) { return rt.add(0, k, 0).normalize(); }
 
-    // ================================================================== 1. Phantom Slash
+    // ================================================================== 1. Hairline
     public static void phantomSlash(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.7f);
-        AstaFx.later(3, () -> {   // the line appears first...
+        Vec3 dir = p.getLookAngle(), rt = rightOf(dir), eye = p.getEyePosition().add(0, -0.3, 0);
+        Vec3 end = clip(sl, p, eye, eye.add(dir.scale(20)));
+        Vec3 a = eye.add(dir.scale(1.2)).add(rt.scale(-0.4)), b = end.add(rt.scale(0.4));
+        final int HOLD = 4;
+        edge(sl, a, b, HOLD, 1f);   // the line hangs...
+        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 2.0f);
+        AstaFx.later(HOLD, () -> {   // ...then everything on it splits
             if (!alive(p)) return;
-            Vec3 dir = p.getLookAngle(), rt = rightOf(dir), eye = p.getEyePosition().add(0, -0.3, 0);
-            Vec3 end = clip(sl, p, eye, eye.add(dir.scale(22)));
-            Vec3 mid = eye.add(end.subtract(eye).scale(0.5));
-            cut(sl, eye.add(dir.scale(3)), tilt(rt, 0.5), 1.4f, 0.04f, 3);
-            AstaFx.later(3, () -> {   // ...and the cut lands
-                if (!alive(p)) return;
-                for (int i = 0; i < 4; i++) {
-                    Vec3 q = eye.add(end.subtract(eye).scale(0.25 + i * 0.22));
-                    cut(sl, q, tilt(rt, 0.5), 2.2f - i * 0.2f, 0.07f, 6);
-                }
-                FxSend.beam(sl, R, eye, end, 0.12f, 6);
-                FxSend.beam(sl, S, eye, end, 0.04f, 5);
-                for (LivingEntity t : Kit.along(sl, p, eye, end, 1.3)) {
-                    Moves.hit(p, t, power * 1.2f, "phantom_slash", R);
-                    Kit.push(t, dir, 0.4, 0.1);
-                    cut(sl, mid(t), tilt(rt, 0.5), 1.0f, 0.08f, 6);
-                    Fx.impact(sl, R, mid(t), 1.0f);
-                }
-                Fx.impact(sl, R, end, 1.0f);
-                FxSend.shake(sl, mid, 0.15f, 3, 20);
-                sound(sl, mid, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.6f);
-                sound(sl, mid, SoundEvents.PLAYER_ATTACK_CRIT, 0.6f, 1.8f);
-            });
+            for (LivingEntity t : Kit.along(sl, p, eye, end, 1.2)) {
+                Moves.hit(p, t, power * 1.3f, "phantom_slash", R);
+                cut(sl, mid(t), tilt(rt, 0.4), 0.9f, 0.08f, 6);
+            }
+            FxSend.impactFrame(sl, eye.add(end.subtract(eye).scale(0.5)), 1, FxSend.FRAME_RIPPER_GREEN, 22);
+            sound(sl, end, SoundEvents.PLAYER_ATTACK_CRIT, 0.8f, 1.9f);
+            sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.5f);
         });
     }
 
-    // ================================================================== 2. Crescent Cut
+    // ================================================================== 2. Mantis Crescent
     public static void crescentCut(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        Vec3 dir = p.getLookAngle(), rt = rightOf(dir), up = new Vec3(0, 1, 0);
-        Vec3 start = p.getEyePosition().add(dir.scale(1.5)).add(0, -0.4, 0);
+        Vec3 dir = p.getLookAngle().normalize(), up = rightOf(dir).cross(dir).normalize();
+        Vec3 start = p.getEyePosition().add(dir.scale(1.2)).add(0, -0.3, 0);
+        Vec3 end = clip(sl, p, start, start.add(dir.scale(22)));
+        double L = end.distanceTo(start);
+        final float SPEED = 2.2f, W = 2.6f;
+        int life = (int) Math.ceil(L / SPEED) + 2;
+        crescent(sl, start, dir, rightOf(dir), W, SPEED, life);
+        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
         Set<UUID> hit = new HashSet<>();
-        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.8f);
-        for (int k = 0; k < 11; k++) {
+        for (int k = 0; k < life; k++) {
             final int kk = k;
-            AstaFx.later(4 + k, () -> {
+            AstaFx.later(k, () -> {
                 if (!alive(p)) return;
-                Vec3 c = start.add(dir.scale(kk * 2.3));
-                FxSend.crescent(sl, R, c, dir, up, 2.8f, 1.5f, 3, 0.0f);
-                FxSend.crescent(sl, S, c, dir, up, 2.5f, 0.5f, 2, 0.0f);
-                if (kk % 2 == 0) cut(sl, c, rt, 2.8f, 0.05f, 3);
-                for (LivingEntity t : Kit.near(sl, p, c, 2.6)) {
+                Vec3 c = start.add(dir.scale(Math.min(L, kk * SPEED)));
+                for (LivingEntity t : Kit.near(sl, p, c, W)) {
                     if (!hit.add(t.getUUID())) continue;
                     Moves.hit(p, t, power * 1.2f, "crescent_cut", R);
-                    Kit.push(t, dir, 0.8, 0.3);
-                    Fx.impact(sl, R, mid(t), 1.2f);
+                    Kit.push(t, dir, 0.5, 0.2);
+                    Vec3 m = mid(t);
+                    edge(sl, m.add(rightOf(dir).scale(-1.1)).add(up.scale(0.3)), m.add(rightOf(dir).scale(1.1)).add(up.scale(-0.3)), 10, 0.8f);   // it hangs there...
+                    AstaFx.later(10, () -> {   // ...and opens again
+                        if (!alive(p) || !t.isAlive()) return;
+                        t.invulnerableTime = 0;
+                        Moves.hit(p, t, power * 0.5f, "crescent_cut", R);
+                    });
                 }
             });
         }
     }
 
-    // ================================================================== 3. Shadow Step Slash
+    // ================================================================== 3. Behind You
     public static void shadowStepSlash(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        LivingEntity t = aimed(p, 20, 20);
+        LivingEntity t = aimed(p, 18, 22);
         Vec3 from = p.position();
-        sound(sl, from, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.8f);
-        if (t == null) {   // nothing to step to: a short blur forward with a cut at the end
-            Moves.dash(p, R, p.getLookAngle(), 8, 3, (at, i) -> {
-                if (i == 3) {
-                    Vec3 rt = rightOf(flat(p.getLookAngle()));
-                    cut(sl, at.add(0, 1.2, 0).add(flat(p.getLookAngle()).scale(1.2)), tilt(rt, 0.7), 1.6f, 0.08f, 6);
-                    for (LivingEntity e : Kit.near(sl, p, at.add(0, 1, 0), 3)) Moves.hit(p, e, power, "shadow_step_slash", R);
-                }
-            });
+        if (t == null) {   // nothing to step to: a blur forward, a cut at the end
+            Vec3 d = flat(p.getLookAngle());
+            Vec3 to = clip(sl, p, from.add(0, 0.5, 0), from.add(0, 0.5, 0).add(d.scale(8))).subtract(d.scale(0.5)).add(0, -0.5, 0);
+            dart(sl, from.add(0, 1, 0), to.add(0, 1, 0));
+            SpaceFx.move(p, to, p.getYRot());
+            p.resetFallDistance();
+            cross(sl, to.add(0, 1.2, 0).add(d.scale(1.2)), d, 1.2f, 2);
+            for (LivingEntity e : Kit.near(sl, p, to.add(0, 1, 0).add(d.scale(1.2)), 2.5)) Moves.hit(p, e, power, "shadow_step_slash", R);
+            sound(sl, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.6f);
             return;
         }
-        Vec3 behind = SpaceFx.safe(sl, t.position().subtract(flat(t.getLookAngle()).scale(1.4)), p);
+        Vec3 behind = SpaceFx.safe(sl, t.position().subtract(flat(t.getLookAngle()).scale(1.5)), p);
+        if (behind == null) behind = SpaceFx.safe(sl, t.position().add(flat(t.position().subtract(from)).scale(1.5)), p);
         if (behind == null) return;
-        AstaFx.later(3, () -> {
+        final Vec3 bh = behind;
+        Vec3 face = mid(t).subtract(bh);
+        dart(sl, from.add(0, 1, 0), bh.add(0, 1, 0));
+        SpaceFx.move(p, bh, (float) Math.toDegrees(Math.atan2(-face.x, face.z)));
+        p.resetFallDistance();
+        sound(sl, bh, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 2.0f);
+        cross(sl, mid(t), flat(face), 1.3f, 4);
+        BladeTrees.steppedBehind(p);   // (Ghost Step)
+        AstaFx.later(4, () -> {   // it hasn't turned yet - and it's already cut
             if (!alive(p) || !t.isAlive()) return;
-            Vec3 face = mid(t).subtract(behind);
-            float yaw = (float) Math.toDegrees(Math.atan2(-face.x, face.z));
-            Vec3 a = p.position().add(0, 1, 0);
-            SpaceFx.move(p, behind, yaw);
-            line(sl, a, behind.add(0, 1, 0), 0.1f, 8);   // the blur between
-            Vec3 rt = rightOf(flat(face));
-            Vec3 m = mid(t);
-            cut(sl, m, tilt(rt, 0.9), 1.6f, 0.09f, 7);
-            cut(sl, m, tilt(rt, -0.9), 1.6f, 0.09f, 7);
-            Moves.hit(p, t, power * 1.5f, "shadow_step_slash", R);
-            Fx.impact(sl, R, m, 1.5f);
-            FxSend.impactFrame(sl, m, 2, FxSend.FRAME_JACK, 24);
-            sound(sl, behind, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.4f);
-            sound(sl, behind, SoundEvents.PLAYER_ATTACK_CRIT, 0.8f, 1.6f);
+            Moves.hit(p, t, power * 1.6f, "shadow_step_slash", R);
+            FxSend.impactFrame(sl, mid(t), 2, FxSend.FRAME_RIPPER_GREEN, 24);
+            sound(sl, mid(t), SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.5f);
         });
     }
 
-    // ================================================================== 4. Thousand Cuts
+    // ================================================================== 4. Mincing Sphere
     public static void thousandCuts(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        LivingEntity t = aimed(p, 16, 25);
-        Vec3 c = t != null ? mid(t) : Kit.aim(p, 9).add(0, 1, 0);
-        Random rnd = new Random(p.getId() * 31L + p.tickCount);
-        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.9f);
-        for (int i = 0; i < 18; i++) {
-            final int ii = i;
-            AstaFx.later(3 + i, () -> {
+        LivingEntity t0 = aimed(p, 20, 14);
+        Vec3 c = t0 != null ? mid(t0) : clip(sl, p, p.getEyePosition(), p.getEyePosition().add(p.getLookAngle().scale(14)));
+        final float RAD = 3.0f;
+        final int N = 16, EVERY = 2, LIFE = N * EVERY + 4;
+        sphere(sl, c, RAD, LIFE);
+        sound(sl, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.9f);
+        for (int k = 0; k < N; k++) {
+            final int kk = k;
+            AstaFx.later(2 + k * EVERY, () -> {
                 if (!alive(p)) return;
-                Vec3 v = new Vec3(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5);
-                if (v.lengthSqr() < 0.05) v = new Vec3(1, 0.3, 0);
-                Vec3 off = new Vec3(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5).scale(1.4);
-                cut(sl, c.add(off), v, 0.9f + rnd.nextFloat() * 0.9f, 0.05f, 4);
-                if (ii % 3 == 0) for (LivingEntity e : Kit.near(sl, p, c, 3.2)) {
-                    Moves.hit(p, e, power * 0.3f, "thousand_cuts", R);
-                    Fx.spark(sl, R, mid(e), 0.7f);
+                for (LivingEntity e : Kit.near(sl, p, c, RAD + 0.5)) {
+                    e.invulnerableTime = 0;
+                    Moves.hit(p, e, power, "thousand_cuts", R);
+                    if (!isBossLike(e)) { Vec3 in = c.subtract(mid(e)); if (in.lengthSqr() > 0.6) Kit.push(e, in.normalize(), 0.12, 0.02); }
                 }
-                sound(sl, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.35f, 1.6f + (ii % 4) * 0.12f);
+                if (kk % 3 == 0) sound(sl, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 1.6f + kk * 0.03f);
             });
         }
-        AstaFx.later(23, () -> {   // one last, long cut that finishes it
-            if (!alive(p)) return;
-            Vec3 d = new Vec3(1, 0.9, 0.1);
-            cut(sl, c, d, 3.2f, 0.12f, 8);
-            for (LivingEntity e : Kit.near(sl, p, c, 3.4)) {
-                Moves.hit(p, e, power * 0.9f, "thousand_cuts", R);
-                Kit.push(e, mid(e).subtract(c), 0.5, 0.3);
-            }
-            Fx.impact(sl, R, c, 1.8f);
-            sound(sl, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.3f);
-        });
     }
 
-    // ================================================================== 5. Cross Reaper
+    private static boolean isBossLike(LivingEntity e) { return e.getMaxHealth() >= 150; }
+
+    // ================================================================== 5. Reaper's Cross
     public static void crossReaper(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        Vec3 dir = flat(p.getLookAngle()), rt = rightOf(dir);
-        Vec3 c = p.position().add(dir.scale(5.5)).add(0, 1.6, 0);
-        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.0f);
-        AstaFx.later(3, () -> cut(sl, c, tilt(rt, 1.0), 4.2f, 0.07f, 8));   // the first line
-        AstaFx.later(7, () -> cut(sl, c, tilt(rt, -1.0), 4.2f, 0.07f, 8));  // the second crosses it
-        AstaFx.later(12, () -> {   // the X tears apart
+        Vec3 dir = flat(p.getLookAngle());
+        if (dir.lengthSqr() < 1e-4) dir = new Vec3(0, 0, 1);
+        final Vec3 d = dir.normalize(), rt = rightOf(d);
+        final Vec3 c = p.position().add(0, 1.4, 0).add(d.scale(3));
+        final int CHARGE = 10;
+        final float SIZE = 3.2f, REACH = 12f;
+        bigCross(sl, c, d, SIZE, CHARGE);
+        Moves.stance(p, 0, 0, -0.5, 0.6, 0, CHARGE);
+        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.6f);
+        AstaFx.later(CHARGE / 2, () -> { if (alive(p)) sound(sl, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.8f); });
+        AstaFx.later(CHARGE, () -> {   // it tears outward: everything in the box ahead is cut twice over
             if (!alive(p)) return;
-            for (int s = -1; s <= 1; s += 2) for (int u = -1; u <= 1; u += 2) {
-                Vec3 e = c.add(rt.scale(s * 4.0)).add(0, u * 4.0, 0);
-                FxSend.trail(sl, R, c, e, 0.3f, 8);
+            Set<UUID> hit = new HashSet<>();
+            for (LivingEntity t : Kit.near(sl, p, c.add(d.scale(REACH * 0.5)), REACH * 0.5 + 3)) {
+                Vec3 o = mid(t).subtract(c);
+                double along = o.dot(d), side = Math.abs(o.dot(rt)), h = Math.abs(o.y);
+                if (along < -1 || along > REACH || side > SIZE + along * 0.25 || h > SIZE + 1 || !hit.add(t.getUUID())) continue;
+                Moves.hit(p, t, power * 1.3f, "cross_reaper", R);
+                Kit.push(t, d, 1.1, 0.35);
             }
-            FxSend.slash(sl, R, c, dir, tilt(rt, 1.0), 4.5f, 0.8f, 6, 0.3f);
-            FxSend.slash(sl, R, c, dir, tilt(rt, -1.0), 4.5f, 0.8f, 6, 0.3f);
-            boolean any = false;
-            for (LivingEntity t : Kit.near(sl, p, c.add(0, -1.2, 0), 5.2)) {
-                Moves.hit(p, t, power * 1.5f, "cross_reaper", R);
-                Kit.push(t, dir, 1.0, 0.45);
-                any = true;
-            }
-            if (any) FxSend.impactFrame(sl, c, 3, FxSend.FRAME_JACK, 32);
-            Fx.flash(sl, c, 2.4f);
-            FxSend.ring(sl, R, c.add(0, -1.5, 0), 0.4f, 6.5f, 0.12f, 9);
-            FxSend.shake(sl, c, 0.6f, 8, 30);
-            sound(sl, c, SoundEvents.GENERIC_EXPLODE, 0.9f, 1.2f);
-            sound(sl, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.0f);
+            FxSend.impactFrame(sl, c, 3, FxSend.FRAME_RIPPER_GREEN, 30);
+            FxSend.shake(sl, c, 0.6f, 8, 24);
+            sound(sl, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.9f);
+            sound(sl, c, SoundEvents.GENERIC_EXPLODE, 0.6f, 1.5f);
         });
     }
 
-    // ================================================================== 6. Bleeding Edge
+    // ================================================================== 6. Hidden Wounds
     public static void bleedingEdge(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
+        Vec3 d = flat(p.getLookAngle());
+        if (d.lengthSqr() < 1e-4) d = new Vec3(0, 0, 1);
+        d = d.normalize();
+        final int BURST = 40;
         List<LivingEntity> marked = new ArrayList<>();
-        for (LivingEntity t : Kit.near(sl, p, eye.add(look.scale(7)), 8)) {
-            Vec3 to = mid(t).subtract(eye).normalize();
-            if (to.dot(look) > 0.5 && marked.size() < 6) marked.add(t);
+        for (LivingEntity t : Kit.near(sl, p, p.position().add(0, 1, 0), 14)) {
+            Vec3 to = t.position().subtract(p.position());
+            if (flat(to).normalize().dot(d) < 0.45) continue;   // a wide cone
+            marked.add(t);
+            Moves.hit(p, t, power * 0.3f, "bleeding_edge", R);   // a thin cut you hardly feel
+            scar(sl, t, BURST);
         }
-        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
-        if (marked.isEmpty()) { Vec3 c = Kit.aim(p, 8); cut(sl, c, tilt(rightOf(look), 0.4), 1.5f, 0.06f, 6); return; }
-        for (int i = 0; i < marked.size(); i++) {
-            final LivingEntity t = marked.get(i);
-            AstaFx.later(3 + i * 2, () -> {
-                if (!t.isAlive()) return;
-                Vec3 rt = rightOf(flat(mid(t).subtract(p.getEyePosition())));
-                cut(sl, mid(t), tilt(rt, 0.6), 1.2f, 0.07f, 8);
-                Moves.hit(p, t, power * 0.4f, "bleeding_edge", R);
-                sound(sl, mid(t), SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.8f);
-            });
-            for (int w = 1; w <= 3; w++) {   // the wound stays visible as it deepens
-                final int ww = w;
-                AstaFx.later(8 + w * 9, () -> { if (t.isAlive()) cut(sl, mid(t), tilt(rightOf(flat(mid(t).subtract(p.getEyePosition()))), 0.6), 0.5f + ww * 0.4f, 0.05f, 9); });
+        sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 1.9f);
+        edge(sl, p.getEyePosition().add(d.scale(1.5)).add(rightOf(d).scale(-2.5)), p.getEyePosition().add(d.scale(1.5)).add(rightOf(d).scale(2.5)), 3, 0.7f);
+        AstaFx.later(BURST, () -> {   // ...and they open, all at once
+            if (!alive(p)) return;
+            for (LivingEntity t : marked) {
+                if (!t.isAlive()) continue;
+                t.invulnerableTime = 0;
+                Moves.hit(p, t, power * (t.getHealth() < t.getMaxHealth() * 0.5f ? 2.4f : 1.8f), "bleeding_edge", R);
             }
-            AstaFx.later(8 + 36, () -> {   // ...and opens
-                if (!t.isAlive() || !alive(p)) return;
-                Vec3 m = mid(t);
-                Moves.hit(p, t, power * 1.7f, "bleeding_edge", R);
-                for (int k = 0; k < 4; k++) {
-                    double a = k * Math.PI / 2 + 0.4;
-                    line(sl, m, m.add(Math.cos(a) * 1.6, Math.sin(a * 2) * 0.8, Math.sin(a) * 1.6), 0.1f, 8);
-                }
-                Fx.impact(sl, R, m, 1.6f);
-                FxSend.ring(sl, R, m, 0.2f, 2.2f, 0.06f, 7);
-                sound(sl, m, SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 1.3f);
-            });
-        }
+            if (!marked.isEmpty()) sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+        });
     }
 
-    // ================================================================== 7. Ripper Frenzy
+    // ================================================================== 7. Cutting Carnival (mode)
+    public static final String CARNIVAL = "ripper_frenzy";
     public static void ripperFrenzy(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        Moves.stance(p, 0, 0, 0.25, 0, 0.6, 300);
-        FxSend.ring(sl, R, p.position().add(0, 0.05, 0), 0.3f, 3.4f, 0.08f, 8);
-        for (int k = 0; k < 10; k++) {   // the room is cut to ribbons around you
-            final int kk = k;
-            AstaFx.later(k + 1, () -> {
-                if (!alive(p)) return;
-                Vec3 c = p.position().add(0, 1.0, 0);
-                double a = kk * 2.4;
-                cut(sl, c.add(Math.cos(a) * 2.2, Math.sin(a * 1.3) * 0.8, Math.sin(a) * 2.2), new Vec3(Math.cos(a + 1.2), 0.5, Math.sin(a + 1.2)), 1.5f, 0.06f, 5);
-            });
-        }
-        AstaFx.later(11, () -> { if (alive(p)) Fx.flash(sl, p.position().add(0, 1, 0), 1.6f); });
+        int T = 300 + BladeTrees.carnivalBonus(p);
+        Moves.stance(p, 0, 0, 0.35, 0, 0.6, T);
+        carnival(sl, p, T);
         sound(sl, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 1.8f);
         sound(sl, p.position(), SoundEvents.WARDEN_SONIC_CHARGE, 0.6f, 1.6f);
-        Moves.mode(p, "ripper_frenzy", 300, 6, pl -> {
+        p.getPersistentData().putFloat("isg_carnival_p", power);
+        Moves.mode(p, CARNIVAL, T, 10, pl -> {   // cuts flicker round you, slicing whatever comes close
             ServerLevel s2 = pl.serverLevel();
-            long now = s2.getGameTime();
-            Random rnd = new Random(now * 7919L + pl.getId());
-            Vec3 c = pl.position().add(0, 1.0, 0);
-            double a = rnd.nextDouble() * Math.PI * 2;
-            cut(s2, c.add(Math.cos(a) * 1.8, rnd.nextDouble() - 0.5, Math.sin(a) * 1.8), new Vec3(Math.cos(a + 1.5), rnd.nextDouble() - 0.5, Math.sin(a + 1.5)), 1.3f, 0.05f, 5);
-            if (now % 12 == 0) for (LivingEntity e : Kit.near(s2, pl, c, 3.0)) {
-                Moves.hit(pl, e, power * 0.35f, "ripper_frenzy", R);
-                cut(s2, mid(e), new Vec3(1, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5), 0.9f, 0.06f, 5);
+            for (LivingEntity e : Kit.near(s2, pl, pl.position().add(0, 1, 0), 3.5)) {
+                e.invulnerableTime = 0;
+                Moves.hit(pl, e, power * 0.4f, "ripper_frenzy", R);
+                cut(s2, mid(e), new Vec3(1, s2.random.nextDouble() - 0.5, s2.random.nextDouble() - 0.5), 0.8f, 0.07f, 5);
             }
         });
     }
 
-    // ================================================================== 8. Bloody Massacre
-    /**
-     * You cut through every enemy within 14 blocks, one after another - a blur, an X, a step - and then return to where you
-     * began. Only then does it all land: every cut opens at once.
-     * Surpassing Limits: Endless Night of the Ripper.
-     */
+    /** Cutting Carnival: your own blows open an extra cut, at 40%. */
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onCarnivalHit(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        if (!(e.getSource().getEntity() instanceof ServerPlayer p) || e.getSource().getDirectEntity() != p || !Moves.inMode(p, CARNIVAL)) return;
+        if (!e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) return;
+        LivingEntity t = e.getEntity();
+        float extra = e.getAmount() * 0.4f;
+        ServerLevel sl = p.serverLevel();
+        AstaFx.later(3, () -> {
+            if (!alive(p) || !t.isAlive()) return;
+            t.invulnerableTime = 0;
+            AstaFx.damage(p, t, extra, "ripper_frenzy");
+            cut(sl, mid(t), new Vec3(1, 0.6, 0.2), 0.9f, 0.08f, 6);
+        });
+    }
+
+    // ================================================================== 8. Grim Harvest
+    /** Through up to ten foes within 16, one after another, leaving lines in the air; back where you began, every cut
+     *  opens at once - harder the more there were. Surpassing Limits: Endless Night (in the Carnival: Ripper's Horizon). */
     public static void bloodyMassacre(ServerPlayer p, float power) {
         if (LimitBreak.active(p)) {
-            if (Moves.inMode(p, "ripper_frenzy")) ripperHorizon(p, power);   // Frenzy running + Surpassing Limits: the ultimate
+            if (Moves.inMode(p, CARNIVAL)) ripperHorizon(p, power);
             else AwakenFx.endlessNight(p, power);
             return;
         }
         ServerLevel sl = p.serverLevel();
         Vec3 origin = p.position();
-        List<LivingEntity> foes = new ArrayList<>(Kit.near(sl, p, origin, 14));
-        if (foes.size() > 8) foes = foes.subList(0, 8);
+        List<LivingEntity> foes = new ArrayList<>(Kit.near(sl, p, origin, 16));
+        foes.sort(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(p)));
+        if (foes.size() > 10) foes = foes.subList(0, 10);
         final List<LivingEntity> targets = foes;
-        sound(sl, origin, SoundEvents.WARDEN_SONIC_CHARGE, 1.0f, 1.4f);
-        FxSend.ring(sl, R, origin.add(0, 0.05, 0), 0.3f, 3.2f, 0.1f, 8);
         int n = targets.size();
-        if (n == 0) { Moves.dash(p, R, p.getLookAngle(), 14, 5, (at, i) -> cut(sl, at.add(0, 1.2, 0), new Vec3(1, 0.5, 0.3), 1.8f, 0.09f, 6)); return; }
+        sound(sl, origin, SoundEvents.WARDEN_SONIC_CHARGE, 1.0f, 1.6f);
+        if (n == 0) {
+            Vec3 d = flat(p.getLookAngle());
+            Vec3 to = clip(sl, p, origin.add(0, 0.5, 0), origin.add(0, 0.5, 0).add(d.scale(12))).subtract(d.scale(0.5)).add(0, -0.5, 0);
+            dart(sl, origin.add(0, 1, 0), to.add(0, 1, 0));
+            SpaceFx.move(p, to, p.getYRot());
+            return;
+        }
+        final Vec3[] prev = {origin.add(0, 1, 0)};
         for (int i = 0; i < n; i++) {
             final LivingEntity t = targets.get(i);
             final int ii = i;
-            AstaFx.later(6 + i * 3, () -> {
+            AstaFx.later(4 + i * 2, () -> {
                 if (!alive(p) || !t.isAlive()) return;
                 Vec3 dest = SpaceFx.safe(sl, t.position().add(Math.cos(ii * 2.4) * 1.6, 0, Math.sin(ii * 2.4) * 1.6), p);
                 if (dest == null) return;
-                Vec3 a = p.position().add(0, 1, 0);
                 Vec3 face = mid(t).subtract(dest);
+                dart(sl, prev[0], dest.add(0, 1, 0));
                 SpaceFx.move(p, dest, (float) Math.toDegrees(Math.atan2(-face.x, face.z)));
-                line(sl, a, dest.add(0, 1, 0), 0.12f, 10);
+                prev[0] = dest.add(0, 1, 0);
                 Vec3 m = mid(t);
-                cut(sl, m, new Vec3(1, 0.8, 0.2), 1.5f, 0.08f, 24);   // these stay until the end
-                cut(sl, m, new Vec3(1, -0.8, -0.2), 1.5f, 0.08f, 24);
-                Moves.hit(p, t, power * 0.6f, "bloody_massacre", R);
-                sound(sl, dest, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.3f + ii * 0.05f);
+                int wait = 4 + (n - ii) * 2 + 6;
+                edge(sl, m.add(-1.2, 0.9, -0.3), m.add(1.2, -0.9, 0.3), wait, 0.9f);   // these hang until the end
+                edge(sl, m.add(-1.2, -0.9, 0.3), m.add(1.2, 0.9, -0.3), wait, 0.9f);
+                sound(sl, dest, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.4f + ii * 0.05f);
             });
         }
-        int end = 6 + n * 3 + 4;
+        int end = 4 + n * 2 + 6;
+        final float each = power * (1f + 0.1f * (n - 1));
         AstaFx.later(end, () -> {
             if (!alive(p)) return;
             Vec3 back = SpaceFx.safe(sl, origin, p);
-            if (back != null) SpaceFx.move(p, back, p.getYRot());
-            boolean any = false;
+            if (back != null) { dart(sl, prev[0], back.add(0, 1, 0)); SpaceFx.move(p, back, p.getYRot()); }
             for (LivingEntity t : targets) {
                 if (!t.isAlive()) continue;
-                Vec3 m = mid(t);
-                Moves.hit(p, t, power * 1.7f, "bloody_massacre", R);
-                for (int k = 0; k < 5; k++) {
-                    double a = k * Math.PI * 2 / 5 + 0.3;
-                    line(sl, m, m.add(Math.cos(a) * 2.0, Math.sin(a * 1.7), Math.sin(a) * 2.0), 0.14f, 9);
-                }
-                Fx.impact(sl, R, m, 1.8f);
-                any = true;
+                t.invulnerableTime = 0;
+                Moves.hit(p, t, each, "bloody_massacre", R);
             }
-            if (any) FxSend.impactFrame(sl, origin.add(0, 1, 0), 5, FxSend.FRAME_JACK, 44);
-            Fx.flash(sl, origin.add(0, 1, 0), 3.0f);
-            FxSend.ring(sl, R, origin.add(0, 0.1, 0), 0.4f, 12f, 0.25f, 12);
+            FxSend.impactFrame(sl, origin.add(0, 1, 0), 5, FxSend.FRAME_RIPPER_GREEN, 44);
             FxSend.shake(sl, origin, 0.9f, 12, 44);
             sound(sl, origin, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.8f);
-            sound(sl, origin, SoundEvents.GENERIC_EXPLODE, 1.0f, 1.0f);
+            sound(sl, origin, SoundEvents.GENERIC_EXPLODE, 0.8f, 1.2f);
         });
     }
 

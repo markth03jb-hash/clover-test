@@ -224,6 +224,21 @@ public class BookTreeScreen extends Screen {
                     px = nx; py = ny;
                 }
             }
+        } else if (b == BookTree.TREASURE) {   // golden ripples opening and closing across the board
+            Random r = new Random(61);
+            for (int i = 0; i < 10; i++) {
+                double cx = bx0 + r.nextDouble() * bw, cy = by0 + r.nextDouble() * bh, ph = (t * 0.25 + r.nextDouble()) % 1.0;
+                for (int k = 0; k < 3; k++) { double rr = 3 + (ph + k * 0.33) % 1.0 * 14; Shapes.ring(cx, cy, rr, rr + 0.8, Shapes.alpha(acc, 0.16f * (float) (1 - (ph + k * 0.33) % 1.0))); }
+            }
+        } else if (b == BookTree.SLASH) {   // hair-thin cuts flashing across the board, then splitting
+            Random r = new Random(71);
+            for (int i = 0; i < 14; i++) {
+                double ph = (t * 0.5 + r.nextDouble()) % 1.0, x = bx0 + r.nextDouble() * bw, y = by0 + r.nextDouble() * bh, len = 20 + r.nextDouble() * 50, a = r.nextDouble() * Math.PI;
+                double dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2, sp = ph * 3;
+                float al = 0.3f * (float) (1 - ph);
+                Shapes.line(x - dx, y - dy - sp, x + dx, y + dy - sp, 0.8, Shapes.alpha(acc, al));
+                Shapes.line(x - dx, y - dy + sp, x + dx, y + dy + sp, 0.8, Shapes.alpha(acc, al));
+            }
         } else if (b == BookTree.WEATHER) {   // a sky over the board: clouds drifting, and rain slanting down out of them
             Random r = new Random(51);
             for (int i = 0; i < 6; i++) {
@@ -360,6 +375,18 @@ public class BookTreeScreen extends Screen {
             double w = r * 0.75;
             Shapes.line(x - w, y, x - w * 0.3, y, 1, c); Shapes.line(x - w * 0.3, y, x - w * 0.1, y - r * 0.55, 1, c);
             Shapes.line(x - w * 0.1, y - r * 0.55, x + w * 0.15, y + r * 0.45, 1, c); Shapes.line(x + w * 0.15, y + r * 0.45, x + w * 0.35, y, 1, c); Shapes.line(x + w * 0.35, y, x + w, y, 1, c);
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
+        } else if (b == BookTree.TREASURE) {   // a gold coin; learned, a ripple round it
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF2A1E04 : bg);
+            Shapes.ring(x, y, r * 0.35, r * 0.55, learned ? bright : dim);
+            if (learned) Shapes.ring(x, y, r * 0.75, r * 0.85, acc);
+            if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
+        } else if (b == BookTree.SLASH) {   // a disc cut through; learned, the cut glows green
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF06160A : bg);
+            Shapes.line(x - r * 0.7, y + r * 0.35, x + r * 0.7, y - r * 0.35, learned ? 1.4 : 1, learned ? acc : dim);
+            if (learned) Shapes.line(x - r * 0.5, y + r * 0.25, x + r * 0.5, y - r * 0.25, 0.6, bright);
             if (n.kind() == BookTree.KEY) Shapes.ring(x, y, r + 3.2, r + 4.4, rim);
         } else if (b == BookTree.WEATHER) {   // a little cloud; learned, rain falls from it
             Shapes.disc(x, y, r + 1.2, rim);

@@ -40,6 +40,8 @@ public class BookTreeWheel extends Screen {
         if (b == BookTree.OVERDRIVE) return x.length > 1 ? x[0] + " bpm" + (x[1] > 0 ? " - sensing " + (x[1] + 19) / 20 + " s" : "") : "";
         if (b == BookTree.WEATHER) return x.length > 1 ? "Forecast: " + new String[]{"Sun", "Rain", "Storm", "Hail", "Wind", "Fog"}[Math.max(0, Math.min(5, x[0]))]
                 + (x[1] > 0 ? " - umbrella " + (x[1] + 19) / 20 + " s" : "") : "";
+        if (b == BookTree.TREASURE) return x.length > 1 ? x[0] + " portal" + (x[0] == 1 ? "" : "s") + " open" + (x[1] > 0 ? " - ward " + (x[1] + 19) / 20 + " s" : "") : "";
+        if (b == BookTree.SLASH) return x.length > 1 ? (x[0] > 0 ? "Prey marked - " + (x[0] + 19) / 20 + " s" : x[1] > 0 ? "Ready to step aside" : "The edge is sheathed") : "";
         if (b == BookTree.MERIDIAN) return x.length > 1 ? (x[0] == 1 ? "Night pages" : "Day pages") + (x[1] > 0 ? " (turned by hand)" : "") : "";
         if (b == BookTree.DARK) return x.length > 0 ? (x[0] > 0 ? "Dark Cloak - " + (x[0] + 19) / 20 + " s" : "Blade bare") : "";
         if (b == BookTree.OMEN) return x.length > 2 ? (x[2] > 0 ? "The Law holds - " + (x[2] + 19) / 20 + " s" : x[0] + " marked  -  fullest bar " + x[1] + "%") : "";
@@ -107,6 +109,13 @@ public class BookTreeWheel extends Screen {
         } else if (b == BookTree.WEATHER) {   // a cloud with rain under it
             Shapes.disc(cx - 5, cy - 13, 5, ACC); Shapes.disc(cx + 2, cy - 15, 6, ACC); Shapes.disc(cx + 7, cy - 12, 4, ACC);
             for (int q = 0; q < 3; q++) Shapes.line(cx - 5 + q * 5, cy - 7, cx - 6 + q * 5, cy - 3, 1, BRIGHT);
+        } else if (b == BookTree.TREASURE) {   // a key
+            Shapes.ring(cx - 6, cy - 12, 3, 5, ACC);
+            Shapes.line(cx - 1, cy - 12, cx + 11, cy - 12, 2, ACC);
+            Shapes.line(cx + 7, cy - 12, cx + 7, cy - 8, 2, ACC); Shapes.line(cx + 10, cy - 12, cx + 10, cy - 9, 2, ACC);
+        } else if (b == BookTree.SLASH) {   // a cut, split
+            Shapes.line(cx - 12, cy - 6, cx + 12, cy - 18, 2, ACC);
+            Shapes.line(cx - 10, cy - 3, cx + 13, cy - 15, 0.8, BRIGHT);
         } else if (b == BookTree.MERIDIAN) {   // the sun
             Shapes.disc(cx, cy - 12, 6, ACC);
             for (int q = 0; q < 8; q++) { double a = q * Math.PI / 4; Shapes.line(cx + Math.cos(a) * 8, cy - 12 + Math.sin(a) * 8, cx + Math.cos(a) * 12, cy - 12 + Math.sin(a) * 12, 1.5, ACC); }
@@ -139,7 +148,7 @@ public class BookTreeWheel extends Screen {
             g.drawCenteredString(font, name, tx, ty + 4, !ok ? DIM : i == hover ? 0xFFFFFFFF : BRIGHT);
             if (ok && BookTreeClient.cd.length > i && BookTreeClient.cd[i] > 0) g.drawCenteredString(font, (BookTreeClient.cd[i] + 19) / 20 + "s", tx, ty + 14, DIM);
         }
-        boolean eyeMid = b == BookTree.FORESEEN || b == BookTree.BOUND || b == BookTree.OMEN || b == BookTree.BLACK || b == BookTree.DARK || b == BookTree.WIND || b == BookTree.MERIDIAN || b == BookTree.OVERDRIVE || b == BookTree.WEATHER;
+        boolean eyeMid = b == BookTree.FORESEEN || b == BookTree.BOUND || b == BookTree.OMEN || b == BookTree.BLACK || b == BookTree.DARK || b == BookTree.WIND || b == BookTree.MERIDIAN || b == BookTree.OVERDRIVE || b == BookTree.WEATHER || b == BookTree.TREASURE || b == BookTree.SLASH;
         g.drawCenteredString(font, eyeMid ? "" : "Tree", cx, cy - 4, centre ? 0xFFFFFFFF : BRIGHT);
         if (eyeMid) g.drawCenteredString(font, "Tree", cx, cy + 6, centre ? 0xFFFFFFFF : BRIGHT);
         if (BookTreeClient.free() > 0) g.drawCenteredString(font, "+" + BookTreeClient.free(), cx, cy + (eyeMid ? 16 : 6), ACC);

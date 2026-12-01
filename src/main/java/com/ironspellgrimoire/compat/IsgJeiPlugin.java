@@ -30,6 +30,7 @@ public class IsgJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration r) {
         for (GrimoireMastery.Book b : GrimoireMastery.BOOKS) {
+            if (b.retired()) continue;
             ItemStack s = new ItemStack(b.item().get());
             String key = "tooltip." + ForgeRegistries.ITEMS.getKey(s.getItem()).toString().replace(':', '.');
             List<Component> lines = new ArrayList<>();

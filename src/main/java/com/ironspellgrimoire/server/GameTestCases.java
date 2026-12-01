@@ -191,6 +191,15 @@ final class GameTestCases {
                 "rail_cannon", (java.util.function.BiConsumer<ServerPlayer, Float>) MechFx::railCannon, "",
                 "pilot", (java.util.function.BiConsumer<ServerPlayer, Float>) MechFx::pilotMode, "q",
                 "titan_buster", (java.util.function.BiConsumer<ServerPlayer, Float>) MechFx::titanBuster, ""));
+        queue.add(new BookMovesTest("slash", com.ironspellgrimoire.registry.AddonItemRegistry.SLASH_GRIMOIRE::get, SlashFx.class,
+                "phantom_slash", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::phantomSlash, "",
+                "crescent_cut", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::crescentCut, "",
+                "shadow_step_slash", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::shadowStepSlash, "",
+                "thousand_cuts", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::thousandCuts, "",
+                "cross_reaper", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::crossReaper, "",
+                "bleeding_edge", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::bleedingEdge, "",
+                "ripper_frenzy", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::ripperFrenzy, "c",
+                "bloody_massacre", (java.util.function.BiConsumer<ServerPlayer, Float>) SlashFx::bloodyMassacre, ""));
         queue.add(new BookMovesTest("weather", com.ironspellgrimoire.registry.AddonItemRegistry.WEATHER_GRIMOIRE::get, WeatherFx.class,
                 "sunbeam", (java.util.function.BiConsumer<ServerPlayer, Float>) WeatherFx::sunbeamSpell, "",
                 "downpour", (java.util.function.BiConsumer<ServerPlayer, Float>) WeatherFx::downpour, "",
@@ -213,17 +222,6 @@ final class GameTestCases {
                 "ribbon_bind", (java.util.function.BiConsumer<ServerPlayer, Float>) OverdriveFx::ribbonBind, "",
                 "redline", (java.util.function.BiConsumer<ServerPlayer, Float>) OverdriveFx::lastMinute, "q",
                 "final_beat", (java.util.function.BiConsumer<ServerPlayer, Float>) OverdriveFx::finalBeat, ""));
-        queue.add(new BookMovesTest("dream", com.ironspellgrimoire.registry.AddonItemRegistry.DREAM_GRIMOIRE::get, DreamFx.class,
-                "dream_mote", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::lullabyMote, "",
-                "counting_sheep", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::countingSheep, "",
-                "pillow_fortress", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::pillowFortress, "q",
-                "sleepwalk", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::sleepwalk, "q",
-                "dream_clock", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::dreamClock, "",
-                "toy_parade", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::toyParade, "",
-                "nightmare_shard", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::nightmareShard, "",
-                "rude_awakening", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::rudeAwakening, "c",
-                "half_asleep", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::halfAsleep, "q",
-                "dream_world", (java.util.function.BiConsumer<ServerPlayer, Float>) DreamFx::dreamWorld, ""));
         queue.add(new BookMovesTest("shadow", com.ironspellgrimoire.registry.AddonItemRegistry.SHADOW_GRIMOIRE::get, ShadowFx.class,
                 "rise", (java.util.function.BiConsumer<ServerPlayer, Float>) (pl, pw) -> { ShadowFx.testRemnant(pl, pl.position().add(0, 0, 3)); ShadowFx.rise(pl, pw); }, "q",
                 "umbral_step", (java.util.function.BiConsumer<ServerPlayer, Float>) ShadowFx::umbralStep, "",
@@ -409,6 +407,8 @@ final class GameTestCases {
         queue.add(new TrioTest(BookTree.MERIDIAN));
         queue.add(new TrioTest(BookTree.OVERDRIVE));
         queue.add(new TrioTest(BookTree.WEATHER));
+        queue.add(new TrioTest(BookTree.TREASURE));
+        queue.add(new TrioTest(BookTree.SLASH));
         queue.add(new KeepGrimoireTest());
         queue.add(new LadderTest());
         queue.add(new BossFightTest());
@@ -674,7 +674,7 @@ final class GameTestCases {
             if (!np.isEmpty() || !nd.isEmpty()) bad.add("gave status effects: " + np + " " + nd);
             if (bad.isEmpty()) pass(name, "damage dealt: " + String.join(", ", done));
             else fail(name, String.join("; ", bad));
-            Moves.ends(p, GravityFx.MODE); Moves.ends(p, SoundFx.MODE); Moves.ends(p, SoundFx.BARRIER); Moves.ends(p, InkFx.MODE); Moves.ends(p, ErrorFx.MODE); Moves.ends(p, TreasureFx.MODE); Moves.ends(p, TreasureFx.AEGIS); Moves.ends(p, ChainFx.MODE); Moves.ends(p, HunterFx.MODE); Moves.ends(p, VoidFx.MODE); Moves.ends(p, VoidFx.ABSENCE); Moves.ends(p, GamblerFx.MODE); Moves.ends(p, GamblerFx.INSURED); Moves.ends(p, TarotFx.MODE); Moves.ends(p, TarotFx.READ); Moves.ends(p, AbyssFx.MODE); Moves.ends(p, MechFx.MODE); Moves.ends(p, MechFx.PLATING); Moves.ends(p, WeatherFx.MODE); Moves.ends(p, WeatherFx.FOG_BANK); Moves.ends(p, OverdriveFx.MODE); Moves.ends(p, DreamFx.MODE); Moves.ends(p, ShadowFx.MODE); ShadowArmy.recallAll(p);
+            Moves.ends(p, GravityFx.MODE); Moves.ends(p, SoundFx.MODE); Moves.ends(p, SoundFx.BARRIER); Moves.ends(p, InkFx.MODE); Moves.ends(p, ErrorFx.MODE); Moves.ends(p, TreasureFx.MODE); Moves.ends(p, TreasureFx.AEGIS); Moves.ends(p, ChainFx.MODE); Moves.ends(p, HunterFx.MODE); Moves.ends(p, VoidFx.MODE); Moves.ends(p, VoidFx.ABSENCE); Moves.ends(p, GamblerFx.MODE); Moves.ends(p, GamblerFx.INSURED); Moves.ends(p, TarotFx.MODE); Moves.ends(p, TarotFx.READ); Moves.ends(p, AbyssFx.MODE); Moves.ends(p, MechFx.MODE); Moves.ends(p, MechFx.PLATING); Moves.ends(p, WeatherFx.MODE); Moves.ends(p, WeatherFx.FOG_BANK); Moves.ends(p, OverdriveFx.MODE); Moves.ends(p, ShadowFx.MODE); Moves.ends(p, SlashFx.CARNIVAL); ShadowArmy.recallAll(p);
             return true;
         }
     }
@@ -2020,8 +2020,8 @@ final class GameTestCases {
      *  blow so that stepping away dodges it and staying lets it land. */
     static final class TrioTest extends Test {
         final int kind;
-        TrioTest(int kind) { super("trio: " + new String[]{"vector", "quiet fuse", "foreseen", "bound demon", "ill omen", "black grimoire", "dark grimoire", "wind grimoire", "meridian grimoire", "overdrive grimoire", "weather grimoire"}[kind] + " tree, wheel and passive"); this.kind = kind; }
-        @Override Class<?>[] roots() { return new Class<?>[]{BookTree.class, VectorFx.class, FuseFx.class, ForeseenFx.class, BoundFx.class, OmenFx.class, EdgeTrees.class, SkyTrees.class, AstaFx.class, DashQueue.class, MeridianFx.class, DriveTrees.class, OverdriveFx.class, WeatherFx.class}; }
+        TrioTest(int kind) { super("trio: " + new String[]{"vector", "quiet fuse", "foreseen", "bound demon", "ill omen", "black grimoire", "dark grimoire", "wind grimoire", "meridian grimoire", "overdrive grimoire", "weather grimoire", "treasure grimoire", "slash grimoire"}[kind] + " tree, wheel and passive"); this.kind = kind; }
+        @Override Class<?>[] roots() { return new Class<?>[]{BookTree.class, VectorFx.class, FuseFx.class, ForeseenFx.class, BoundFx.class, OmenFx.class, EdgeTrees.class, SkyTrees.class, AstaFx.class, DashQueue.class, MeridianFx.class, DriveTrees.class, OverdriveFx.class, WeatherFx.class, BladeTrees.class, TreasureFx.class, SlashFx.class}; }
         final java.util.List<String> bad = new java.util.ArrayList<>();
         ItemStack prev = ItemStack.EMPTY, bk;
         BlockState[] before;
@@ -2051,7 +2051,9 @@ final class GameTestCases {
                     : kind == BookTree.WIND ? com.ironspellgrimoire.registry.AddonItemRegistry.WIND_GRIMOIRE.get()
                     : kind == BookTree.MERIDIAN ? com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_GRIMOIRE.get()
                     : kind == BookTree.OVERDRIVE ? com.ironspellgrimoire.registry.AddonItemRegistry.OVERDRIVE_GRIMOIRE.get()
-                    : kind == BookTree.WEATHER ? com.ironspellgrimoire.registry.AddonItemRegistry.WEATHER_GRIMOIRE.get() : com.ironspellgrimoire.registry.AddonItemRegistry.FORESEEN_GRIMOIRE.get());
+                    : kind == BookTree.WEATHER ? com.ironspellgrimoire.registry.AddonItemRegistry.WEATHER_GRIMOIRE.get()
+                    : kind == BookTree.TREASURE ? com.ironspellgrimoire.registry.AddonItemRegistry.TREASURE_GRIMOIRE.get()
+                    : kind == BookTree.SLASH ? com.ironspellgrimoire.registry.AddonItemRegistry.SLASH_GRIMOIRE.get() : com.ironspellgrimoire.registry.AddonItemRegistry.FORESEEN_GRIMOIRE.get());
             CompoundTag mt = new CompoundTag(); mt.putInt("xp", 10_000_000);
             bk.getOrCreateTag().put(GrimoireMastery.masteryTag(), mt);
             prev = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
@@ -2059,7 +2061,7 @@ final class GameTestCases {
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, bk));
             bk = BookTree.book(p);
             BookTree.testClearCd(p);
-            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p); SkyTrees.testReset(p); DriveTrees.testReset(p);
+            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p); SkyTrees.testReset(p); DriveTrees.testReset(p); BladeTrees.testReset(p);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             husk = put(0, 1.6);
@@ -2072,7 +2074,7 @@ final class GameTestCases {
             for (var d : sl().getEntitiesOfClass(com.ironspellgrimoire.entity.ForeseenDouble.class, new AABB(home, home).inflate(40))) d.discard();
             ItemStack back = prev;
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, back));
-            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p); SkyTrees.testReset(p); DriveTrees.testReset(p);
+            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p); SkyTrees.testReset(p); DriveTrees.testReset(p); BladeTrees.testReset(p);
             BookTree.testClearCd(p);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             p.setHealth(p.getMaxHealth());
@@ -2207,6 +2209,28 @@ final class GameTestCases {
                         BookTree.testSet(bk, "w1", 1);
                         BookTree.useWheel(p, 1);   // Sheathe / Tailwind Hop: a move, never a blow
                         if (husk.getHealth() < hh) bad.add("the wheel's move harmed the husk");
+                    } else if (kind == BookTree.TREASURE || kind == BookTree.SLASH) {
+                        // a page's blow grows the tree; the damage node adds to it; the always-there wheel move works and harms nothing
+                        boolean tre = kind == BookTree.TREASURE;
+                        float xp0 = BookTree.xp(bk);
+                        String page = tre ? "gilded_spear" : "phantom_slash", node = tre ? "a1" : "e1";
+                        husk.invulnerableTime = 0;
+                        float h0 = husk.getHealth();
+                        AstaFx.damage(p, husk, 5f, page);
+                        if (BookTree.xp(BookTree.book(p)) <= xp0) bad.add("a page's blow didn't grow the tree");
+                        float plain = h0 - husk.getHealth();
+                        BookTree.testSet(bk, node, 3);
+                        husk.invulnerableTime = 0;
+                        h0 = husk.getHealth();
+                        AstaFx.damage(p, husk, 5f, page);
+                        if (h0 - husk.getHealth() <= plain + 0.01f) bad.add("three ranks of the damage node added nothing (" + plain + " -> " + (h0 - husk.getHealth()) + ")");
+                        BookTree.testSet(bk, node, 0);
+                        BookTree.testClearCd(p);
+                        float hh = husk.getHealth();
+                        BookTree.useWheel(p, 0);   // Vault Step / Sheathe
+                        if (BookTree.wheelCd(p, 0) <= 0) bad.add(BookTree.WHEEL_NAMES[kind][0] + " didn't go off");
+                        for (int w = 1; w <= 3; w++) { BookTree.testSet(bk, "w" + w, 1); BookTree.useWheel(p, w); }
+                        if (husk.getHealth() < hh) bad.add("a wheel move harmed the husk");
                     } else if (kind == BookTree.BLACK || kind == BookTree.DARK) {
                         // a page's blow: the tree grows and the target is flaked (Black) or shrouded (Dark); Heavier Edge / Keener Dark add to it
                         float xp0 = BookTree.xp(bk);
@@ -2296,7 +2320,7 @@ final class GameTestCases {
                         int toks = OmenFx.testTokens(p);
                         BookTree.useWheel(p, 2);
                         if (OmenFx.testTokens(p) != toks + 1) bad.add("Bad Penny didn't leave a token");
-                    } else if (kind == BookTree.WIND || kind == BookTree.MERIDIAN || kind == BookTree.OVERDRIVE || kind == BookTree.WEATHER) {
+                    } else if (kind == BookTree.WIND || kind == BookTree.MERIDIAN || kind == BookTree.OVERDRIVE || kind == BookTree.WEATHER || kind == BookTree.TREASURE || kind == BookTree.SLASH) {
                         // tree, wheel and passive were checked at the start
                     } else {
                         if (ForeseenFx.testHeld(p) != 0) bad.add("the held blow never resolved");

@@ -93,11 +93,17 @@ public final class TreasureFx {
         long now = p.serverLevel().getGameTime();
         long[] o = OPEN.get(p.getUUID());
         int n = o == null || now > o[1] ? 0 : (int) o[0];
-        OPEN.put(p.getUUID(), new long[]{Math.min(5, n + 1), now + 160});
-        return power * (1f + 0.05f * n) * (kings(p) ? 1.25f : 1f);
+        OPEN.put(p.getUUID(), new long[]{Math.min(5 + BladeTrees.morePortals(p), n + 1), now + 160 + BladeTrees.longerRipples(p)});   // (Deep Vault, Long Ripples)
+        return power * (1f + BladeTrees.perPortal(p) * n) * (kings(p) ? 1.25f : 1f);   // (Golden Hoard: more a portal)
     }
 
     static void hit(ServerPlayer p, LivingEntity t, float amt, String id) { AstaFx.damage(p, t, amt, id); }
+
+    /** How many Open Vault portals are open right now (the G wheel shows it). */
+    static int openNow(ServerPlayer p) {
+        long[] o = OPEN.get(p.getUUID());
+        return o == null || p.serverLevel().getGameTime() > o[1] ? 0 : (int) o[0];
+    }
 
     /** A place behind the player for a portal: {@code i} of {@code n}, in a fan behind the shoulders. */
     static Vec3 behind(ServerPlayer p, int i, int n, double spread, double up) {
@@ -127,14 +133,16 @@ public final class TreasureFx {
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !Moves.inMode(p, AEGIS)) return;
-        e.setAmount(e.getAmount() * 0.7f);
+        e.setAmount(e.getAmount() * 0.7f * BladeTrees.aegisGuard(p));   // (Gilded Guard: softer still)
         if (e.getSource().getEntity() instanceof LivingEntity a && a != p && a.isAlive()) {
             ServerLevel sl = p.serverLevel();
-            Vec3 from = behind(p, ThreadLocalRandom.current().nextInt(3), 3, 1.2, 0.3);
-            int land = fire(sl, from, mid(a), SWORD, 1f, 2);
             final float pow = 6f;
-            AstaFx.later(land, () -> { if (alive(p) && a.isAlive()) hit(p, a, pow, "vault_aegis"); });
-            play(sl, from, "portal_open", 0.5f, 1.4f);
+            for (int k = 0; k < BladeTrees.aegisBlades(p); k++) {   // (Answering Steel: two)
+                Vec3 from = behind(p, ThreadLocalRandom.current().nextInt(3), 3, 1.2, 0.3 + k * 0.4);
+                int land = fire(sl, from, mid(a), SWORD, 1f, 2 + k * 2);
+                AstaFx.later(land, () -> { if (alive(p) && a.isAlive()) { a.invulnerableTime = 0; hit(p, a, pow, "vault_aegis"); } });
+            }
+            play(sl, p.position(), "portal_open", 0.5f, 1.4f);
         }
     }
 
@@ -370,7 +378,7 @@ public final class TreasureFx {
     // ================================================================== 9. King's Vault (mode)
     public static void kingsVault(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        final int T = 400;
+        final int T = 400 + BladeTrees.kingsBonus(p);   // (King's Hoard: longer)
         sky(sl, p, T);
         Moves.mode(p, MODE, T, 20, pl -> {});
         FxSend.impactFrame(sl, p.position().add(0, 1, 0), 2, FxSend.FRAME_GOLD, 16);

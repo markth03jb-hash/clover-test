@@ -111,7 +111,10 @@ public final class GrimoireMastery {
     private static final UUID MANA_ID = UUID.fromString("b7d3c1a0-3f1e-4a7b-9c11-5e0d6a100103");
 
     /** One grimoire: its item, colour palette for the level-up flourish, and which level unlocks each spell. */
-    public record Book(Supplier<Item> item, int palette, Map<String, Integer> unlocks) {}
+    public record Book(Supplier<Item> item, int palette, Map<String, Integer> unlocks) {
+        /** A retired grimoire (Earth, Dream): only a placeholder so the books after it keep their index - no item, no pages. */
+        public boolean retired() { return unlocks.isEmpty(); }
+    }
 
     public static final List<Book> BOOKS = new ArrayList<>();
 
@@ -219,11 +222,7 @@ public final class GrimoireMastery {
                 "shadow_step_slash", 2, "thousand_cuts", 2,
                 "cross_reaper", 3, "bleeding_edge", 3,
                 "ripper_frenzy", 4, "bloody_massacre", 5);
-        book(AddonItemRegistry.EARTH_GRIMOIRE::get, Fx.EARTH,
-                "stone_fist", 1, "rock_spike", 1,
-                "earth_wall", 2, "boulder_toss", 2,
-                "quake_stomp", 3, "stone_golem", 3,
-                "bedrock_armor", 4, "mountain_fall", 5);
+        book(() -> net.minecraft.world.item.Items.AIR, Fx.EARTH);   // (retired: the Earth Grimoire - kept so every later book keeps its index)
         book(AddonItemRegistry.TIME_GRIMOIRE::get, Fx.TIME,
                 "clock_hand_bolt", 1, "time_stop_point", 1, "time_skip", 1,
                 "time_recovery", 2, "chrono_acceleration", 2, "ticking_snare", 2,
@@ -293,10 +292,7 @@ public final class GrimoireMastery {
                 "draw_heartline", 1, "pulse_cut", 1, "adrenaline_rush", 2,
                 "heartbeat", 2, "flatline", 2, "tachycardia", 3,
                 "second_wind", 3, "ribbon_bind", 4, "redline", 4, "final_beat", 5);
-        book(AddonItemRegistry.DREAM_GRIMOIRE::get, Fx.VOID,
-                "dream_mote", 1, "counting_sheep", 1, "pillow_fortress", 2,
-                "sleepwalk", 2, "dream_clock", 2, "toy_parade", 3,
-                "nightmare_shard", 3, "rude_awakening", 4, "half_asleep", 4, "dream_world", 5);
+        book(() -> net.minecraft.world.item.Items.AIR, Fx.VOID);   // (retired: the Dream Grimoire)
         book(AddonItemRegistry.SHADOW_GRIMOIRE::get, Fx.YAMI,
                 "rise", 1, "shadow_exchange", 1, "umbral_step", 2, "sovereigns_grip", 2,
                 "unseen_hand", 2, "gate_of_shade", 2, "shadow_step", 3, "command_hunt", 3,
@@ -326,7 +322,7 @@ public final class GrimoireMastery {
     // ------------------------------------------------------------------ book data (shared with the client)
     public static Book bookOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
-        for (Book b : BOOKS) if (stack.is(b.item().get())) return b;
+        for (Book b : BOOKS) if (!b.retired() && stack.is(b.item().get())) return b;
         return null;
     }
 
