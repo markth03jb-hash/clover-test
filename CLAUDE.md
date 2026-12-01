@@ -40,7 +40,7 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
   grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
   Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`), Dungeon Rift crack 105 (`RiftCrackClient`), Black/Dark Grimoire
-  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Next free shape: 108 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
+  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`). Next free shape: 110 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
 - Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
   windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
   `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
@@ -56,7 +56,7 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   system are removed (old books are cleaned by `SkillTreeServer.strip`).
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.128.0, pushed)
+## Where things stand (1.129.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

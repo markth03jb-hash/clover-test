@@ -65,6 +65,7 @@ public final class ParasiteMoves {
         float dmg = (spear ? 9f : 6f) * (1f + 0.15f * rank(p, HONED)) * (frenzied(p) ? 1.4f : 1f) * spineBoost(p);
         int n = spear ? 1 : 1 + Math.round(2 * sw(p, HIVE));
         sound(sl, p.position(), SoundEvents.ARROW_SHOOT, 0.9f, 0.6f);
+        BeastFx.puff(sl, handPos(p), p.getLookAngle());
         for (int k = 0; k < n; k++) {
             Vec3 dir = rotY(p.getLookAngle(), Math.toRadians((k - (n - 1) / 2.0) * 6)).normalize();
             Vec3 from = handPos(p);
@@ -108,6 +109,7 @@ public final class ParasiteMoves {
         Vec3 c = p.position();
         FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, c.add(0, 0.05, 0), 0.3f, radius, 0.15f, 10);
         groundSpines(sl, c, radius * 0.8f, 12, 10);
+        BeastFx.shock(sl, c, radius);
         FxSend.shake(sl, c, 0.6f, 8, 14);
         sound(sl, c, SoundEvents.GENERIC_EXPLODE, 0.7f, 0.8f);
         sound(sl, c, SoundEvents.ANVIL_LAND, 0.5f, 0.5f);
