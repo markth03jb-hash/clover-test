@@ -444,11 +444,7 @@ public class ShadowArmyScreen extends Screen {
             Minecraft mc = Minecraft.getInstance();
             while (KEY.consumeClick()) {
                 if (mc.player == null || mc.screen != null) continue;
-                if (ParasiteClient.wheelKind(mc) != 2) {   // only with the System Grimoire worn
-                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Equip the System Grimoire to command your shadows")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY), true);
-                    continue;
-                }
+                if (ParasiteClient.wheelKind(mc) != 2) continue;   // only with the System Grimoire worn (otherwise the key is free for other things - no message)
                 act(0, 0, "");
             }
         }

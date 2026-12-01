@@ -543,6 +543,8 @@ public final class UiShotsServer {
             case 'Q' -> AddonItemRegistry.FUSE_GRIMOIRE.get();
             case 'F' -> AddonItemRegistry.FORESEEN_GRIMOIRE.get();
             case 'B' -> AddonItemRegistry.BOUND_GRIMOIRE.get();
+            case 'K' -> AddonItemRegistry.BLACK_GRIMOIRE.get();
+            case 'N' -> AddonItemRegistry.DARK_GRIMOIRE.get();
             default -> AddonItemRegistry.SOUND_GRIMOIRE.get();
         });
         net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putInt("xp", 10_000_000);
@@ -550,6 +552,33 @@ public final class UiShotsServer {
         ItemStack cur = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
         if (cur == null || !cur.is(book.getItem())) CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, book));
         io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p).setMana(2000);
+    }
+
+    /** The Black (K) and Dark (N) Grimoires' trees and their living particles (server/EdgeTrees). */
+    static void edge(ServerPlayer p, boolean black, String w) {
+        ServerLevel sl = p.serverLevel();
+        ItemStack b = BookTree.book(p);
+        var look = p.getLookAngle().multiply(1, 0, 1).normalize();
+        switch (w) {
+            case "tree" -> {
+                BookTree.testXp(b, 1500);
+                for (String s : black ? new String[]{"b1", "b2", "b4", "a1", "a2", "i1", "i2", "w1"} : new String[]{"c1", "c2", "c4", "d1", "d3", "s1", "s2", "w2"}) BookTree.testSet(b, s, 1);
+                BookTree.sync(p, true);
+            }
+            case "fx" -> {   // a husk ahead struck by the pages: flakes or the void, a slam or a tear
+                for (var old : sl.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) old.discard();
+                var z = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                if (z == null) return;
+                var at = p.position().add(look.scale(4.5));
+                z.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0); z.setNoAi(true); z.setInvulnerable(true);
+                sl.addFreshEntity(z);
+                AstaFx.damage(p, z, 0.5f, black ? "zetten" : "black_blade");
+                if (black) { EdgeTrees.fx(sl, 1, at.add(look.scale(1.5)), look, 3f, 4); EdgeTrees.fx(sl, 4, at.add(-1.2, 1.6, 0), at.add(1.2, 0.4, 0), 1f, 6); EdgeTrees.fx(sl, 3, p.position().add(look.scale(2)).add(0, 1, 0), net.minecraft.world.phys.Vec3.ZERO, 2f, 20); }
+                else { var side = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x); EdgeTrees.fx(sl, 10, at.add(side.scale(2)).add(0, 2.2, 0), at.subtract(side.scale(2)).add(0, 0.6, 0), 1.4f, 40); EdgeTrees.fx(sl, 11, p.position().add(look.scale(2)), net.minecraft.world.phys.Vec3.ZERO, 1.2f, 60); EdgeTrees.fx(sl, 14, at.add(look.scale(3)).add(0, 1.5, 0), net.minecraft.world.phys.Vec3.ZERO, 3f, 60); }
+            }
+            case "clear" -> { for (var old : sl.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) old.discard(); }
+            default -> {}
+        }
     }
 
     static void elementCast(ServerPlayer p, String which, String w) {
@@ -566,6 +595,7 @@ public final class UiShotsServer {
             return;
         }
         if (which.charAt(0) == 'O') { omen(p, w); return; }
+        if (which.charAt(0) == 'K' || which.charAt(0) == 'N') { edge(p, which.charAt(0) == 'K', w); return; }
         if ("XQF".indexOf(which.charAt(0)) >= 0) { trio(p, w); return; }
         if (which.charAt(0) == 'B') { bound(p, w); return; }
         switch (w) {

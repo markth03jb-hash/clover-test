@@ -546,6 +546,9 @@ public final class GrimoireMastery {
             String twin = stack.is(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_GRIMOIRE.get()) ? MeridianFx.partner(id.getPath()) : null;
             if (twin != null) have.add(new net.minecraft.resources.ResourceLocation(id.getNamespace(), twin));   // Meridian's day and night pages stand in for each other
         }
+        if (stack.is(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_GRIMOIRE.get())) {   // Call Dayreaver sleeps through the night (MeridianFx.turnPages)
+            have.add(new net.minecraft.resources.ResourceLocation(com.ironspellgrimoire.IronSpellGrimoire.MODID, "call_dayreaver"));
+        }
         if (!stale && have.containsAll(want) && c.getMaxSpellCount() >= want.size() + extra.size()) return false;
         var fresh = io.redspace.ironsspellbooks.api.spells.ISpellContainer.create(want.size() + extra.size(), c.isSpellWheel(), c.mustEquip());
         for (var ro : tg.presets()) fresh.addSpell(ro.get(), 1, true, stack);

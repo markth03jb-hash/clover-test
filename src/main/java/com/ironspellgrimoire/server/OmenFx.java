@@ -343,7 +343,7 @@ public final class OmenFx {
     static void omen(ServerLevel sl, LivingEntity t, boolean small) {
         Vec3 feet = t.position().add(0, 0.06, 0), c = mid(t);
         float k = small ? 0.6f : 1f;
-        var sign = fx(13, feet, 34); sign.r = 3.4f * k; send(sl, sign);
+        // (no sigil on the ground any more: the calamity itself is the sign - client/CalamityScenes)
         FxSend.shake(sl, feet, small ? 0.2f : 0.45f, 6, 18);
         if (!small) FxSend.impactFrame(sl, c, 3, false, 18);
         play(sl, c, "omen_ledger", 1.2f, 0.5f);

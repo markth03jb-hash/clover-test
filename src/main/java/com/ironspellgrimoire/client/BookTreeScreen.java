@@ -205,6 +205,28 @@ public class BookTreeScreen extends Screen {
                     if (fx > bx0 && fx < bx0 + bw) { Shapes.disc(fx, fy, 2.2, Shapes.alpha(acc, 0.14f * (6 - j) / 6f)); Shapes.disc(fx - 3, fy, 1.4, Shapes.alpha(acc, 0.12f * (6 - j) / 6f)); }
                 }
             }
+        } else if (b == BookTree.BLACK) {   // flakes of black torn off and drifting, and red cuts across the board
+            Random r = new Random(31);
+            for (int i = 0; i < 40; i++) {
+                double sx = bx0 + ((r.nextDouble() * bw + t * (3 + r.nextDouble() * 6)) % bw), sy = by0 + ((r.nextDouble() * bh - t * (2 + r.nextDouble() * 4)) % bh + bh) % bh;
+                double s0 = 1 + r.nextDouble() * 2.2, rot = t * (r.nextDouble() - 0.5) * 2 + i;
+                Shapes.line(sx - Math.cos(rot) * s0, sy - Math.sin(rot) * s0, sx + Math.cos(rot) * s0, sy + Math.sin(rot) * s0, 1.6, Shapes.alpha(0xFF000000, 0.7f));
+                if (i % 5 == 0) Shapes.disc(sx, sy, 0.7, Shapes.alpha(acc, 0.35f));
+            }
+            for (int k = 0; k < 3; k++) {
+                double yy = by0 + bh * (0.2 + 0.32 * k), ph = (t * 0.25 + k * 0.37) % 1.0;
+                Shapes.line(bx0 + bw * 0.1, yy + 26, bx0 + bw * 0.9, yy - 26, 0.8, Shapes.alpha(acc, 0.1f + 0.15f * (float) (1 - ph)));
+            }
+        } else if (b == BookTree.DARK) {   // night: slow rings of darkness and a crescent rising across it
+            Random r = new Random(17);
+            for (int i = 0; i < 12; i++) {
+                double bx = bx0 + r.nextDouble() * bw, by = by0 + r.nextDouble() * bh, ph = (t * 0.1 + r.nextDouble()) % 1.0;
+                Shapes.ring(bx, by, 2 + ph * 14, 3 + ph * 14, Shapes.alpha(acc, 0.12f * (float) (1 - ph)));
+                Shapes.disc(bx, by, 1.5 + ph * 5, Shapes.alpha(0xFF000000, 0.3f * (float) (1 - ph)));
+            }
+            double mx0 = bx0 + bw * (0.15 + 0.7 * ((t * 0.02) % 1.0)), my0 = by0 + bh * 0.3;
+            Shapes.disc(mx0, my0, 13, Shapes.alpha(bright, 0.12f));
+            Shapes.disc(mx0 + 5, my0 - 3, 12, Shapes.alpha(0xFF07040E, 0.95f));
         } else if (b == BookTree.FUSE) {
             Random r = new Random(5);
             for (int i = 0; i < 26; i++) {
@@ -246,6 +268,13 @@ public class BookTreeScreen extends Screen {
         } else if (b == BookTree.OMEN) {   // a line of ink; learned, a pale thread runs in it
             Shapes.line(ax, ay, bx, by, lit ? 2.4 : 1.4, lit ? col : Shapes.alpha(col, 0.6f));
             if (lit) Shapes.line(ax, ay, bx, by, 0.7, Shapes.alpha(bright, 0.7f));
+        } else if (b == BookTree.BLACK) {   // a jagged cut, red when learned
+            double mx = (ax + bx) / 2 + (uy) * 3, my = (ay + by) / 2 - (ux) * 3;
+            Shapes.line(ax, ay, mx, my, lit ? 2.0 : 1.1, col);
+            Shapes.line(mx, my, bx, by, lit ? 2.0 : 1.1, col);
+        } else if (b == BookTree.DARK) {   // a thread of darkness; learned, violet light runs along it
+            Shapes.line(ax, ay, bx, by, lit ? 2.6 : 1.4, lit ? 0xFF000000 : Shapes.alpha(col, 0.6f));
+            if (lit) { double f = (t * 0.4 + (x0 + y1) * 0.01) % 1.0; Shapes.line(ax, ay, bx, by, 0.8, Shapes.alpha(col, 0.8f)); Shapes.disc(ax + (bx - ax) * f, ay + (by - ay) * f, 1.6, bright); }
         } else if (b == BookTree.FUSE) {
             Shapes.line(ax, ay, bx, by, lit ? 1.8 : 1.2, col);
             if (lit) {
@@ -285,6 +314,18 @@ public class BookTreeScreen extends Screen {
             Shapes.eye(x, y, r * 0.6, learned ? 0.85 : can ? 0.4 : 0.12, learned ? Shapes.alpha(acc, 0.4f) : bg, learned ? bright : dim);
             if (n.kind() == BookTree.KEY) { Shapes.ring(x, y, r + 3.2, r + 4.4, rim); Shapes.ring(x, y, r + 5.6, r + 6.2, Shapes.alpha(rim, 0.5f)); }
             if (n.kind() == BookTree.STAT) for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + t; Shapes.disc(x + Math.cos(a) * (r + 2.5), y + Math.sin(a) * (r + 2.5), 0.9, learned ? bright : dim); }
+        } else if (b == BookTree.BLACK) {   // a black shield with a blade across it; learned, the edge burns red
+            Shapes.diamond(x, y, r + 1.2, rim);
+            Shapes.diamond(x, y, r - 0.6, learned ? 0xFF120406 : bg);
+            Shapes.line(x - r * 0.55, y + r * 0.55, x + r * 0.55, y - r * 0.55, learned ? 1.6 : 1, learned ? acc : dim);
+            if (n.kind() == BookTree.KEY) Shapes.diamondRing(x, y, r + 4, 1, rim);
+            if (n.kind() == BookTree.STAT) Shapes.disc(x, y, 1.4, learned ? bright : dim);
+        } else if (b == BookTree.DARK) {   // a crescent moon on a night disc; learned, it glows
+            Shapes.disc(x, y, r + 1.2, rim);
+            Shapes.disc(x, y, r - 0.5, learned ? 0xFF0A0614 : bg);
+            Shapes.disc(x - 1.5, y, r * 0.55, learned ? Shapes.alpha(bright, 0.9f) : dim);
+            Shapes.disc(x + 0.6, y - 1, r * 0.5, learned ? 0xFF0A0614 : bg);
+            if (n.kind() == BookTree.KEY) { Shapes.ring(x, y, r + 3.2, r + 4.4, rim); }
         } else if (b == BookTree.FUSE) {
             Shapes.line(x + r * 0.6, y - r * 0.6, x + r * 1.05, y - r * 1.15, 1.5, rim);
             Shapes.disc(x, y, r + 0.8, rim);

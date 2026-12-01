@@ -554,7 +554,7 @@ public final class UiShots {
         steps.add(new Step("ovd_ribbon_bind", () -> { onServer(p -> UiShotsServer.element(p, "o:ribbon_bind")); }, 14, true));
         steps.add(new Step("ovd_heartline_held", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); }, 6, true));   // the sword in hand, from the front
         steps.add(new Step("ovd_heartline_side", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); mc.player.setYRot(mc.player.getYRot() + 90); }, 6, true));   // ...and from the side
-        steps.add(new Step("ovd_heartline_fp", () -> { mc.player.setYRot(mc.player.getYRot() - 90); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }, 6, true));   // ...and in first person
+        steps.add(new Step("ovd_heartline_fp", () -> { mc.player.setYRot(mc.player.getYRot() - 90); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); }, 6, true));   // ...and in first person
         steps.add(new Step("ovd_redline", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.element(p, "o:redline")); }, 16, true));
         steps.add(new Step("ovd_final_beat", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "o:final_beat")); }, 10, true));   // the silence
         steps.add(new Step("ovd_final_cut", () -> { }, 9, true));   // the cut
@@ -896,6 +896,14 @@ public final class UiShots {
         steps.add(new Step("mer_hud", () -> MeridianClient.sample(mc.player.getId(), 1.12f, 1f, 7, 0, false), 4, true));
         steps.add(new Step("mer_clear", () -> onServer(p -> UiShotsServer.element(p, "M:clear")), 4, true));
         // the Grimoire of Ill Omen: marks over a zombie and a villager, the Afterimage walking off, The Law Itself
+        // the Black and Dark Grimoires: their trees, wheels and living particles (server/EdgeTrees)
+        steps.add(new Step("bk_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "b2"; onServer(p -> UiShotsServer.element(p, "K:tree")); }, 14, false));
+        steps.add(new Step("bk_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 0; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("bk_fx", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.element(p, "K:fx")); }, 5, true));
+        steps.add(new Step("dk_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "c2"; onServer(p -> UiShotsServer.element(p, "N:tree")); }, 14, false));
+        steps.add(new Step("dk_wheel", () -> { mc.setScreen(null); BookTreeScreen.forceHover = null; BookTreeWheel.forceHover = 2; mc.setScreen(new BookTreeWheel()); }, 8, false));
+        steps.add(new Step("dk_fx", () -> { mc.setScreen(null); BookTreeWheel.forceHover = -1; onServer(p -> UiShotsServer.element(p, "N:fx")); }, 8, true));
+        steps.add(new Step("dk_fx_clear", () -> onServer(p -> UiShotsServer.element(p, "N:clear")), 4, true));
         steps.add(new Step("om_marks", () -> { mc.setScreen(null); mc.options.hideGui = false; TrackerMode.set(2); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setXRot(6); onServer(p -> { p.setXRot(6); UiShotsServer.element(p, "O:marks"); }); }, 30, true));
         steps.add(new Step("om_after", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "O:after")); }, 18, true));
         steps.add(new Step("om_law", () -> onServer(p -> UiShotsServer.element(p, "O:law")), 34, true));
@@ -1137,6 +1145,7 @@ public final class UiShots {
         }
         if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
+        if (step.startsWith("bk_") || step.startsWith("dk_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.EdgeTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
         if (step.startsWith("gw_")) return new Class<?>[]{GrimoireWheel.class, ManaBarHud.class};
         if (step.startsWith("rift_crack")) return new Class<?>[]{RiftCrackClient.class, FxRenderer.class};
         if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};

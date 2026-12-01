@@ -153,7 +153,8 @@ public class AstaFx {
         // ... an evolved spell harder still, and everything from an Ascended grimoire
         final float dmg = dmg0 * StarForge.boost(p, id) * GrimoireMastery.ultimateBoost(io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p), id)
                 * SpellEvolution.boost(p, id) * Ascension.boost(p, id) * GrimoireUpgrades.damageMult(p, t)
-                * (StarForge.mutation(p, id) == StarForge.MUT_EXECUTE && t.getHealth() < t.getMaxHealth() * 0.3f ? 1.4f : 1f);   // Execute
+                * (StarForge.mutation(p, id) == StarForge.MUT_EXECUTE && t.getHealth() < t.getMaxHealth() * 0.3f ? 1.4f : 1f)   // Execute
+                * EdgeTrees.mult(p, t, id);   // the Black and Dark Grimoires' trees
         if (CastSync.deferDamage(p, t, () -> { if (t.isAlive()) damage(p, t, dmg0, id); })) return;   // lands when the move reaches it
         var spell = spellById(id);
         float before = t.getHealth();
@@ -161,6 +162,7 @@ public class AstaFx {
         else t.hurt(p.damageSources().playerAttack(p), dmg);
         if (!"thirst".equals(id)) HitFx.land(p, t, dmg);   // the weight of the hit (not for Bleed's own ticks)
         if (echoing) return;
+        EdgeTrees.afterHit(p, t, id, dmg0);
         Ascension.afterHit(p, t, id);
         GrimoireUpgrades.afterHit(p, t);
         if (SpellEvolution.afterHit(p, t, id)) {   // an evolved spell on an Ascended grimoire: the hit strikes again, gold
@@ -677,7 +679,7 @@ public class AstaFx {
     public static void devilUnion(ServerPlayer p) {
         ServerLevel sl = p.serverLevel();
         final boolean full = LimitBreak.active(p);   // Surpassing Limits: Full Devil Union - it holds for the whole state
-        final int UNION_TICKS = full ? Math.max(AstaFx.UNION_TICKS, LimitBreak.ticksLeft(p)) : AstaFx.UNION_TICKS;
+        final int UNION_TICKS = full ? Math.max(AstaFx.UNION_TICKS, LimitBreak.ticksLeft(p)) : AstaFx.UNION_TICKS + EdgeTrees.unionBonus(p);   // (Devil's Debt: longer)
         UNION.put(p.getUUID(), sl.getGameTime() + UNION_TICKS);
         // every grimoire spell becomes its devil version (new icons too) - one tick later, so the cast that started it finishes first
         later(1, () -> { if (!p.isRemoved()) DevilBook.apply(p, true); });

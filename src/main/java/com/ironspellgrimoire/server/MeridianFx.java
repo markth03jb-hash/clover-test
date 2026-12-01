@@ -85,7 +85,7 @@ public final class MeridianFx {
         boolean borrowed, wasDay, init;
         int pages = -1;   // which pages the book holds: 0 day, 1 night (-1 not yet set)
         double lastDist = -1;
-        Vec3 star;
+        Vec3 star, starDir = Vec3.ZERO;
         float starSize;
     }
     static final Map<UUID, State> S = new HashMap<>();
@@ -200,6 +200,16 @@ public final class MeridianFx {
                 have.add(to);
             }
         }
+        var reaver = io.redspace.ironsspellbooks.api.registry.SpellRegistry.getSpell(new net.minecraft.resources.ResourceLocation("iron_spell_grimoire", "call_dayreaver"));
+        if (reaver != null) {
+            if (night && have.contains("call_dayreaver")) {   // the sun-axe's page sleeps through the night
+                if (edit == null) edit = c.mutableCopy();
+                edit.removeSpell(reaver);
+            } else if (!night && !have.contains("call_dayreaver")) {
+                if (edit == null) edit = c.mutableCopy();
+                edit.addSpell(reaver, 1, true);
+            }
+        }
         if (edit == null) return false;
         io.redspace.ironsspellbooks.api.spells.ISpellContainer.set(book, edit.toImmutable());
         return true;
@@ -231,7 +241,7 @@ public final class MeridianFx {
         if (!day && s.wasDay) say(p, DUSK, true);
         s.wasDay = day;
         // the book turns its own pages with the sun: day pages while it's up, night pages once it's low
-        int want = sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;
+        int want = zenith(p) ? 0 : sun(sl) <= 0.3f || sl.dimension() != Level.OVERWORLD ? 1 : 0;   // (Zenith Unbound - Borrowed Noon too - brings the day pages back)
         if (want != s.pages) {
             boolean first = s.pages < 0;
             if (turnPages(p, want == 1) || first) {
@@ -245,6 +255,11 @@ public final class MeridianFx {
                 }
             }
             s.pages = want;
+        }
+        if (s.pages == 1 && p.getMainHandItem().is(AddonItemRegistry.DAYREAVER.get())) {   // the sun-axe can't be held at night
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            p.displayClientMessage(Component.literal("The Dayreaver fades with the sun.").withStyle(ChatFormatting.GOLD), true);
+            play(sl, p.position(), "meridian_dawn", 0.6f, 0.6f);
         }
         // Unbowed: hold your ground and Pride grows; run and it's lost
         LivingEntity foe = nearestFoe(p, 12);
@@ -380,40 +395,66 @@ public final class MeridianFx {
 
     // ================================================================== day pages
     /** Hearth Star: a small sun before you that goes where you look, burning what it touches. Its size follows the meter. */
+    /** Hearth Star: a small sun thrown from your hands toward where you aim - it bursts on whatever it strikes (a foe or
+     *  a wall), or when its fuse runs out 1.7 s later. The size of a marble at dawn, a boulder at noon. */
     public static void hearthStar(ServerPlayer p, float power) {
         State s = st(p);
         ServerLevel sl = p.serverLevel();
-        Vec3 at = s.star != null ? s.star : p.getEyePosition().add(p.getLookAngle().scale(2.5));
+        if (s.star != null) burst(p, s);   // one sun at a time: a star still flying bursts where it is
+        Vec3 dir = p.getLookAngle().normalize();
+        Vec3 at = p.getEyePosition().add(dir.scale(1.2));
         star(p, at);
-        s.starUntil = sl.getGameTime() + 400;
-        ModeHud.show(p, "hearth_star", 400);
+        s.starDir = dir;
+        s.starUntil = sl.getGameTime() + STAR_FUSE;
         s.starSize = 0.35f + 1.4f * Math.min(1f, meter(p));
         if (zenith(p)) s.starSize = 2.2f;
         play(sl, at, "meridian_star", 1.1f, 1.2f - s.starSize * 0.2f);
-        var b = fx(9, at, 10); b.r = s.starSize * 2.2f; send(sl, b);
+        var b = fx(9, at, 10); b.r = s.starSize * 1.6f; send(sl, b);
     }
+
+    static final int STAR_FUSE = 34;
+    static final double STAR_SPEED = 0.9;
 
     static void star(Player p, Vec3 at) { st(p).star = at; }
 
+    /** The sun in flight: straight on toward where you aimed; it bursts on a wall, a foe, or its fuse. */
     static void starTick(ServerPlayer p, State s) {
         ServerLevel sl = p.serverLevel();
         long now = sl.getGameTime();
-        if (now >= s.starUntil || p.level() != sl) { s.star = null; return; }
-        // drift toward what you look at: a foe in your sights, else the point you look at (14 blocks, stopped by walls)
-        Vec3 eye = p.getEyePosition();
-        LivingEntity sighted = aimed(p, 14, 8);
-        Vec3 aim = sighted != null ? mid(sighted) : clip(sl, p, eye, eye.add(p.getLookAngle().scale(14)));
-        Vec3 to = aim.subtract(s.star);
-        double step = Math.min(to.length(), 0.45);
-        if (step > 0.01) s.star = s.star.add(to.normalize().scale(step));
-        if (now % 2 == 0) { var st = fx(0, s.star, 4); st.v = new Vec3(p.getId(), 0, 0); st.r = s.starSize; send(sl, st); }   // the sun itself (client: one per mage, moved)
-        if (now % 10 == 0) {
-            float dmg = (1.4f + 4.2f * Math.min(1.25f, meter(p))) * dawnbreak(p);
-            for (LivingEntity t : enemies(sl, p, new AABB(s.star, s.star).inflate(s.starSize + 0.7))) {
-                if (mid(t).distanceTo(s.star) > s.starSize + 1.0) continue;
-                AstaFx.damage(p, t, dmg, "hearth_star");
-                t.setSecondsOnFire(2);
-            }
+        if (p.level() != sl) { s.star = null; return; }
+        if (now >= s.starUntil) { burst(p, s); return; }
+        Vec3 next = s.star.add(s.starDir.scale(STAR_SPEED));
+        Vec3 hit = clip(sl, p, s.star, next);
+        boolean wall = hit.distanceToSqr(next) > 1e-4;
+        Vec3 to = wall ? hit : next;
+        for (LivingEntity t : enemies(sl, p, new AABB(s.star, to).inflate(s.starSize * 0.5 + 0.4))) {
+            s.star = mid(t).distanceTo(to) < mid(t).distanceTo(s.star) ? to : s.star;
+            burst(p, s);
+            return;
+        }
+        s.star = to;
+        if (wall) { burst(p, s); return; }
+        var st = fx(0, s.star, 3); st.v = new Vec3(p.getId(), 0, 0); st.r = s.starSize; send(sl, st);   // the sun itself (client: one per mage, moved)
+    }
+
+    /** The sun bursts where it is: fire and light in a ring, burning and throwing back what's in it. */
+    static void burst(ServerPlayer p, State s) {
+        if (s.star == null) return;
+        ServerLevel sl = p.serverLevel();
+        Vec3 c = s.star;
+        s.star = null;
+        float m = Math.min(1.25f, meter(p));
+        float R = 1.6f + 1.4f * s.starSize;
+        float dmg = (4f + 10f * m) * dawnbreak(p) * (zenith(p) ? 1.5f : 1f);
+        { var kill = fx(98, c, 1); kill.v = new Vec3(p.getId(), 0, 0); kill.a0 = 0; send(sl, kill); }   // the star itself is spent
+        { var fl = fx(9, c, 16); fl.r = R * 1.3f; send(sl, fl); }
+        play(sl, c, "meridian_flare", 1.1f, 1.3f);
+        FxSend.shake(sl, c, 0.25f + 0.15f * s.starSize, 6, 20);
+        for (LivingEntity t : enemies(sl, p, new AABB(c, c).inflate(R))) {
+            if (mid(t).distanceTo(c) > R + 0.5) continue;
+            AstaFx.damage(p, t, dmg, "hearth_star");
+            t.setSecondsOnFire(3);
+            Kit.push(t, mid(t).subtract(c), 0.6, 0.25);
         }
     }
 
@@ -425,7 +466,7 @@ public final class MeridianFx {
         Vec3 eye = p.getEyePosition();
         Vec3 c = big ? s.star : clip(sl, p, eye, eye.add(p.getLookAngle().scale(10)));
         float m = Math.min(1.25f, meter(p));
-        float R = big ? 2.5f + 2.6f * s.starSize : 2.5f;
+        float R = big ? 2.5f + 2.6f * s.starSize : 2.5f;   // (a star in flight bursts big where it is)
         float dmg = (big ? 8f + 18f * m : 5f + 8f * m) * dawnbreak(p) * (zenith(p) ? 1.5f : 1f);
         s.star = null;
         Vec3 g = BossKit.ground(sl, c.add(0, 1, 0));
