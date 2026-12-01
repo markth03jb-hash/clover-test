@@ -847,5 +847,5 @@ public final class TimeFx {
         sound(p.serverLevel(), p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.6f);
     }
 
-    public static void clearAll() { LAST.clear(); PREV.clear(); BOLTED.clear(); STOLEN.clear(); HELD.clear(); }
+    public static void clearAll() { LAST.clear(); BOLTED.clear(); STOLEN.clear(); HELD.clear(); }
 }
