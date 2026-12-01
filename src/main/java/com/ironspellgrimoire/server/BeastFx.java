@@ -18,7 +18,7 @@ public final class BeastFx {
 
     private static FxPacket pk(int shape, int kind, Vec3 c, int life) {
         FxPacket p = new FxPacket();
-        p.shape = shape; p.id = FxSend.nextId(); p.h = kind; p.c = c; p.life = life; p.v = new Vec3(-1, 0, 0);
+        p.shape = (byte) shape; p.id = FxSend.nextId(); p.h = kind; p.c = c; p.life = life; p.v = new Vec3(-1, 0, 0);
         p.a1 = (float) (Math.random() * 1000);
         return p;
     }
