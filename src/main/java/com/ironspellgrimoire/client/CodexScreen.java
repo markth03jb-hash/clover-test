@@ -114,7 +114,7 @@ public class CodexScreen extends Screen {
          "## Architect of Ruin Grimoire",
          "A fortress inside a book. Earn Stone from foes, build rooms on a floor plan that grows, pair rooms side by side, claim banners for a garrison, raise Siege Mode's walls and towers round you (a Ring, a Line or a Horseshoe) and command it with G. A finished fortress can be rebuilt for stars. Its own menu has a guided tour and a full guide."},
         {"Exclusive Trees and the G Wheel",
-         "Some grimoires grow a skill tree of their own (open it with the G key): the Vector Field, the Fuse Board, the Sightlines, the Bond Tree and the Ledger of Ill Luck.",
+         "Some grimoires grow a skill tree of their own (open it with the G key): the Vector Field, the Fuse Board, the Sightlines, the Bond Tree, the Ledger of Ill Luck, the Anti-Magic Edge (Black Grimoire) and the Night Path (Dark Grimoire).",
          "## Growing it",
          "Each of those books counts what it does best - force turned aside, foes caught in a blast, blows dodged, battles fought for others - and that growth makes levels, up to 30. Every level is a point, and every mastery level two more (the Bond Tree, the biggest, gets twice the growth's).",
          "## What's in a tree",

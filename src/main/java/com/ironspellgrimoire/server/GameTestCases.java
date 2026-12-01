@@ -403,6 +403,8 @@ final class GameTestCases {
                 "seraph: fold the wing", (java.util.function.BiConsumer<ServerPlayer, Float>) (pl, pw) -> { BoundFx.awaken(pl, false); SeraphFx.foldWing(pl, pw); if (BoundFx.testAwake(pl)) throw new IllegalStateException("the wing didn't fold"); }, "q"));
         queue.add(new TrioTest(BookTree.BOUND));
         queue.add(new TrioTest(BookTree.OMEN));
+        queue.add(new TrioTest(BookTree.BLACK));
+        queue.add(new TrioTest(BookTree.DARK));
         queue.add(new KeepGrimoireTest());
         queue.add(new LadderTest());
         queue.add(new BossFightTest());
@@ -2014,8 +2016,8 @@ final class GameTestCases {
      *  blow so that stepping away dodges it and staying lets it land. */
     static final class TrioTest extends Test {
         final int kind;
-        TrioTest(int kind) { super("trio: " + new String[]{"vector", "quiet fuse", "foreseen", "bound demon", "ill omen"}[kind] + " tree, wheel and passive"); this.kind = kind; }
-        @Override Class<?>[] roots() { return new Class<?>[]{BookTree.class, VectorFx.class, FuseFx.class, ForeseenFx.class, BoundFx.class, OmenFx.class}; }
+        TrioTest(int kind) { super("trio: " + new String[]{"vector", "quiet fuse", "foreseen", "bound demon", "ill omen", "black grimoire", "dark grimoire"}[kind] + " tree, wheel and passive"); this.kind = kind; }
+        @Override Class<?>[] roots() { return new Class<?>[]{BookTree.class, VectorFx.class, FuseFx.class, ForeseenFx.class, BoundFx.class, OmenFx.class, EdgeTrees.class, AstaFx.class, DashQueue.class}; }
         final java.util.List<String> bad = new java.util.ArrayList<>();
         ItemStack prev = ItemStack.EMPTY, bk;
         BlockState[] before;
@@ -2039,7 +2041,9 @@ final class GameTestCases {
             bk = new ItemStack(kind == BookTree.VECTOR ? com.ironspellgrimoire.registry.AddonItemRegistry.VECTOR_GRIMOIRE.get()
                     : kind == BookTree.FUSE ? com.ironspellgrimoire.registry.AddonItemRegistry.FUSE_GRIMOIRE.get()
                     : kind == BookTree.BOUND ? com.ironspellgrimoire.registry.AddonItemRegistry.BOUND_GRIMOIRE.get()
-                    : kind == BookTree.OMEN ? com.ironspellgrimoire.registry.AddonItemRegistry.OMEN_GRIMOIRE.get() : com.ironspellgrimoire.registry.AddonItemRegistry.FORESEEN_GRIMOIRE.get());
+                    : kind == BookTree.OMEN ? com.ironspellgrimoire.registry.AddonItemRegistry.OMEN_GRIMOIRE.get()
+                    : kind == BookTree.BLACK ? com.ironspellgrimoire.registry.AddonItemRegistry.BLACK_GRIMOIRE.get()
+                    : kind == BookTree.DARK ? com.ironspellgrimoire.registry.AddonItemRegistry.DARK_GRIMOIRE.get() : com.ironspellgrimoire.registry.AddonItemRegistry.FORESEEN_GRIMOIRE.get());
             CompoundTag mt = new CompoundTag(); mt.putInt("xp", 10_000_000);
             bk.getOrCreateTag().put(GrimoireMastery.masteryTag(), mt);
             prev = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
@@ -2047,7 +2051,8 @@ final class GameTestCases {
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, bk));
             bk = BookTree.book(p);
             BookTree.testClearCd(p);
-            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p);
+            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             husk = put(0, 1.6);
             before = snapshot();
@@ -2059,8 +2064,9 @@ final class GameTestCases {
             for (var d : sl().getEntitiesOfClass(com.ironspellgrimoire.entity.ForeseenDouble.class, new AABB(home, home).inflate(40))) d.discard();
             ItemStack back = prev;
             top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, back));
-            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p);
+            VectorFx.testReset(p); FuseFx.testReset(p); ForeseenFx.testReset(p); BoundFx.testReset(p); OmenFx.testReset(p); EdgeTrees.testReset(p);
             BookTree.testClearCd(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             p.setHealth(p.getMaxHealth());
         }
         int rk(String id) { return BookTree.rank(BookTree.book(p), id); }
@@ -2135,6 +2141,24 @@ final class GameTestCases {
                         net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(ev);
                         if (!ev.isCanceled()) bad.add("you could still cast while taken over");
                         if (!p.getMainHandItem().is(com.ironspellgrimoire.registry.AddonItemRegistry.DEMON_KATANA.get())) bad.add("the katana isn't in your hand in a takeover");
+                    } else if (kind == BookTree.BLACK || kind == BookTree.DARK) {
+                        // a page's blow: the tree grows and the target is flaked (Black) or shrouded (Dark); Heavier Edge / Keener Dark add to it
+                        float xp0 = BookTree.xp(bk);
+                        husk.invulnerableTime = 0;
+                        float h0 = husk.getHealth();
+                        AstaFx.damage(p, husk, 5f, kind == BookTree.BLACK ? "zetten" : "black_blade");
+                        if (BookTree.xp(BookTree.book(p)) <= xp0) bad.add("a page's blow didn't grow the tree");
+                        if (!EdgeTrees.testMarked(husk)) bad.add("the blow didn't mark the husk");
+                        float plain = h0 - husk.getHealth();
+                        BookTree.testSet(bk, kind == BookTree.BLACK ? "b1" : "c1", 3);
+                        husk.invulnerableTime = 0;
+                        h0 = husk.getHealth();
+                        AstaFx.damage(p, husk, 5f, kind == BookTree.BLACK ? "zetten" : "black_blade");
+                        if (h0 - husk.getHealth() <= plain + 0.01f) bad.add("three ranks of the damage node added nothing (" + plain + " -> " + (h0 - husk.getHealth()) + ")");
+                        BookTree.testSet(bk, kind == BookTree.BLACK ? "b1" : "c1", 0);
+                        BookTree.testClearCd(p);
+                        BookTree.useWheel(p, 0);   // Sword Call / Dark Cloak
+                        if (kind == BookTree.DARK && EdgeTrees.extra(p, BookTree.DARK)[0] <= 0) bad.add("Dark Cloak didn't take");
                     } else if (kind == BookTree.OMEN) {
                         // the Ledger of Ill Luck: a calamity grows the tree, Ill Star makes it land harder, Read the Signs marks
                         BookTree.testSet(bk, "c1", 3);
@@ -2193,6 +2217,13 @@ final class GameTestCases {
                             if (!BoundFx.testAwake(p)) bad.add("Never Again: the seraph didn't wake for a dying ally");
                             else if (!p.getAbilities().mayfly) bad.add("awake, but no flight");
                         }
+                    } else if (kind == BookTree.BLACK) {
+                        if (!p.getMainHandItem().is(com.ironspellgrimoire.registry.AddonItemRegistry.DEMON_SLAYER_SWORD.get())) bad.add("Sword Call didn't put the greatsword in your hand (" + p.getMainHandItem() + ")");
+                    } else if (kind == BookTree.DARK) {
+                        BookTree.testSet(bk, "w1", 1);
+                        double z0 = p.getZ();
+                        BookTree.useWheel(p, 1);   // Shadow Step, ahead
+                        if (Math.abs(p.getZ() - z0) + Math.abs(p.getX() - home.x) < 2) bad.add("Shadow Step didn't move you");
                     } else if (kind == BookTree.OMEN) {
                         if (husk.getHealth() >= huskHp) bad.add("the calamity did no damage to the husk");
                         BookTree.testSet(bk, "w2", 1);

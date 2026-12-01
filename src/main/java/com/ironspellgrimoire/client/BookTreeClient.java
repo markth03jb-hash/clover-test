@@ -11,7 +11,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** The Vector, Quiet Fuse and Foreseen trees as the server last sent them (server/BookTree), and each book's colours. */
+/** The grimoire trees as the server last sent them (server/BookTree), and each book's colours. */
 @Mod.EventBusSubscriber(modid = "iron_spell_grimoire", value = Dist.CLIENT)
 public final class BookTreeClient {
     private BookTreeClient() {}
@@ -27,7 +27,9 @@ public final class BookTreeClient {
             {0xFF180A13, 0xEE22101B, 0xFF5C3248, 0xFFFF7FB4, 0xFFFFE6C8, 0xFFA88496},   // Quiet Fuse: rose on charcoal plum
             {0xFF060A1C, 0xEE0C1230, 0xFF2C3A6C, 0xFF9DB9FF, 0xFFEAF0FF, 0xFF8090C0},   // Foreseen: ice-white on deep navy
             {0xFF100508, 0xEE1A090D, 0xFF4A1E24, 0xFFE0303C, 0xFFF4F0F2, 0xFF9A7A80},   // Bound Demon: crimson and salt-white on black
-            {0xFF04050C, 0xEE080A16, 0xFF1E2A52, 0xFF6E96FF, 0xFFDCE6FF, 0xFF6E7898}};  // Ill Omen: ink-black, a cold blue sheen
+            {0xFF04050C, 0xEE080A16, 0xFF1E2A52, 0xFF6E96FF, 0xFFDCE6FF, 0xFF6E7898},   // Ill Omen: ink-black, a cold blue sheen
+            {0xFF0A0506, 0xEE14080A, 0xFF4A1A1C, 0xFFFF2A22, 0xFFF0E6E0, 0xFF8A7472},   // Black Grimoire: blood-red edge on pitch black
+            {0xFF07040E, 0xEE0E0818, 0xFF2E1A4A, 0xFFA45CFF, 0xFFE6DAFF, 0xFF7A6A98}};  // Dark Grimoire: violet light on night
 
     public static void sync(BookTreePackets.Sync m) {
         book = m.book; xp = m.xp; points = m.points; cd = m.cd; extra = m.extra; respec = m.respec;

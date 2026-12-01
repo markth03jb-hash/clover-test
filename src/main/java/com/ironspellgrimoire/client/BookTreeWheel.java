@@ -35,6 +35,8 @@ public class BookTreeWheel extends Screen {
             String mode = new String[]{"Balanced", "Restrain", "Release"}[Math.max(0, Math.min(2, x[5]))];
             return x[1] > 0 ? "TAKEN OVER" : x[3] > 0 ? "Awake - " + (x[3] + 19) / 20 + " s" : "Possession " + x[0] + "%  -  " + mode;
         }
+        if (b == BookTree.BLACK) return x.length > 1 ? (x[1] > 0 ? "Null Ward - " + (x[1] + 19) / 20 + " s" : new String[]{"No sword drawn", "One sword drawn", "Both swords drawn"}[Math.max(0, Math.min(2, x[0]))]) : "";
+        if (b == BookTree.DARK) return x.length > 0 ? (x[0] > 0 ? "Dark Cloak - " + (x[0] + 19) / 20 + " s" : "Blade bare") : "";
         if (b == BookTree.OMEN) return x.length > 2 ? (x[2] > 0 ? "The Law holds - " + (x[2] + 19) / 20 + " s" : x[0] + " marked  -  fullest bar " + x[1] + "%") : "";
         return x.length > 0 ? String.format("%.2f s warning", x[0] / 20f) : "";
     }
@@ -92,6 +94,13 @@ public class BookTreeWheel extends Screen {
             Shapes.eye(cx, cy - 10, 14, 0.3 + 0.6 * poss, 0xEE140608, ACC);
             Shapes.disc(cx, cy - 10, 2.5 + 2.5 * poss, ACC);
             Shapes.disc(cx, cy - 10, 1.1, BG);
+        } else if (b == BookTree.BLACK) {   // a greatsword standing in the middle
+            Shapes.line(cx, cy - 24, cx, cy - 2, 3, ACC);
+            Shapes.line(cx - 7, cy - 6, cx + 7, cy - 6, 2, ACC);
+            Shapes.line(cx, cy - 24, cx, cy - 6, 1, BRIGHT);
+        } else if (b == BookTree.DARK) {   // a crescent
+            Shapes.disc(cx - 3, cy - 12, 10, ACC);
+            Shapes.disc(cx + 1, cy - 14, 9, Shapes.alpha(BG, 1f));
         } else if (b == BookTree.FUSE) {
             Shapes.line(cx + 14, cy - 14, cx + 20, cy - 21, 2, mc);
             Shapes.disc(cx + 21, cy - 22, 2 + Math.sin(t * 11), BRIGHT);
@@ -114,7 +123,7 @@ public class BookTreeWheel extends Screen {
             g.drawCenteredString(font, name, tx, ty + 4, !ok ? DIM : i == hover ? 0xFFFFFFFF : BRIGHT);
             if (ok && BookTreeClient.cd.length > i && BookTreeClient.cd[i] > 0) g.drawCenteredString(font, (BookTreeClient.cd[i] + 19) / 20 + "s", tx, ty + 14, DIM);
         }
-        boolean eyeMid = b == BookTree.FORESEEN || b == BookTree.BOUND || b == BookTree.OMEN;
+        boolean eyeMid = b == BookTree.FORESEEN || b == BookTree.BOUND || b == BookTree.OMEN || b == BookTree.BLACK || b == BookTree.DARK;
         g.drawCenteredString(font, eyeMid ? "" : "Tree", cx, cy - 4, centre ? 0xFFFFFFFF : BRIGHT);
         if (eyeMid) g.drawCenteredString(font, "Tree", cx, cy + 6, centre ? 0xFFFFFFFF : BRIGHT);
         if (BookTreeClient.free() > 0) g.drawCenteredString(font, "+" + BookTreeClient.free(), cx, cy + (eyeMid ? 16 : 6), ACC);

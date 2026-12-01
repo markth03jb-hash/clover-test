@@ -18,8 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
 
 /**
- * The exclusive trees of three grimoires - the Vector Field (Vector Grimoire), the Fuse Board (Grimoire of the Quiet
- * Fuse) and the Sightlines (Grimoire of the Foreseen). Each is its own, apart from the shared Mana Tree, and grows its
+ * The exclusive trees of the grimoires that have one - the Vector Field (Vector Grimoire), the Fuse Board (Grimoire of
+ * the Quiet Fuse), the Sightlines (Foreseen), the Bond Tree (Bound Demon), the Ledger of Ill Luck (Ill Omen), the
+ * Anti-Magic Edge (Black Grimoire) and the Night Path (Dark Grimoire); the last two run in server/EdgeTrees. Each is its own, apart from the shared Mana Tree, and grows its
  * own way:
  * <ul>
  *   <li>Growth: each book counts what it does best (force redirected, foes caught in blasts, blows dodged) as growth;
@@ -56,11 +57,11 @@ public final class BookTree {
                 || s.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO);
     }
 
-    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4;
+    public static final int VECTOR = 0, FUSE = 1, FORESEEN = 2, BOUND = 3, OMEN = 4, BLACK = 5, DARK = 6;
     public static final int STAT = 0, PASSIVE = 1, SKILL = 2, WHEEL = 3, KEY = 4, ROOT = 5;
     public static final int MAX_LEVEL = 30, RESPEC_TICKS = 6000;
-    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck"};
-    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called"};
+    public static final String[] TREE = {"The Vector Field", "The Fuse Board", "The Sightlines", "The Bond Tree", "The Ledger of Ill Luck", "The Anti-Magic Edge", "The Night Path"};
+    public static final String[] GROWTH = {"Force redirected", "Foes caught in blasts", "Blows dodged", "Battles fought for others", "Calamities called", "Harm cut into the world", "Harm dealt from the dark"};
 
     /** One node: where it sits on the board (x 0-8, y 0-7), what it needs (any one of), its ranks and cost a rank,
      *  what kind it is, its words, its icon (a spell icon, or "" for a drawn glyph), and the keystone it excludes. */
@@ -73,7 +74,7 @@ public final class BookTree {
         return new Node(id, x, y, req.split("\\|"), 1, 3, KEY, name, desc, "", excl);
     }
 
-    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen());
+    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark());
 
     // ------------------------------------------------------------------ the Vector Field
     private static List<Node> vector() {
@@ -321,6 +322,74 @@ public final class BookTree {
         return l;
     }
 
+    // ------------------------------------------------------------------ the Anti-Magic Edge (Black Grimoire)
+    private static List<Node> black() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Anti-Magic Edge", "Every blow of this book's pages leaves black flakes of anti-magic in what it cuts: for 3 s it takes 8% more from your pages.", "summon_greatsword"));
+        // the Blade
+        l.add(n("b1", 1, 1, "root", 3, 1, STAT, "Heavier Edge", "+5% damage from this book's pages, per rank.", ""));
+        l.add(n("b2", 0, 2, "b1", 1, 2, SKILL, "Twin Zetten", "Zetten cuts twice: a second, smaller cut lands 0.4 s later at 40%.", "zetten"));
+        l.add(n("b3", 2, 2, "b1", 1, 2, SKILL, "Dash Through", "Piercing Dash leaves a black line behind it that cuts everything it passed once more, 0.5 s later, at 30%.", "piercing_dash"));
+        l.add(n("b4", 1, 3, "b2|b3", 1, 2, PASSIVE, "Cleave", "A page's blow also catches the nearest other foe within 3 blocks, at 35%.", ""));
+        l.add(n("b5", 1, 4, "b4", 1, 2, SKILL, "Splitting Sky", "Sky Splitter throws what it strikes up into the air.", "sky_splitter"));
+        // Anti-Magic
+        l.add(n("a1", 4, 1, "root", 3, 1, STAT, "Null Skin", "Spells hit you 4% softer while this book is worn, per rank.", ""));
+        l.add(n("a2", 3, 2, "a1", 1, 2, PASSIVE, "Spell Eater", "Each page blow eats a little magic: 3 mana back to you.", ""));
+        l.add(n("a3", 5, 2, "a1", 1, 2, SKILL, "Magic Breaker", "For 4 s after Anti Magic, magic projectiles that reach you crumble to ash.", "anti_magic"));
+        l.add(n("a4", 4, 3, "a2|a3", 1, 2, PASSIVE, "Shield Breaker", "Your pages strike bosses and elites 15% harder.", ""));
+        l.add(n("a5", 4, 4, "a4", 1, 2, SKILL, "Null Burst", "Anti Magic bursts out of you: 6 damage to every foe within 4.", "anti_magic"));
+        // Instinct
+        l.add(n("i1", 7, 1, "root", 2, 1, STAT, "Ki Reach", "Ki Sense reaches 8 blocks further and its marks last 4 s longer, per rank.", ""));
+        l.add(n("i2", 6, 2, "i1", 1, 2, PASSIVE, "Read the Blow", "Every 4th blow on you while you hold a sword lands at half.", ""));
+        l.add(n("i3", 8, 2, "i1", 1, 2, SKILL, "Riposte", "Instinct Guard's counter cuts 50% harder.", "instinct_guard"));
+        l.add(n("i4", 7, 3, "i2|i3", 1, 2, PASSIVE, "Last Breath of Ki", "Fall under 30% health and your ki surges: +25% speed for 5 s (once every 30 s).", ""));
+        l.add(n("i5", 7, 4, "i4", 1, 2, SKILL, "Marked Prey", "Whatever Ki Sense marks takes 15% more from your pages while it glows.", "ki_sense"));
+        // the G wheel
+        l.add(n("w1", 1, 5, "b4", 1, 2, WHEEL, "Black Divergence", "G wheel: a straight dash of 8 blocks, cutting everything you pass through.", "black_divergence"));
+        l.add(n("w2", 4, 5, "a4", 1, 2, WHEEL, "Null Ward", "G wheel: for 3 s every projectile that reaches you crumbles, and spells hit you half as hard.", "null_ward"));
+        l.add(n("w3", 7, 5, "i4", 1, 2, WHEEL, "Falling Cleave", "G wheel: leap up and come down blade first - 10 damage to everything within 4 where you land.", "falling_cleave"));
+        // keystones
+        l.add(k("K1", 1, 6, "b5|w1", "K2", "Berserker Edge", "Your pages cut 20% harder - but you take 10% more from everything."));
+        l.add(k("K2", 3, 6, "b5|a5", "K1", "Calm Blade", "Blows on you land 15% softer - but your pages cut 10% softer."));
+        l.add(k("K3", 5, 6, "a5|i5", "K4", "Devil's Debt", "Devil Union lasts 10 s longer."));
+        l.add(k("K4", 7, 6, "i5|w3", "K3", "Unbroken Will", "A blow that would kill you leaves you at 1 health instead - once every 2 minutes."));
+        return l;
+    }
+
+    // ------------------------------------------------------------------ the Night Path (Dark Grimoire)
+    private static List<Node> dark() {
+        List<Node> l = new ArrayList<>();
+        l.add(n("root", 4, 0, null, 1, 0, ROOT, "Lingering Dark", "What this book's pages cut stays shrouded in darkness for 3 s: it takes 8% more from your pages.", "black_blade"));
+        // Cuts
+        l.add(n("c1", 1, 1, "root", 3, 1, STAT, "Keener Dark", "+5% damage from this book's pages, per rank.", ""));
+        l.add(n("c2", 0, 2, "c1", 1, 2, SKILL, "Tear in Space", "Dimension Slash leaves a tear in the air: 1 s later it cuts what it hit again, at 30%.", "dimension_slash"));
+        l.add(n("c3", 2, 2, "c1", 1, 2, SKILL, "Avidya Echo", "Avidya Slash cuts twice: an echo of it lands 0.3 s later at 40%.", "avidya_slash"));
+        l.add(n("c4", 1, 3, "c2|c3", 1, 2, PASSIVE, "Edge of Night", "Your page blows slow what they hit by 20% for 2 s.", ""));
+        l.add(n("c5", 1, 4, "c4", 1, 2, SKILL, "Deeper Thrust", "Death Thrust runs on through its target into the next foe behind it, at 60%.", "death_thrust"));
+        // Darkness
+        l.add(n("d1", 4, 1, "root", 2, 1, STAT, "Thick Cloak", "+2 armour while this book is worn, per rank.", ""));
+        l.add(n("d2", 3, 2, "d1", 1, 2, SKILL, "Cocoon's Mercy", "Black Cocoon heals you 4 health as it closes.", "black_cocoon"));
+        l.add(n("d3", 5, 2, "d1", 1, 2, PASSIVE, "Smother", "Shrouded foes strike you 10% softer.", ""));
+        l.add(n("d4", 4, 3, "d2|d3", 1, 2, SKILL, "Crushing Moon", "Black Moon presses down on what it strikes: it's driven to the ground and slowed 40% for 2 s.", "black_moon"));
+        l.add(n("d5", 4, 4, "d4", 1, 2, PASSIVE, "Night Feeds", "A shrouded foe that falls gives you 15 mana.", ""));
+        // Senses
+        l.add(n("s1", 7, 1, "root", 2, 1, STAT, "Dark Sight", "Ki Foresight also gives +10% speed for 5 s, per rank.", ""));
+        l.add(n("s2", 6, 2, "s1", 1, 2, PASSIVE, "Slip Away", "After a blow lands on you, +15% speed for 2 s.", ""));
+        l.add(n("s3", 8, 2, "s1", 1, 2, SKILL, "Foreseen Cut", "After Ki Foresight, your next page blow within 6 s cuts 30% harder.", "ki_foresight"));
+        l.add(n("s4", 7, 3, "s2|s3", 1, 2, PASSIVE, "Black Instinct", "One blow in ten on you misses outright.", ""));
+        l.add(n("s5", 7, 4, "s4", 1, 2, SKILL, "Hungry Hole", "Black Hole's pull and crush hit 20% harder.", "black_hole"));
+        // the G wheel
+        l.add(n("w1", 1, 5, "c4", 1, 2, WHEEL, "Shadow Step", "G wheel: step through the dark - up to 6 blocks ahead, at once.", "dark_step"));
+        l.add(n("w2", 4, 5, "d3", 1, 2, WHEEL, "Void Grip", "G wheel: every foe within 8 is dragged in toward you, and shrouded.", "void_grip"));
+        l.add(n("w3", 7, 5, "s4", 1, 2, WHEEL, "Night Fall", "G wheel: night falls round you for 4 s - foes within 6 are shrouded and slowed 40%.", "night_fall"));
+        // keystones
+        l.add(k("K1", 1, 6, "c5|w1", "K2", "Dark Swordsman", "Your pages cut 15% harder - but you wear 2 less armour."));
+        l.add(k("K2", 3, 6, "c5|d5", "K1", "Patient Dark", "Your pages cut shrouded foes 25% harder (instead of 8%)."));
+        l.add(k("K3", 5, 6, "d5|s5", "K4", "Endless Night", "Event Horizon cuts 25% harder."));
+        l.add(k("K4", 7, 6, "s5|w3", "K3", "Zone Sense", "Inside your Mana Zone, blows on you land 20% softer."));
+        return l;
+    }
+
     public static Node node(int book, String id) {
         if (book < 0 || book >= TREES.size()) return null;
         for (Node x : TREES.get(book)) if (x.id().equals(id)) return x;
@@ -335,6 +404,8 @@ public final class BookTree {
         if (b.is(AddonItemRegistry.FORESEEN_GRIMOIRE.get())) return FORESEEN;
         if (b.is(AddonItemRegistry.BOUND_GRIMOIRE.get())) return BOUND;
         if (b.is(AddonItemRegistry.OMEN_GRIMOIRE.get())) return OMEN;
+        if (b.is(AddonItemRegistry.BLACK_GRIMOIRE.get())) return BLACK;
+        if (b.is(AddonItemRegistry.DARK_GRIMOIRE.get())) return DARK;
         return -1;
     }
     public static ItemStack book(Player p) { ItemStack b = Utils.getPlayerSpellbookStack(p); return b == null ? ItemStack.EMPTY : b; }
@@ -441,20 +512,24 @@ public final class BookTree {
     // ------------------------------------------------------------------ the G wheel
     private static final Map<UUID, long[]> WHEEL_CD = new HashMap<>();
     /** The wheel's four abilities: slot 0 is always there, 1-3 need their wheel node. */
-    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
+    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
     public static final String[][] WHEEL_NAMES = {{"Stance Shift", "Hover Vector", "Reverse Charge", "Air Lance"},
             {"Detonate All", "Fuse Mode", "Primed Coin", "Defuse"}, {"Glimpse", "Borrowed Second", "Foretold Strike", "Fate Thread"},
-            {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"}};
+            {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"},
+            {"Sword Call", "Black Divergence", "Null Ward", "Falling Cleave"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"}};
     public static final String[][] WHEEL_ICONS = {{"vec_stance", "vec_hover", "vec_reverse", "vec_lance"},
             {"detonate", "fuse_mode", "fuse_coin", "fuse_defuse"}, {"fore_glimpse", "fore_second", "fore_strike", "fore_thread"},
-            {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"}};
+            {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"},
+            {"sword_call", "black_divergence", "null_ward", "falling_cleave"}, {"dark_cloak", "dark_step", "void_grip", "night_fall"}};
     public static final String[][] WHEEL_DESC = {
             {"Switch stance: Reflect (projectiles), Return (blows), Flow (no fall damage, faster).", "Hang in the air for 3 s.", "Turn the momentum of everything rushing you.", "A spear of compressed air through everything in its line."},
             {"Set off everything armed - no mana.", "Choose how armed targets blow: on Detonate, on a 3 s timer, or when a foe comes near.", "A coin that arms the first creature it strikes.", "Disarm everything; 8 mana back for each."},
             {"For 5 s, see every nearby foe's next blow, and foresee them all.", "Step back to where you stood a second ago.", "Mark a spot: 2 s later the strike lands there.", "Tie two foes together for 10 s."},
             {"Balanced, Restrain (fills slowly), Release (fills fast).", "Your beasts come to you; allies within 16 gain speed and 4 absorption.", "A wall of salt for 4 s: arrows die in it, foes crossing are salted.", "One beat of the wing: 10 blocks, through foes."},
-            {"Every enemy within 16 blocks: +15 Misfortune.", "A line of five footprints ahead of you, at once.", "A Laden Token at your feet, waiting.", "Every enemy within 16 whose bar is half full or more meets its calamity now."}};
-    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}};
+            {"Every enemy within 16 blocks: +15 Misfortune.", "A line of five footprints ahead of you, at once.", "A Laden Token at your feet, waiting.", "Every enemy within 16 whose bar is half full or more meets its calamity now."},
+            {"Call the swords out of the grimoire: the greatsword into an empty hand, the second into the other - or swap them over.", "A straight dash of 8 blocks, cutting everything you pass through.", "3 s: every projectile that reaches you crumbles, and spells hit you half as hard.", "Leap up and come down blade first: 10 damage to everything within 4."},
+            {"Cloak your blade in darkness for 10 s: your weapon blows deal 3 more and shroud what they hit.", "Step through the dark - up to 6 blocks ahead, at once.", "Drag every foe within 8 in toward you, and shroud them.", "Night falls round you for 4 s: foes within 6 are shrouded and slowed 40%."}};
+    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}};
 
     public static boolean wheelOpen(Player p, int slot) {
         int k = kind(p);
@@ -476,6 +551,7 @@ public final class BookTree {
             case FUSE -> FuseFx.wheel(p, slot);
             case BOUND -> BoundFx.wheel(p, slot);
             case OMEN -> OmenFx.wheel(p, slot);
+            case BLACK, DARK -> EdgeTrees.wheel(p, k, slot);
             default -> ForeseenFx.wheel(p, slot);
         };
         if (done) WHEEL_CD.computeIfAbsent(p.getUUID(), u -> new long[4])[slot] = p.level().getGameTime() + WHEEL_COOLDOWN[k][slot];
@@ -492,7 +568,7 @@ public final class BookTree {
         if (k >= 0) {
             for (Node x : TREES.get(k)) { int r = rank(b, x.id()); if (r > 0 && x.kind() != ROOT) s.append(x.id()).append(':').append(r).append(','); }
             for (int i = 0; i < 4; i++) cd[i] = wheelCd(p, i);
-            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); default -> ForeseenFx.extra(p); };
+            extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); default -> ForeseenFx.extra(p); };
         }
         long until = RESPEC.getOrDefault(p.getUUID(), 0L);
         AddonNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new BookTreePackets.Sync(k, xp(b), points(b), s.toString(), cd, extra,

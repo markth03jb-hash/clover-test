@@ -83,8 +83,10 @@ public class DashQueue {
         AABB swept = p.getBoundingBox().expandTowards(d.dir.scale(d.speed)).inflate(0.6);
         for (LivingEntity t : sl.getEntitiesOfClass(LivingEntity.class, swept, x -> x != p && x.isAlive() && !x.isAlliedTo(p))) {
             if (!d.hit.add(t.getUUID())) continue;           // pierce: each target is hit once, dash keeps going
-            DamageSources.applyDamage(t, d.damage, d.spell.getDamageSource(p));
-            HitFx.land(p, t, d.damage);
+            float dd = d.damage * EdgeTrees.mult(p, t, "piercing_dash");   // the Anti-Magic Edge
+            DamageSources.applyDamage(t, dd, d.spell.getDamageSource(p));
+            HitFx.land(p, t, dd);
+            EdgeTrees.afterHit(p, t, "piercing_dash", d.damage);
             Vec3 tm = new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
             Fx.impact(sl, d.dweller ? Fx.DARK : Fx.CRIMSON, tm, 1.3f);
             // a clean cut straight through them along the dash line
