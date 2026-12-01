@@ -86,7 +86,7 @@ final class AltarFx {
             if (emit) {   // gold motes drifting up out of the bowl, light streaming up the column, now and then a rune spark
                 DarkSmoke.beadTinted(c.add(rnd.nextGaussian() * 0.25, 0.1, rnd.nextGaussian() * 0.25), new Vec3(0, 0.07, 0), 0.035F, 18, 1F, 0.85F, 0.4F);
                 if (rnd.nextInt(2) == 0) DarkSmoke.streakTinted(c.add(rnd.nextGaussian() * 0.1, rnd.nextDouble() * 1.5, rnd.nextGaussian() * 0.1), new Vec3(0, 0.15, 0), 0.03F, 10, 1F, 0.92F, 0.6F);
-                if (rnd.nextInt(8) == 0) { double a = rnd.nextDouble(TAU); DarkSmoke.spark(c.add(Math.cos(a) * 0.62, 0.02, Math.sin(a) * 0.62), new Vec3(0, 0.08, 0), 0.03F, 8); }
+                if (rnd.nextInt(8) == 0) { double q = rnd.nextDouble(TAU); DarkSmoke.spark(c.add(Math.cos(q) * 0.62, 0.02, Math.sin(q) * 0.62), new Vec3(0, 0.08, 0), 0.03F, 8); }
             }
         }
     }
