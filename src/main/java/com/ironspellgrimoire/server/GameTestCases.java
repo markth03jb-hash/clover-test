@@ -3206,6 +3206,7 @@ final class GameTestCases {
         final java.util.List<String> bad = new java.util.ArrayList<>();
         BlockState[] before;
         double baseHp;
+        boolean bonded;
         final java.util.Map<String, Float> knifeHp = new java.util.HashMap<>();
         @Override void start() {
             cancelCast(); clearArea(); resetPlayer(true); ensureDummy();
@@ -3321,8 +3322,10 @@ final class GameTestCases {
                     ShadowArmy.handle(p, 18, 0, "Vanguard");
                     if (!"Vanguard".equals(ShadowArmy.loadouts(p).getCompound(0).getString("name"))) bad.add("renaming a loadout didn't take");
                 }
-                if (t == 156) {   // a bond: 50 kills with a shadow at your side
+                if (t >= 156 && !bonded) {   // a bond: 50 kills with a shadow at your side (the shadows rise on the army's own tick: give them up to a second)
                     var out = ShadowArmy.out(p);
+                    if (out.isEmpty() && t < 178) return false;
+                    bonded = true;
                     if (out.isEmpty()) bad.add("no shadow out to bond");
                     else {
                         var e0 = ShadowArmy.find(p, out.get(0).armyId());
@@ -3331,7 +3334,7 @@ final class GameTestCases {
                     }
                 }
             } catch (Throwable x) { bad.add("threw " + x); }
-            if (t < 160) return false;
+            if (t < 180) return false;
             String ch = changes(before);
             if (!ch.isEmpty()) bad.add("changed the world: " + ch);
             ShadowArmy.recallAll(p); ShadowArmy.list(p).clear();
