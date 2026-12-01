@@ -279,6 +279,7 @@ public final class HungerFx {
         ServerLevel sl = p.serverLevel();
         Vec3 hand = p.getEyePosition().add(p.getLookAngle().scale(0.8)).add(0, -0.4, 0), feet = p.position(), d = flat(p.getLookAngle());
         float k = out ? 1f : 0.55f;
+        BeastFx.draw(sl, p, line(f), out);   // smoke out of the book, the path's own stuff spiralling into the hand
         switch (line(f)) {
             case 1 -> {   // bone: a ring of cracks and short bone spurs
                 for (int i = 0; i < (out ? 8 : 4); i++) {
@@ -344,6 +345,8 @@ public final class HungerFx {
                     FxSend.crescent(sl, pal, c.add(0, 0.5, 0), d, side, 1.1f, 1.4f, 5, 0.5f);
                     FxSend.crescent(sl, pal, c.add(0, -0.5, 0), d, side.scale(-1), 1.1f, 1.4f, 5, 0.5f);
                     FxUtil.play(sl, c, "jaws", 1.1f, 1f);
+                    BeastFx.bite(sl, c, d, 1.1f, line(heldForm(p)));
+                    BeastFx.wisp(sl, c, p, line(heldForm(p)));
                     AstaFx.damage(p, t, dmg, "gnash");
                     p.heal(2f);
                     feed(p, 4f);
@@ -370,6 +373,8 @@ public final class HungerFx {
             if (t.distanceTo(p) > r + 0.5) continue;
             AstaFx.damage(p, t, dmg, "feast");
             Fx.spark(sl, pal, mid(t), 1f);
+            BeastFx.burst(sl, mid(t), flat(mid(t).subtract(c)), 0.6f, line(f));
+            BeastFx.wisp(sl, mid(t), p, line(f));
             hits++;
         }
         if (hits > 0) {
@@ -408,6 +413,7 @@ public final class HungerFx {
                             Fx.pillar(sl, Fx.SILVER, b, 1.8f + 0.4f * STAGE[f] / 2f, 0.25f, 8);
                         }
                         FxSend.ring(sl, Fx.SILVER, feet.add(0, 0.1, 0), rr - 1.2f, rr + 0.8f, 0.15f, 8);
+                        for (int q = 0; q < 6; q++) BeastFx.burst(sl, feet.add(Math.cos(q * 1.047) * rr, 0.3, Math.sin(q * 1.047) * rr), new Vec3(0, 1, 0), 1f, 1);
                         for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(rr + 1, 2, rr + 1))) {
                             double dist = t.distanceTo(p);
                             if (dist < rr - 2.5 || dist > rr + 1.2) continue;
@@ -425,6 +431,7 @@ public final class HungerFx {
                     Vec3 dir = rotY(d, Math.PI * 2 * k / 16);
                     Vec3 a = eye.add(0, -0.4, 0), b = clip(sl, p, a, a.add(dir.scale(12)));
                     FxSend.beam(sl, Fx.CRIMSON, a, b, 0.22f, 8);
+                    BeastFx.burst(sl, b, dir, 0.6f, 2);
                     for (LivingEntity t : enemies(sl, p, new net.minecraft.world.phys.AABB(a, b).inflate(1.2))) {
                         if (mid(t).distanceTo(closestOnSegment(a, b, mid(t))) > 1.2 || !hit.add(t)) continue;
                         AstaFx.damage(p, t, dmg * 0.7f, "unleash");
@@ -436,6 +443,8 @@ public final class HungerFx {
                 Vec3 a = feet.add(0, 0.1, 0), b = clip(sl, p, a.add(0, 1, 0), a.add(0, 1, 0).add(d.scale(10))).subtract(d.scale(0.6)).add(0, -1, 0);
                 List<LivingEntity> path = enemies(sl, p, new net.minecraft.world.phys.AABB(a, b.add(0, 2, 0)).inflate(1.6));
                 FxSend.trail(sl, Fx.YAMI, a.add(0, 1, 0), b.add(0, 1, 0), 0.9f, 10);
+                BeastFx.burst(sl, a.add(0, 1, 0), d, 1.4f, 3);
+                BeastFx.burst(sl, b.add(0, 1, 0), d, 1.4f, 3);
                 p.teleportTo(b.x, b.y, b.z);
                 FxUtil.play(sl, b, "shadow_slash", 1.2f, 0.9f);
                 AstaFx.later(6, () -> {
@@ -444,6 +453,7 @@ public final class HungerFx {
                         if (!t.isAlive() || mid(t).distanceTo(closestOnSegment(a.add(0, 1, 0), b.add(0, 1, 0), mid(t))) > 2.0) continue;
                         Vec3 c = mid(t);
                         FxSend.slash(sl, Fx.YAMI, c, d, new Vec3(0, 1, 0), 1.6f, 2.0f, 6, 0.6f);
+                        BeastFx.burst(sl, c, d, 0.8f, 3);
                         AstaFx.damage(p, t, dmg, "unleash");
                         p.heal(2f);
                     }
@@ -458,6 +468,7 @@ public final class HungerFx {
                     AstaFx.later(w * 5, () -> {
                         if (!alive(p)) return;
                         FxSend.wall(sl, Fx.FIRE, p.position().add(0, 0.8, 0), d, new Vec3(0, 1, 0), rr - 1f, rr, -55, 55, 1.4f, 9, 1, 0.8f);
+                        for (int q = -2; q <= 2; q++) BeastFx.burst(sl, p.position().add(0, 0.6, 0).add(rotY(d, q * 0.4).scale(rr)), d, 0.9f, 4);
                         for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(rr + 1, 2, rr + 1))) {
                             Vec3 to = t.position().subtract(p.position());
                             double dist = Math.sqrt(to.x * to.x + to.z * to.z);
@@ -472,6 +483,8 @@ public final class HungerFx {
                 Vec3 c = eye.add(d.scale(3.2)).add(0, -0.4, 0), side = rightOf(d);
                 FxSend.crescent(sl, Fx.CRIMSON, c.add(0, 1.0, 0), d, side, 2.6f, 3.2f, 7, 0.4f);
                 FxSend.crescent(sl, Fx.CRIMSON, c.add(0, -1.0, 0), d, side.scale(-1), 2.6f, 3.2f, 7, 0.4f);
+                BeastFx.bite(sl, c, d, 3f, 0);
+                BeastFx.burst(sl, c, d, 1.8f, 0);
                 FxUtil.play(sl, c, "jaws", 1.4f, 0.7f);
                 for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(6))) {
                     Vec3 to = mid(t).subtract(eye);
@@ -479,6 +492,7 @@ public final class HungerFx {
                     AstaFx.damage(p, t, dmg, "unleash");
                     p.heal(1.5f);
                     Fx.impact(sl, Fx.CRIMSON, mid(t), 1.4f);
+                    BeastFx.wisp(sl, mid(t), p, 0);
                 }
             }
         }
@@ -538,6 +552,7 @@ public final class HungerFx {
         root(p).putBoolean("thrown", true);
         ThrownHungerBlade b = new ThrownHungerBlade(sl, p, s, bladeDmg(p) * 1.2f);
         sl.addFreshEntity(b);
+        BeastFx.trail(sl, b, line(HungerBladeItem.form(s)), 100);   // dark wisps behind it
         FxUtil.play(sl, p.position(), "blade_fly", 1.1f, 1f);
     }
 
@@ -571,6 +586,7 @@ public final class HungerFx {
         if (!foe(p, t)) return;
         AstaFx.damage(p, t, dmg * (bond(p) >= 7 ? 1.5f : 1f), "gnash");
         Fx.spark(p.serverLevel(), pal, mid(t), 1.2f);
+        BeastFx.burst(p.serverLevel(), mid(t), t.getDeltaMovement(), 0.7f, 0);
         feed(p, 2f);
     }
 
@@ -771,6 +787,7 @@ public final class HungerFx {
     static void swingMark(ServerPlayer p, LivingEntity t, int f) {
         ServerLevel sl = p.serverLevel();
         Vec3 c = mid(t), d = flat(c.subtract(p.position()));
+        BeastFx.burst(sl, c, d, 0.35f, line(f));
         switch (line(f)) {
             case 1 -> FxSend.cracks(sl, Fx.SILVER, c, d, new Vec3(0, 1, 0), 0.7f, 6, false, t.getId() + t.tickCount);
             case 2 -> { Fx.flash(sl, c, 0.5f); FxSend.beam(sl, Fx.CRIMSON, c.add(rightOf(d).scale(-0.5)).add(0, 0.4, 0), c.add(rightOf(d).scale(0.5)).add(0, -0.4, 0), 0.06f, 4); }
@@ -787,6 +804,9 @@ public final class HungerFx {
         int pal = PAL[line(f)];
         FxSend.crescent(sl, pal, c.add(0, 0.7, 0), d, side, 1.4f, 1.9f, 7, 0.4f);
         FxSend.crescent(sl, pal, c.add(0, -0.7, 0), d, side.scale(-1), 1.4f, 1.9f, 7, 0.4f);
+        BeastFx.bite(sl, c, d, 1.6f, line(f));
+        BeastFx.burst(sl, c, d, 1.4f, line(f));
+        BeastFx.wisp(sl, c, p, line(f));
         switch (line(f)) {
             case 1 -> { for (int k = 0; k < 8; k++) Fx.pillar(sl, Fx.SILVER, t.position().add(Math.cos(k * 0.785) * 1.2, 0, Math.sin(k * 0.785) * 1.2), 1.4f, 0.15f, 8); }
             case 2 -> { for (int k = 0; k < 8; k++) FxSend.beam(sl, Fx.CRIMSON, c, c.add(rotY(d, k * 0.785).scale(2).add(0, 0.4 * ((k % 3) - 1), 0)), 0.12f, 7); }
@@ -1064,6 +1084,7 @@ public final class HungerFx {
             if (drawn) Fx.spark(sl, Fx.CRIMSON, p.getEyePosition().add(p.getLookAngle().scale(0.6)).add(0, -0.5, 0), 0.8f);
         }
         if (pact(p)) FxSend.ring(sl, PAL[line(heldForm(p))], p.position().add(0, 0.1, 0), 0.4f, 1.4f, 0.12f, 10);
+        if (drawn) BeastFx.mood(sl, p, m, line(heldForm(p)));   // the blade's hunger, on the hand
         if (p.tickCount % 60 == 0) sync(p, false);
     }
 

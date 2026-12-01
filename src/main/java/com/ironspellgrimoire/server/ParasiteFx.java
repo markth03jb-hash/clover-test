@@ -348,6 +348,7 @@ public final class ParasiteFx {
     static final UUID ACID_STRIP = UUID.fromString("5e1f0c3a-7d21-4b8e-9a64-0b2c7a90000d");
     /** A spine landed: the Acid Gland eats at its armour. */
     static void spineLanded(ServerPlayer p, LivingEntity t) {
+        BeastFx.gore(p.serverLevel(), mid(t), 0.4f);
         if (organ(p, GLAND) == 1 && t.isAlive()) TimedModifiers.apply(t, Attributes.ARMOR, ACID_STRIP, "Acid", -3, AttributeModifier.Operation.ADDITION, 100);
     }
 
@@ -359,14 +360,14 @@ public final class ParasiteFx {
         Vec3 d = b.subtract(a);
         float len = (float) d.length();
         if (len < 0.1f) return;
-        FxSend.spike(sl, RED, a, d, len, 0.09f, life, 3, FxPacket.EXTEND);
-        FxSend.spike(sl, BONE, a.add(d.scale(0.85)), d, len * 0.18f, 0.06f, life, 3, FxPacket.EXTEND);
+        BeastFx.tendril(sl, a, b, life + 3);   // writhing red flesh with a bone hook (client/BeastFxClient)
     }
 
     /** A bone spine flying from a along dir for dist blocks at speed blocks a tick. */
     static void spineFly(ServerLevel sl, Vec3 a, Vec3 dir, double dist, float speed, float len) {
         int life = Math.max(2, (int) Math.ceil(dist / speed));
         FxSend.spike(sl, BONE, a, dir, len, len * 0.1f, life, 0, FxPacket.POP, 0, dir.normalize().scale(speed), life);
+        BeastFx.spine(sl, a, a.add(dir.normalize().scale(dist)), life);   // bone dust behind it, splinters where it lands
     }
 
     /** Spines bursting up out of the ground at c. */
@@ -378,6 +379,7 @@ public final class ParasiteFx {
             Vec3 dir = new Vec3(rnd.nextDouble(-0.35, 0.35), 1, rnd.nextDouble(-0.35, 0.35));
             FxSend.spike(sl, i % 3 == 0 ? BONE : RED, base, dir, (float) rnd.nextDouble(0.8, 1.8), 0.12f, life, 3, FxPacket.GROUND);
         }
+        BeastFx.erupt(sl, c, r, Math.max(2, n / 2), life + 8);   // flesh breaking up through the ground with them
     }
 
     static Vec3 handPos(ServerPlayer p) { return Kit.hand(p); }
@@ -409,6 +411,7 @@ public final class ParasiteFx {
             t.invulnerableTime = 0;
             AstaFx.damage(p, t, power * 1.2f * (organ(p, GUT) == 3 ? 1.5f : 1f), "consume");   // Ripping Gut: harder
             Fx.impact(sl, RED, at, 0.9f);
+            BeastFx.gore(sl, at, 0.8f);
             feed(p, 5);
             p.heal(1);
             return;
@@ -437,6 +440,7 @@ public final class ParasiteFx {
             tendril(sl, o, c, 6);
         }
         FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, c, 0.2f, 1.4f, 0.1f, 8);
+        BeastFx.gore(sl, c, 1.6f);
         sound(sl, c, SoundEvents.GENERIC_EAT, 1.2f, 0.6f);
         sound(sl, c, SoundEvents.SLIME_SQUISH, 1.0f, 0.5f);
         t.invulnerableTime = 0;
@@ -545,6 +549,8 @@ public final class ParasiteFx {
                     AstaFx.later((int) (end.distanceTo(from) / 2.5) + 1, () -> {
                         if (!alive(p)) return;
                         FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, at, 0.3f, 3.0f, 0.12f, 8);
+                        BeastFx.shock(sl, ground(sl, p, at), 3f);
+                        BeastFx.gore(sl, at, 1.2f);
                         groundSpines(sl, ground(sl, p, at), 2.5f, 8, 10);
                         sound(sl, at, SoundEvents.GENERIC_EXPLODE, 0.6f, 1.2f);
                         for (LivingEntity t : Kit.near(sl, p, at, 3.0)) {
@@ -625,6 +631,8 @@ public final class ParasiteFx {
                     spineFly(sl, c.add(dir.scale(0.6)), dir, 8, 2.0f, 1.1f);
                 }
                 FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, c, 0.4f, 3.0f, 0.08f, 6);
+                BeastFx.gore(sl, c, 1.4f);
+                BeastFx.shock(sl, p.position(), 3f);
                 sound(sl, c, SoundEvents.ARROW_SHOOT, 1.2f, 0.4f + wave * 0.15f);
                 sound(sl, c, SoundEvents.SLIME_SQUISH, 1.0f, 0.4f);
                 for (LivingEntity t : Kit.near(sl, p, c, 8)) {
@@ -650,6 +658,7 @@ public final class ParasiteFx {
             FxSend.spike(sl, BONE, at.add(0, -0.5, 0), new Vec3(0, 1, 0), 6.5f, 1.1f, 30, 4, FxPacket.GROUND);
             FxSend.spike(sl, RED, at.add(0, -0.5, 0), new Vec3(0.15, 1, 0.1), 4.0f, 0.7f, 30, 4, FxPacket.GROUND);
             FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, at.add(0, 0.1, 0), 0.5f, 3.0f, 0.15f, 10);
+            BeastFx.shock(sl, at, 3.5f);
             FxSend.shake(sl, at, 0.7f, 8, 16);
             sound(sl, at, SoundEvents.GENERIC_EXPLODE, 0.8f, 0.7f);
             for (LivingEntity t : Kit.near(sl, p, at.add(0, 1, 0), 2.8)) {
@@ -1017,6 +1026,7 @@ public final class ParasiteFx {
             if (frenzied(p)) {
                 if (p.getHealth() > 2) p.hurt(p.damageSources().magic(), 1f);
                 FxSend.ring(p.serverLevel(), RED | FxPacket.KEEP_SHAPE, p.position().add(0, 0.1, 0), 0.3f, 1.1f, 0.05f, 10);
+                BeastFx.frenzy(p.serverLevel(), p, 22);   // veins of red light, steam, ichor
                 dirty(p);
             } else if (r.getLong("frenzyEnd") != 0) {
                 frenzyEnd(p);
@@ -1051,6 +1061,7 @@ public final class ParasiteFx {
             wear(p, before - e.getAmount());
             if (front) {
                 FxSend.ring(p.serverLevel(), RED | FxPacket.KEEP_SHAPE, p.getEyePosition().add(p.getLookAngle().scale(0.6)).add(0, -0.4, 0), 0.1f, 0.8f, 0.05f, 6);
+                BeastFx.sparks(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.6)).add(0, -0.4, 0));
                 if (src.getDirectEntity() instanceof LivingEntity a && a != p && a.distanceTo(p) < 4) {   // the spines cut whoever struck it
                     AstaFx.later(1, () -> { if (a.isAlive()) { a.invulnerableTime = 0; a.hurt(p.damageSources().thorns(p), 2f); } });
                 }
@@ -1080,6 +1091,7 @@ public final class ParasiteFx {
                     AstaFx.later(1, () -> { if (o.isAlive()) { o.invulnerableTime = 0; armHit(p, o, dmg * 0.6f); } });
                 }
                 FxSend.slash(sl, Fx.STEEL, p.getEyePosition().add(dir.scale(1.5)).add(0, -0.4, 0), dir, new Vec3(0, 1, 0), 1.2f, 2.6f, 6, 0);
+                BeastFx.cut(sl, mid(t), dir, 1.4f);
             }
             case TALONS -> {   // bleeding
                 for (int k = 1; k <= 3; k++) {
@@ -1091,10 +1103,12 @@ public final class ParasiteFx {
                     });
                 }
                 FxSend.slash(sl, RED, mid(t), dir, new Vec3(0.3, 1, 0), 0.4f, 1.0f, 5, 0);
+                BeastFx.cut(sl, mid(t), dir, 0.8f);
             }
             case TITAN -> {   // a shockwave round what it crushes
                 Vec3 c = t.position();
                 FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, c.add(0, 0.1, 0), 0.3f, 2.5f, 0.1f, 8);
+                BeastFx.shock(sl, c, 2.5f);
                 FxSend.shake(sl, c, 0.3f, 4, 8);
                 Kit.push(t, dir, 1.1, 0.35);
                 for (LivingEntity o : Kit.near(sl, p, c.add(0, 0.5, 0), 2.5)) {
@@ -1105,7 +1119,7 @@ public final class ParasiteFx {
             case WHIP -> {   // the hooks drag it in, and the spine lashes through what's beside it
                 if (!isBoss(t)) Kit.push(t, p.position().subtract(t.position()), 0.7, 0.15);
                 Vec3 a = p.getEyePosition(), b = mid(t);
-                FxSend.spike(sl, BONE, a.add(0, -0.4, 0), b.subtract(a), (float) a.distanceTo(b), 0.1f, 5, 1, FxPacket.EXTEND);
+                BeastFx.tendril(sl, a.add(0, -0.4, 0), b, 7);   // the whip-spear: a tendril with its hook
                 for (LivingEntity o : Kit.along(sl, p, a, b.add(b.subtract(a).normalize().scale(2)), 1.0)) {
                     if (o == t || !foe(p, o)) continue;
                     AstaFx.later(1, () -> { if (o.isAlive()) { o.invulnerableTime = 0; armHit(p, o, dmg * 0.5f); } });
@@ -1114,11 +1128,14 @@ public final class ParasiteFx {
             case RAM -> {   // it caves in what it hits and hurls it back
                 Kit.push(t, dir, 1.5, 0.45);
                 FxSend.ring(sl, RED | FxPacket.KEEP_SHAPE, mid(t), 0.2f, 1.8f, 0.1f, 8);
+                BeastFx.shock(sl, t.position(), 1.8f);
                 FxSend.shake(sl, t.position(), 0.35f, 5, 8);
             }
             case LANCE -> {   // it runs on through to what stands behind
                 Vec3 a = mid(t), b = a.add(dir.scale(3));
                 FxSend.spike(sl, BONE, a, dir, 3.0f, 0.12f, 5, 1, FxPacket.EXTEND);
+                BeastFx.gore(sl, a, 0.7f);
+                BeastFx.spine(sl, a, b, 2);
                 for (LivingEntity o : Kit.along(sl, p, a, b, 0.8)) {
                     if (o == t || !foe(p, o)) continue;
                     AstaFx.later(1, () -> { if (o.isAlive()) { o.invulnerableTime = 0; armHit(p, o, dmg * 0.5f); } });
