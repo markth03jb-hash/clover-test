@@ -21,9 +21,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The way to the Grimoire Tower. The first time a player joins, they're handed a compass pointing to the nearest
- * Grimoire Tower (found once, from where they stand - "isg_tower_compass"). When they reach it - within 24 blocks -
- * the compass crumbles away; it also goes if a grimoire has already chosen them.
+ * The way to the Grimoire Tower. The first time a player joins, the nearest Grimoire Tower is found once, from where
+ * they stand ("isg_tower_compass"), and handed to the First Steps tracker, which shows the way. The old starter compass
+ * item is retired: any still in a pack crumbles away (a Memory's compass, server/MemoryPages, stays).
  */
 @Mod.EventBusSubscriber(modid = IronSpellGrimoire.MODID)
 public final class TowerCompass {
@@ -47,15 +47,11 @@ public final class TowerCompass {
         BlockPos from = p.level().dimension().equals(Level.OVERWORLD) ? p.blockPosition() : ow.getSharedSpawnPos();
         BlockPos tower = ow.findNearestMapStructure(TOWER, from, 100, false);
         if (tower == null) return;
-        ItemStack c = new ItemStack(AddonItemRegistry.TOWER_COMPASS.get());
-        c.getOrCreateTag().putInt("TowerX", tower.getX());
-        c.getOrCreateTag().putInt("TowerZ", tower.getZ());
-        if (!p.getInventory().add(c)) p.drop(c, false);
-        FirstSteps.towerAt(p, tower.getX(), tower.getZ());
+        FirstSteps.towerAt(p, tower.getX(), tower.getZ());   // the First Steps tracker shows the way (no compass item any more)
         double dx = tower.getX() - p.getX(), dz = tower.getZ() - p.getZ();
-        p.sendSystemMessage(Component.literal("A compass for a new mage. ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-                .append(Component.literal("It points to the Grimoire Tower - about " + (int) Math.hypot(dx, dz) + " blocks " + Bounties.direction(dx, dz)
-                        + ". Climb it, and a grimoire may choose you.").withStyle(ChatFormatting.YELLOW)));
+        p.sendSystemMessage(Component.literal("A new mage. ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+                .append(Component.literal("The nearest Grimoire Tower is about " + (int) Math.hypot(dx, dz) + " blocks " + Bounties.direction(dx, dz)
+                        + " - the tracker at the top right shows the way. Climb it, and a grimoire may choose you.").withStyle(ChatFormatting.YELLOW)));
     }
 
     @SubscribeEvent
@@ -70,7 +66,7 @@ public final class TowerCompass {
                 double dx = s.getTag().getInt("TowerX") + 0.5 - p.getX(), dz = s.getTag().getInt("TowerZ") + 0.5 - p.getZ();
                 there = dx * dx + dz * dz < 24 * 24;
             }
-            if (there || GrimoireCeremony.chosen(p) >= 0) {
+            if (true) {   // the starter compass is retired (the tracker does its job): any left in a pack crumbles away
                 inv.setItem(i, ItemStack.EMPTY);
                 p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8f, 0.8f);
                 if (there) p.displayClientMessage(Component.literal("You've reached the Grimoire Tower - the compass crumbles away.").withStyle(ChatFormatting.GOLD), true);

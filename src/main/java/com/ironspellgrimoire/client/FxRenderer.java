@@ -145,7 +145,8 @@ public class FxRenderer extends FxBase {
       if (p.shape == 103) { ForeseenFxClient.spawn(p); return; }     // the Foreseen Grimoire (server/ForeseenFx)
       if (p.shape == 104) { BoundFxClient.spawn(p); return; }
       if (p.shape == 105) { RiftCrackClient.spawn(p); return; }
-      if (p.shape == 106) { EdgeParticles.spawn(p); return; }     // the Black and Dark Grimoires' living particles (server/EdgeTrees.fx)     // a Dungeon Rift's entrance: a crack in space (server/Rifts.entrance)     // the Bound Demon Grimoire and its Last Seraph (server/BoundFx, SeraphFx)
+      if (p.shape == 106) { EdgeParticles.spawn(p); return; }
+      if (p.shape == 107) { CodexScreen.seen = ((long) p.life << 32) | (p.id & 0xFFFFFFFFL); return; }   // the grimoires you've come across (server/CodexSeen)     // the Black and Dark Grimoires' living particles (server/EdgeTrees.fx)     // a Dungeon Rift's entrance: a crack in space (server/Rifts.entrance)     // the Bound Demon Grimoire and its Last Seraph (server/BoundFx, SeraphFx)
       if (p.shape == 100) { VectorFxClient.spawn(p); return; }     // the Vector Grimoire (server/VectorFx)
       if (p.shape == 97) { DreamFxClient.spawn(p); return; }   // the Dream Grimoire (server/DreamFx)
       if (p.shape == 98) { ShadowClient.spawn(p); return; }   // the Shadow Grimoire (server/ShadowFx)

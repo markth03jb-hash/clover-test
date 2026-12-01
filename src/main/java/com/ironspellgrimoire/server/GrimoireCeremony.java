@@ -173,6 +173,7 @@ public final class GrimoireCeremony {
             if (!taken.contains(i) && com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
         int pick = pool.isEmpty() ? pick(p) : pool.get(p.getRandom().nextInt(pool.size()));
         ItemStack fresh = make(p, pick);
+        Component name = fresh.getHoverName().copy();   // (taken now: adding it to the pack empties this stack)
         boolean[] placed = {false};
         if (worn[0]) top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.getStacksHandler("spellbook").ifPresent(sh -> {
             var st = sh.getStacks();
@@ -187,7 +188,7 @@ public final class GrimoireCeremony {
         sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.9f);
         p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 14));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("A new grimoire has chosen you").withStyle(ChatFormatting.GOLD)));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(fresh.getHoverName().copy().withStyle(ChatFormatting.WHITE)));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(name.copy().withStyle(ChatFormatting.WHITE)));
         return true;
     }
 

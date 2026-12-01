@@ -30,7 +30,7 @@ public class CodexScreen extends Screen {
         {"Getting Started",
          "Welcome, mage. This Codex is yours to keep - open it whenever you're lost.",
          "## The Tower",
-         "Somewhere in the world stands a Grimoire Tower. New mages are handed a compass that points to the nearest one. Climb to the top and find the Grimoire Altar.",
+         "Somewhere in the world stands a Grimoire Tower. The First Steps tracker at the top right shows the way to the nearest one. Climb to the top and find the Grimoire Altar.",
          "## The ceremony",
          "At the altar the grimoires rise and circle above it, faster and faster, until one leaves the ring and comes to you. It has chosen you. In survival a grimoire chooses each mage once, and it is bound to you: only you can cast from it.",
          "## Lost your grimoire?",
@@ -156,6 +156,13 @@ public class CodexScreen extends Screen {
          "Server admins can scale all grimoire damage, turn rifts and the world boss on or off, set how often rifts open and leave some grimoires out of the ceremony."},
     };
 
+    /** The grimoires you've come across (server/CodexSeen): only their pages are open; the rest read "???". Creative sees all. */
+    public static long seen = 0;
+    static boolean known(int book) {
+        var mc = Minecraft.getInstance();
+        return (mc.player != null && mc.player.isCreative()) || book >= 0 && book < 64 && (seen & (1L << book)) != 0;
+    }
+
     private final List<Integer> index = new ArrayList<>();   // >= 0: a chapter; <= -2: grimoire -(i + 2); -1: the grimoires heading
     private int sel = 0, idxScroll = 0, pageScroll = 0;
     private List<Line> page = List.of();
@@ -216,6 +223,10 @@ public class CodexScreen extends Screen {
             if (ch[0].equals("Rivals")) rivals(out, w);
             if (ch[0].equals("Your Grimoire")) yours(out, w);
             if (ch[0].equals("Bosses")) bosses(out, w);
+        } else if (e <= -2 && !known(-e - 2)) {
+            pageTitle = "???";
+            para(out, "You haven't come across this grimoire yet.", w);
+            para(out, "Its page fills in once you've held it, worn it, or seen another mage wear it close by.", w);
         } else if (e <= -2) {
             GrimoireMastery.Book b = GrimoireMastery.BOOKS.get(-e - 2);
             pageIcon = new ItemStack(b.item().get());
@@ -413,7 +424,7 @@ public class CodexScreen extends Screen {
             if (e == -1) { g.fill(ix + 2, y + 5, ix + IDX_W - 2, y + 6, GOLD); String h = " Grimoires "; int hw = font.width(h); g.fill(ix + (IDX_W - hw) / 2, y + 1, ix + (IDX_W + hw) / 2, y + 10, LEATHER); g.drawString(font, h, ix + (IDX_W - hw) / 2, y + 1, GOLD, false); continue; }
             if (i == sel) g.fill(ix, y, ix + IDX_W, y + ROW, 0xFF35609F);
             else if (i == hover) g.fill(ix, y, ix + IDX_W, y + ROW, 0x40FFFFFF);
-            String nm = e >= 0 ? CHAPTERS[e][0] : new ItemStack(GrimoireMastery.BOOKS.get(-e - 2).item().get()).getHoverName().getString();
+            String nm = e >= 0 ? CHAPTERS[e][0] : !known(-e - 2) ? "???" : new ItemStack(GrimoireMastery.BOOKS.get(-e - 2).item().get()).getHoverName().getString();
             if (font.width(nm) > IDX_W - 8) nm = font.plainSubstrByWidth(nm, IDX_W - 12) + "..";
             g.drawString(font, nm, ix + 4, y + 2, i == sel ? GOLD_L : e >= 0 ? 0xFFF0E6C8 : IDX_TEXT, false);
         }
