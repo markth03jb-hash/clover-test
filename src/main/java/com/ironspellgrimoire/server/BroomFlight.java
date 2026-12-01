@@ -20,12 +20,15 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Brooms: every player gets one Magic Broom, once ever ("isg_broom_given"), the first time they hold a grimoire from
- * this mod. While riding, the broom draws on your mana (3 a second flying, 1 hovering) and trails your grimoire's
+ * this mod. While riding, the broom draws on your mana (3 a second flying, 1 hovering), your mana recovers at only 20%,
+ * and it trails your grimoire's
  * colour; with no mana left it can only glide down.
  */
 @Mod.EventBusSubscriber(modid = IronSpellGrimoire.MODID)
 public final class BroomFlight {
     private BroomFlight() {}
+
+    private static final java.util.UUID RIDING = java.util.UUID.fromString("5c7e0000-0000-4000-8000-000000000301");
 
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
@@ -44,6 +47,8 @@ public final class BroomFlight {
             Vec3 back = b.position().add(0, 0.3, 0).subtract(b.getDeltaMovement().normalize().scale(1.2));
             FxSend.trail(p.serverLevel(), pal | FxPacket.KEEP_SHAPE, back, back.subtract(b.getDeltaMovement().scale(2)), 0.12f, 8);
         }
+        if (p.tickCount % 10 == 0) TimedModifiers.apply(p, io.redspace.ironsspellbooks.api.registry.AttributeRegistry.MANA_REGEN.get(), RIDING,
+                "Riding a broom", -0.8, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL, 15);   // flying eats your mana's recovery: 20% while you ride
         if (p.tickCount % 20 == 0 && !p.isCreative()) {
             MagicData md = MagicData.getPlayerMagicData(p);
             float cost = sp > 0.95 ? 5f : sp > 0.1 ? 3f : 1f;   // boosting burns more

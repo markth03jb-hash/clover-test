@@ -37,7 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class GrimoireCeremonyRenderer {
     private GrimoireCeremonyRenderer() {}
 
-    private static final class Rite { int player, pick; Vec3 top; double start; int life; }
+    private static final class Rite { int player, pick; Vec3 top; double start; int life; boolean burst; }
     private static final List<Rite> RITES = new ArrayList<>();
 
     public static void start(FxPacket p) {
@@ -97,15 +97,30 @@ public final class GrimoireCeremonyRenderer {
             Entity pl = mc.level.getEntity(r.player);
             Vec3 hold = pl == null ? r.top.add(0, 1.5, 0) : holdPos(pl, 1F);
             int n = GrimoireMastery.BOOKS.size();
-            for (int i = 0; i < n; i++) {   // motes drifting off the books
-                if (rnd.nextInt(3) != 0) continue;
+            for (int i = 0; i < n; i++) {   // gold motes and loose light streaming off the turning books
+                if (GrimoireMastery.BOOKS.get(i).retired() || rnd.nextInt(3) != 0) continue;
                 double[] q = place(r, i, n, t, hold);
                 if (q[3] < 0.05) continue;
-                DarkSmoke.mote(new Vec3(q[0], q[1], q[2]).add(rnd.nextGaussian() * 0.15, rnd.nextGaussian() * 0.15, rnd.nextGaussian() * 0.15),
-                        new Vec3(0, 0.02, 0), 0.05F, 10);
+                Vec3 at = new Vec3(q[0], q[1], q[2]);
+                double ang = q[4];
+                Vec3 tan = new Vec3(-Math.sin(ang), 0, Math.cos(ang)).scale(0.08 + t * 0.25);
+                DarkSmoke.beadTinted(at.add(rnd.nextGaussian() * 0.12, rnd.nextGaussian() * 0.12, rnd.nextGaussian() * 0.12), tan.scale(-0.5).add(0, 0.05, 0), 0.04F, 14, 1F, 0.85F, 0.4F);
+                if (t > 0.3F && rnd.nextInt(2) == 0) DarkSmoke.streakTinted(at, tan.scale(-1), 0.04F, 6, 1F, 0.92F, 0.6F);
             }
-            if (rnd.nextInt(2) == 0) {      // a column of light motes rising off the altar
-                DarkSmoke.mote(r.top.add(rnd.nextGaussian() * 0.25, 0, rnd.nextGaussian() * 0.25), new Vec3(0, 0.06, 0), 0.06F, 18);
+            for (int k = 0; k < 2; k++) {   // a column of light rising off the altar, a slow ring of dust round its foot
+                DarkSmoke.streakTinted(r.top.add(rnd.nextGaussian() * 0.25, 0.1, rnd.nextGaussian() * 0.25), new Vec3(0, 0.12 + t * 0.2, 0), 0.05F, 14, 1F, 0.9F, 0.55F);
+            }
+            if (rnd.nextInt(3) == 0) { double a = rnd.nextDouble(Math.PI * 2); DarkSmoke.dust(r.top.add(Math.cos(a) * 1.4, -0.4, Math.sin(a) * 1.4), new Vec3(Math.cos(a), 0, Math.sin(a)).scale(0.05).add(0, 0.01, 0), 0.6F, 30); }
+            if (t > 0.6F && !r.burst) {   // the one that chose: a burst of light and pages as it leaves the ring
+                r.burst = true;
+                double[] q = place(r, r.pick, n, 0.6F, hold);
+                Vec3 at = new Vec3(q[0], q[1], q[2]);
+                for (int k = 0; k < 40; k++) {
+                    Vec3 v = new Vec3(rnd.nextGaussian(), rnd.nextGaussian(), rnd.nextGaussian()).normalize().scale(0.15 + rnd.nextDouble() * 0.25);
+                    DarkSmoke.streakTinted(at, v, 0.06F, 10, 1F, 0.95F, 0.7F);
+                    if (k % 2 == 0) DarkSmoke.beadTinted(at, v.scale(0.6).add(0, 0.05, 0), 0.05F, 20, 1F, 0.85F, 0.35F);
+                    if (k % 4 == 0) DarkSmoke.chip(at, v.scale(0.5).add(0, 0.1, 0), 0.08F, 30, 0.95F, 0.92F, 0.82F);   // loose pages
+                }
             }
         }
     }

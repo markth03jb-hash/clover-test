@@ -71,8 +71,8 @@ for x in range(W):
         if d < R_BASE_I + 0.5:
             u, v = (x - C) / CR, (z - C) / CR
             if clover_in(u, v): b = 'minecraft:polished_blackstone'
-            elif clover_in(u, v, 0.09): b = 'minecraft:gilded_blackstone'
-            elif 9.55 <= d <= 10.15: b = 'minecraft:gilded_blackstone'          # the outer ring of the circle
+            elif clover_in(u, v, 0.09): b = 'minecraft:polished_blackstone_bricks'
+            elif 9.55 <= d <= 10.15: b = 'minecraft:polished_blackstone_bricks'          # the outer ring of the circle
             elif 8.6 <= d < 9.55:                                                # a ring of runes, glowing between dark stones
                 seg = int((ang(x, z) + math.pi) / (2 * math.pi) * 30)
                 b = 'minecraft:ochre_froglight' if seg % 3 == 0 else 'minecraft:polished_blackstone_bricks'
@@ -129,7 +129,7 @@ for x in range(W):
             for y in range(G + 1, G + 7): put(x, y, z, 'minecraft:polished_blackstone_bricks')
 for x in range(C - 2, C + 3):
     zz = max(z for z in range(D) if dist(x, z) <= R_BASE_O + 0.3)
-    put(x, G + 7, zz, 'minecraft:gilded_blackstone' if x == C else 'minecraft:polished_blackstone_bricks')
+    put(x, G + 7, zz, 'minecraft:polished_blackstone_bricks' if x == C else 'minecraft:polished_blackstone_bricks')
 for x in (C - 4, C + 4):
     zz = max(z for z in range(D) if dist(x, z) <= R_BASE_O + 0.3) + 1
     put(x, G + 1, zz, 'minecraft:polished_blackstone_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
@@ -186,36 +186,17 @@ for x in range(W):
                 elif d >= wall_i - 0.8 and by + 1 < CEIL:
                     for yy in range(by + 1, by + 4):
                         if get(x, yy, z) == 'minecraft:air' and yy < by + 4: put(x, yy, z, 'minecraft:bookshelf')
-# the spiral stair, climbing the wall from the floor to the gallery: three flights, one up to each balcony and the last
-# to the gallery. Every step is one block higher than the last and one block further round - a real stair, never two
-# treads side by side at the same height - two blocks wide, each tread on solid stone, with a short landing at each
-# balcony before the next flight sets off.
-STEP_R = RAMP_I + 0.8              # the walking line, mid-tread
-STEP_A = 1.0 / STEP_R              # the angle one step takes along it
-def stair_cells():
-    """(x, z, th) of every cell the stair may use: the band hugging the inside of the balcony ring."""
-    for x in range(W):
-        for z in range(D):
-            d = dist(x, z)
-            if RAMP_I - 0.2 <= d <= RAMP_I + 1.8: yield x, z, ang(x, z)
-CELLS = list(stair_cells())
-floors = [G] + list(BAL) + [GALLERY]
-start = DOOR_TH + 0.6
-for fl in range(len(floors) - 1):
-    lo, hi = floors[fl], floors[fl + 1]
-    steps = hi - lo                 # the last step lands on the floor above
-    for x, z, th in CELLS:
-        k = int(((th - start) % (2 * math.pi)) / STEP_A)
-        if k >= steps: continue
-        y = lo + 1 + k
-        if y >= hi: continue
-        tx, tz = -math.sin(th), math.cos(th)
-        fdir = ('east' if tx > 0 else 'west') if abs(tx) > abs(tz) else ('south' if tz > 0 else 'north')
-        put(x, y, z, 'minecraft:stone_brick_stairs', {'facing': fdir, 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
-        if y - 1 > lo: put(x, y - 1, z, 'minecraft:stone_bricks')   # the tread stands on stone
-        for yy in range(y + 1, y + 4):   # headroom, cut through the balcony above
-            if get(x, yy, z) in ('minecraft:spruce_planks', 'minecraft:dark_oak_planks', 'minecraft:bookshelf', 'minecraft:dark_oak_fence', 'minecraft:stone_bricks'): put(x, yy, z, 'minecraft:air')
-    start = (start + steps * STEP_A + 0.35) % (2 * math.pi)   # a landing, then the next flight
+# the way up: a ladder on a stone pillar by the west wall, from the floor through every balcony to the gallery
+LAD_X, LAD_Z = C - 9, C            # the ladder (in the balcony band, so each balcony is a step off it)
+for y in range(G + 1, GALLERY + 2):
+    put(LAD_X - 1, y, LAD_Z, 'minecraft:stone_bricks')                     # the pillar it hangs on
+    put(LAD_X, y, LAD_Z, 'minecraft:ladder', {'facing': 'east', 'waterlogged': 'false'})
+for by in BAL + (GALLERY,):                                                 # a clear landing beside it on every balcony
+    for dz in (-1, 1):
+        for yy in (by + 1, by + 2):
+            if get(LAD_X, yy, LAD_Z + dz) in ('minecraft:dark_oak_fence', 'minecraft:bookshelf'): put(LAD_X, yy, LAD_Z + dz, 'minecraft:air')
+    for yy in (by + 1, by + 2):
+        if get(LAD_X + 1, yy, LAD_Z) in ('minecraft:dark_oak_fence', 'minecraft:bookshelf'): put(LAD_X + 1, yy, LAD_Z, 'minecraft:air')
 
 # ---------------------------------------------------------------- the ceremony at the heart of the hall
 # a stepped dais of black stone and gold: a wide first step, a chiselled ring, and the top where the altar stands,
@@ -224,31 +205,23 @@ for x in range(W):
     for z in range(D):
         d = dist(x, z)
         if 3.6 < d <= 4.6: put(x, G + 1, z, 'minecraft:polished_blackstone_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-        elif 2.6 < d <= 3.6: put(x, G + 1, z, 'minecraft:chiseled_polished_blackstone' if int((ang(x, z) + math.pi) * 3) % 2 else 'minecraft:gilded_blackstone')
+        elif 2.6 < d <= 3.6: put(x, G + 1, z, 'minecraft:chiseled_polished_blackstone' if int((ang(x, z) + math.pi) * 3) % 2 else 'minecraft:polished_blackstone_bricks')
         elif d <= 2.6: put(x, G + 1, z, 'minecraft:polished_deepslate')
         if 1.7 < d <= 2.6: put(x, G + 2, z, 'minecraft:polished_blackstone_brick_slab', {'type': 'bottom', 'waterlogged': 'false'})
-        elif d <= 1.7: put(x, G + 2, z, 'minecraft:gold_block' if d > 0.5 else 'minecraft:polished_deepslate')
+        elif d <= 1.7: put(x, G + 2, z, 'minecraft:ochre_froglight' if d > 0.5 else 'minecraft:polished_deepslate')   # (no gold to mine)
 put(C, G + 3, C, NS + ':grimoire_altar')
-for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-    put(C + dx, G + 3, C + dz, 'minecraft:amethyst_cluster', {'facing': 'up', 'waterlogged': 'false'})
 PEDESTALS = []
 for k in range(5):   # five pedestals round the dais, one for each leaf of the clover
     a = -math.pi / 2 + k * 2 * math.pi / 5
     x, z = int(round(C + math.cos(a) * 6.2)), int(round(C + math.sin(a) * 6.2))
     put(x, G + 1, z, 'minecraft:chiseled_polished_blackstone')
     put(x, G + 2, z, 'minecraft:polished_blackstone_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
-    put(x, G + 3, z, 'minecraft:gilded_blackstone')
-    put(x, G + 4, z, 'minecraft:amethyst_cluster', {'facing': 'up', 'waterlogged': 'false'})
+    put(x, G + 3, z, 'minecraft:polished_blackstone_bricks')
     PEDESTALS.append((x + 0.5, G + 5.6, z + 0.5, a))
     x2, z2 = int(round(C + math.cos(a + 0.63) * 7.2)), int(round(C + math.sin(a + 0.63) * 7.2))
     put(x2, G + 1, z2, 'minecraft:polished_blackstone_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
     put(x2, G + 2, z2, 'minecraft:soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
-# the Grimoire Archive: a wall of black-and-gold shelves on the ground floor opposite the door, under the stair,
-# where the Grimoire Library is read (server/GrimoireLibrary) - every mage the tower's grimoires have chosen
-for x in range(C - 1, C + 2):
-    for y in (G + 1, G + 2):
-        put(x, y, C - 11, NS + ':grimoire_archive', {'facing': 'south'})
-    put(x, G + 3, C - 11, 'minecraft:gilded_blackstone' if x == C else 'minecraft:polished_blackstone_bricks')
+    put(x, G + 3, C - 11, 'minecraft:polished_blackstone_bricks' if x == C else 'minecraft:polished_blackstone_bricks')
 for x in (C - 2, C + 2):
     put(x, G + 1, C - 11, 'minecraft:polished_blackstone_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
     put(x, G + 2, C - 11, 'minecraft:soul_lantern', {'hanging': 'false', 'waterlogged': 'false'})
@@ -271,7 +244,7 @@ for x in range(W):
             if d < R_UP_I:   # the ceiling's magic circle, mirroring the floor: gold rings, five spokes, lamps at their ends
                 th = ang(x, z); spoke = min(adiff(th, -math.pi / 2 + k * 2 * math.pi / 5) for k in range(5)) * d
                 if d <= 1.2: b = 'minecraft:shroomlight'
-                elif 2.4 <= d <= 3.1 or 6.0 <= d <= 6.7 or 9.4 <= d <= 10.1: b = 'minecraft:gilded_blackstone'
+                elif 2.4 <= d <= 3.1 or 6.0 <= d <= 6.7 or 9.4 <= d <= 10.1: b = 'minecraft:polished_blackstone_bricks'
                 elif spoke < 0.55 and 3.1 < d < 9.4: b = 'minecraft:polished_blackstone_bricks' if not 7.2 <= d <= 8.2 else 'minecraft:shroomlight'
                 elif 6.7 < d < 9.4 and int((th + math.pi) / (2 * math.pi) * 40) % 4 == 0: b = 'minecraft:ochre_froglight'
             put(x, CEIL, z, b)
@@ -291,7 +264,7 @@ for k in range(1, 20):
             elif d <= r - 1.3: put(x, y, z, 'minecraft:air')
     roof_top = y
 for y in range(roof_top + 1, roof_top + 6): put(C, y, C, 'minecraft:deepslate_tile_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
-put(C, roof_top + 6, C, 'minecraft:gold_block')
+put(C, roof_top + 6, C, 'minecraft:ochre_froglight')
 put(C, roof_top + 7, C, 'minecraft:lightning_rod', {'facing': 'up', 'powered': 'false', 'waterlogged': 'false'})
 HALO_Y = roof_top + 3
 for x in range(W):
@@ -300,7 +273,7 @@ for x in range(W):
         if 3.3 <= d <= 4.1:   # a ring of gold hanging in the air round the spire, set with five lamps
             th = ang(x, z)
             lamp = min(adiff(th, -math.pi / 2 + k * 2 * math.pi / 5) for k in range(5)) * d < 0.6
-            put(x, HALO_Y, z, 'minecraft:ochre_froglight' if lamp else 'minecraft:gilded_blackstone')
+            put(x, HALO_Y, z, 'minecraft:ochre_froglight' if lamp else 'minecraft:polished_blackstone_bricks')
 for k in range(8):   # pinnacles on the buttresses, each with a lamp
     a = math.pi / 8 + k * math.pi / 4
     if adiff(a, DOOR_TH) < 0.3: continue
@@ -317,20 +290,6 @@ for x in range(W):
 # steps up to the door
 for z in range(C + 14, D):
     for x in range(C - 2, C + 3): put(x, G, z, 'minecraft:mossy_stone_bricks' if random.random() < 0.3 else 'minecraft:stone_bricks')
-# ivy climbing the outside walls
-for x in range(W):
-    for z in range(D):
-        d = dist(x, z); th = ang(x, z)
-        for ro, y0, y1 in ((R_BASE_O, G + 1, TIER), (R_UP_O, TIER + 1, CEIL - 1)):
-            if ro < d <= ro + 1.0 and random.random() < 0.22:
-                f = facing_out(th)           # the wall is on the inner side of this cell
-                side = OPP[f]
-                top = y0 + random.randint(2, max(3, (y1 - y0) // 2))
-                for y in range(y0, min(y1, top)):
-                    if get(x, y, z) in ('',):
-                        props = {'north': 'false', 'south': 'false', 'east': 'false', 'west': 'false', 'up': 'false'}
-                        props[side] = 'true'
-                        put(x, y, z, 'minecraft:vine', props)
 # moss and a few cobwebs inside
 for (x, y, z), (n, p) in list(blocks.items()):
     if n == 'minecraft:air' and get(x, y - 1, z) in ('minecraft:smooth_stone', 'minecraft:polished_andesite', 'minecraft:spruce_planks') and random.random() < 0.03:
@@ -341,8 +300,12 @@ for (x, y, z), (n, p) in list(blocks.items()):
 # ---------------------------------------------------------------- grimoires floating through the hall (item displays)
 entities = []
 books = ['black_grimoire', 'dark_grimoire', 'wind_grimoire', 'mercury_grimoire', 'fire_grimoire', 'lightning_grimoire',
-         'hellfire_grimoire', 'bone_grimoire', 'steel_grimoire', 'water_grimoire', 'mirror_grimoire', 'earth_grimoire',
-         'time_grimoire', 'light_grimoire', 'slash_grimoire']
+         'hellfire_grimoire', 'bone_grimoire', 'steel_grimoire', 'string_grimoire', 'spatial_grimoire', 'water_grimoire', 'mirror_grimoire',
+         'rift_grimoire', 'flame_spirit_grimoire', 'lions_flame_grimoire', 'slash_grimoire', 'time_grimoire', 'light_grimoire',
+         'blood_grimoire', 'gravity_grimoire', 'sound_grimoire', 'ink_grimoire', 'error_grimoire', 'treasure_grimoire', 'chain_grimoire',
+         'hunter_grimoire', 'void_grimoire', 'gambler_grimoire', 'tarot_grimoire', 'abyss_grimoire', 'mech_grimoire', 'weather_grimoire',
+         'overdrive_grimoire', 'shadow_grimoire', 'parasite_grimoire', 'hunger_grimoire', 'twins_grimoire', 'architect_grimoire',
+         'meridian_grimoire', 'bound_grimoire', 'vector_grimoire', 'fuse_grimoire', 'foreseen_grimoire', 'omen_grimoire']
 plain = ['minecraft:book', 'minecraft:enchanted_book', 'minecraft:writable_book', 'minecraft:paper', 'minecraft:paper']
 ENTS = []
 def display(item, x, y, z, s, yaw, pitch, light=12):
@@ -372,18 +335,16 @@ for strand in range(3):
         r = 2.4 + t * 5.6 + random.uniform(-0.3, 0.3)
         y = G + 4.5 + t * (CEIL - G - 8) + random.uniform(-0.3, 0.3)
         x, z = C + 0.5 + math.cos(a) * r, C + 0.5 + math.sin(a) * r
-        item = (NS + ':' + random.choice(books)) if random.random() < 0.28 else random.choice(plain)
+        item = NS + ':' + random.choice(books)   # every one a grimoire (server/TowerBooks keeps them turning)
         yaw = math.degrees(a) + 90 + random.uniform(-25, 25)   # turned along the stream
         display(item, x, y, z, random.uniform(0.45, 0.7), yaw, random.uniform(-30, 30), 13)
 # a few strays drifting near the walls and balconies
 for i in range(16):
     a = random.uniform(0, 2 * math.pi); r = random.uniform(7.5, 9.5)
-    display(random.choice(plain), C + 0.5 + math.cos(a) * r, random.uniform(G + 3, CEIL - 3), C + 0.5 + math.sin(a) * r, random.uniform(0.4, 0.55), random.uniform(0, 360), random.uniform(-20, 20))
+    display(NS + ':' + random.choice(books), C + 0.5 + math.cos(a) * r, random.uniform(G + 3, CEIL - 3), C + 0.5 + math.sin(a) * r, random.uniform(0.4, 0.55), random.uniform(0, 360), random.uniform(-20, 20))
 # the five grimoires waiting over their pedestals
 for (x, y, z, a), b in zip(PEDESTALS, ['fire_grimoire', 'wind_grimoire', 'water_grimoire', 'light_grimoire', 'black_grimoire']):
     display(NS + ':' + b, x, y, z, 0.9, math.degrees(a) + 90, -15, 15)
-# a great grimoire hanging open over the spire, facing the door
-display(NS + ':black_grimoire', C + 0.5, HALO_Y + 9.0, C + 0.5, 6.0, 0, -10, 15)
 # ---------------------------------------------------------------- write
 pal, idx = [], {}
 def key(v): return (v[0], tuple(sorted((v[1] or {}).items())))

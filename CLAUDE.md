@@ -56,10 +56,12 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   system are removed (old books are cleaned by `SkillTreeServer.strip`).
 - Earth and Dream Grimoires are removed (1.130.0). Their `GrimoireMastery.BOOKS` slots stay as `retired()` placeholders
   (Items.AIR, no pages) so every other book keeps its index (themes, Codex bits, ceremony records); skip them in lists.
+- Grimoire Tower: built by `tools/grimoire_tower.py` (writes `data/.../structures/grimoire_tower.nbt`); a ladder (no stair),
+  no gold/amethyst, every floating book a grimoire, kept turning by `server/TowerBooks`. The Grimoire Library is removed.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.130.0, pushed)
+## Where things stand (1.131.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

@@ -17,6 +17,7 @@ final class AltarFx {
     private AltarFx() {}
 
     private static final double TAU = Math.PI * 2;
+    private static final float[] GOLD = {1F, 0.82F, 0.4F};
     private static final Map<Long, double[]> ALTARS = new HashMap<>();   // pos -> {x, y, z, last seen}
 
     /** Called by the block, on the client, while a player is near it. */
@@ -45,8 +46,13 @@ final class AltarFx {
         if (kind % 3 == 2) FxBase.gline(m, cam, p.subtract(out.scale(l)).add(side.scale(l * 0.8)), p.add(out.scale(l)).subtract(side.scale(l * 0.8)), 0.012F, pal, a);
     }
 
+    private static long lastEmit = Long.MIN_VALUE;
+
     static void draw(VertexConsumer vc, Matrix4f m, Vec3 cam, double now, float pt) {
         double t = now;
+        boolean emit = (long) now != lastEmit;   // the living layer: once a tick
+        if (emit) lastEmit = (long) now;
+        java.util.concurrent.ThreadLocalRandom rnd = java.util.concurrent.ThreadLocalRandom.current();
         for (Iterator<double[]> it = ALTARS.values().iterator(); it.hasNext(); ) {
             double[] a = it.next();
             if (t - a[3] > 160) { it.remove(); continue; }
@@ -72,9 +78,16 @@ final class AltarFx {
                 FxBase.gline(m, cam, p.add(0, -0.1, 0), p.add(0, 0.1, 0), 0.04F, 8, 1F);
                 FxBase.gline(m, cam, p.add(-0.1, 0, 0), p.add(0.1, 0, 0), 0.04F, 8, 1F);
             }
-            // a thin column of light, brightest low down
+            // a thin column of light, brightest low down, and a soft glow in the bowl
             FxBase.gline(m, cam, c, c.add(0, 4.0, 0), 0.03F, 8, 0.35F * breathe);
             FxBase.gline(m, cam, c, c.add(0, 1.8, 0), 0.07F, 10, 0.25F * breathe);
+            GravityFxClient.gglow(m, cam, c.add(0, 0.2, 0), 0.7, 0.18F * breathe, GOLD);
+            GravityFxClient.ring(m, cam, c.add(0, -0.3, 0), new Vec3(0, 1, 0), 1.3 + 0.1 * Math.sin(t * 0.05), 0.04, GOLD, 0.35F * breathe);
+            if (emit) {   // gold motes drifting up out of the bowl, light streaming up the column, now and then a rune spark
+                DarkSmoke.beadTinted(c.add(rnd.nextGaussian() * 0.25, 0.1, rnd.nextGaussian() * 0.25), new Vec3(0, 0.07, 0), 0.035F, 18, 1F, 0.85F, 0.4F);
+                if (rnd.nextInt(2) == 0) DarkSmoke.streakTinted(c.add(rnd.nextGaussian() * 0.1, rnd.nextDouble() * 1.5, rnd.nextGaussian() * 0.1), new Vec3(0, 0.15, 0), 0.03F, 10, 1F, 0.92F, 0.6F);
+                if (rnd.nextInt(8) == 0) { double q = rnd.nextDouble(TAU); DarkSmoke.spark(c.add(Math.cos(q) * 0.62, 0.02, Math.sin(q) * 0.62), new Vec3(0, 0.08, 0), 0.03F, 8); }
+            }
         }
     }
 }

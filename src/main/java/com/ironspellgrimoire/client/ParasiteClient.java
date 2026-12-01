@@ -118,8 +118,7 @@ public final class ParasiteClient {
         while (KEY.consumeClick()) {
             if (mc.screen != null) continue;
             int kind = wheelKind(mc);
-            if (kind == 0) pl.displayClientMessage(net.minecraft.network.chat.Component.literal("Only the Parasite, System, Hunger Blade, Masked Twins, Architect, Vector, Quiet Fuse and Foreseen grimoires have a wheel")
-                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            if (kind == 0) { }   // this grimoire has no wheel: nothing to open
             else if (kind == 5) mc.setScreen(new TwinsWheel());
             else if (kind == 6) mc.setScreen(new FortressWheel());
             else if (kind == 7) { if (BookTreeClient.book < 0) BookTreeClient.send(0, 0, null); else mc.setScreen(new BookTreeWheel()); }

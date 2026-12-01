@@ -42,7 +42,6 @@ public class IsgJeiPlugin implements IModPlugin {
         info(r, AddonBlocks.GRIMOIRE_ALTAR_ITEM, "altar");
         info(r, AddonBlocks.QUEST_BOARD_ITEM, "quest_board");
         info(r, AddonBlocks.POSTER_BOARD_ITEM, "poster_board");
-        info(r, AddonBlocks.GRIMOIRE_ARCHIVE_ITEM, "archive");
         info(r, AddonItemRegistry.GRIMOIRE_CODEX, "codex");
         info(r, AddonItemRegistry.TOWER_COMPASS, "tower_compass");
         info(r, AddonItemRegistry.MANA_CORE, "mana_core");
