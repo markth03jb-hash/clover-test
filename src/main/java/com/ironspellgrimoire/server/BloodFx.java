@@ -44,7 +44,6 @@ import net.minecraftforge.fml.common.Mod;
  * Pools: blood spilled by your hits gathers in pools; walk through one to drink it (a little health, a little gauge).
  * Overflow: blood spent with the gauge full builds a darker second layer (up to +50%) - the Moon lasts longer for it.
  * Paths (server/BloodPaths): at mastery 5 every spell takes one of two shapes.
- * Mana Tree (server/SkillTree, book 20): Thirst (gauge fills faster), Hard Freeze, Pale Ward; crown Eternal Night.
  * Everything is drawn as liquid blood by client/BloodFxClient (no shared effect shapes).
  */
 @Mod.EventBusSubscriber(modid = "iron_spell_grimoire")
@@ -67,16 +66,10 @@ public final class BloodFx {
 
     static ItemStack book(ServerPlayer p) { return io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p); }
 
-    /** A Blood node of the Mana Tree (SkillTree book 20): its value, 0 if not learned. */
-    static float tree(ServerPlayer p, String effect) {
-        ItemStack b = book(p);
-        return b != null && SkillTree.bookIndex(b) == 20 ? SkillTree.sum(b, effect) : 0f;
-    }
+    /** The old Mana Tree's Blood nodes are gone (no tree any more): nothing learned. */
+    static float tree(ServerPlayer p, String effect) { return 0f; }
 
-    static boolean crown(ServerPlayer p) {
-        ItemStack b = book(p);
-        return b != null && SkillTree.bookIndex(b) == 20 && SkillTree.crown(b);
-    }
+    static boolean crown(ServerPlayer p) { return false; }
 
     static boolean path(ServerPlayer p, String spell, int which) { return BloodPaths.is(p, spell, which); }
 

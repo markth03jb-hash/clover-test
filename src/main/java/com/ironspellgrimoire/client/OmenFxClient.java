@@ -86,6 +86,7 @@ public final class OmenFxClient {
                 case 11 -> shaft(m, cam, p, age);
                 case 12 -> inkSpread(vc, m, n, cam, p, age);
                 case 13 -> sign(vc, m, n, cam, p, age, now);
+                case 20 -> CalamityScenes.draw(vc, m, n, cam, mc, p, age, now, pt);
                 default -> LIVE.remove(i);
             }
         }
@@ -140,6 +141,7 @@ public final class OmenFxClient {
                     for (int i = 0; i < 12; i++) { Vec3 v = rnd(r); DarkSmoke.chip(p.c.add(v.x * R * 0.6, 0.2, v.z * R * 0.6), new Vec3(v.x * 0.2, r.nextDouble(0.3, 0.6), v.z * 0.2), (float) r.nextDouble(0.08, 0.14), r.nextInt(14, 22), 0.25F, 0.22F, 0.2F); }
                 } else if (age < 14) DarkSmoke.smoke(p.c.add(rnd(r).scale(R * 0.7)).add(0, 0.1, 0), new Vec3(0, 0.04, 0), (float) (R * 0.2), r.nextInt(18, 28));
             }
+            case 20 -> CalamityScenes.emit(mc, p, age);
             default -> {}
         }
     }
@@ -457,11 +459,6 @@ public final class OmenFxClient {
                 GravityFxClient.gseg(m, cam, prev, nx, 0.02, a, a, BLUE);
                 prev = nx;
             }
-        }
-        if (age < 10) {   // the shaft of ill light from far above
-            float sa = (float) (1 - age / 10);
-            GravityFxClient.gseg(m, cam, g.add(0, 24, 0), g, 1.0 * p.r / 3.4, sa * 0.5F, sa * 0.9F, DEEP);
-            GravityFxClient.gseg(m, cam, g.add(0, 24, 0), g, 0.25 * p.r / 3.4, sa, sa, PALE);
         }
     }
 }

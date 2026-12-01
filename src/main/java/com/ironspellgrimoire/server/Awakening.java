@@ -224,8 +224,8 @@ public final class Awakening {
     // ------------------------------------------------------------------ /grimoire awaken
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("grimoire").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("awaken").executes(c -> {
+        e.getDispatcher().register(Commands.literal("grimoire")
+                .then(Commands.literal("awaken").requires(src -> src.hasPermission(2)).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     ItemStack book = Utils.getPlayerSpellbookStack(p);
                     if (spellFor(book) == null) { c.getSource().sendFailure(Component.literal("This grimoire has no awakening yet.")); return 0; }

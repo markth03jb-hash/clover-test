@@ -49,9 +49,6 @@ import java.util.function.Consumer;
  *                          when it starts again. Surpassing Limits: Eternal Sovereign.
  *
  * Passive "Stored Time": every hit you land banks a second, up to ten (the arc under your crosshair).
- * Combos: Hands of the Hour (Bolt -> Stop Point: the frozen target shatters out for bonus damage), Borrowed Time
- * (Theft -> Acceleration: the stolen seconds come off your cooldowns), Between Seconds (Skip -> Stop Point: the
- * freeze lasts twice as long).
  */
 public final class TimeFx {
     private TimeFx() {}
@@ -74,17 +71,12 @@ public final class TimeFx {
     private record Last(Op op, String id, float power) {}
 
     private static final Map<UUID, Last> LAST = new HashMap<>();               // the last spell an Echo can replay
-    private static final Map<UUID, Object[]> PREV = new HashMap<>();           // {spell id, game time}: for the combos
     private static final Map<UUID, Long> BOLTED = new HashMap<>();             // target -> when a Clock Hand hit it
     private static final Map<UUID, Integer> STOLEN = new HashMap<>();          // caster -> seconds taken by Time Theft
     private static final Map<UUID, List<Integer>> HELD = new HashMap<>();      // target -> the hands hanging in the air at it
 
-    /** Remembers this cast for the combos; returns the spell cast just before it (within 4 s), or "". */
-    private static String cast(ServerPlayer p, String id) {
-        long now = p.serverLevel().getGameTime();
-        Object[] prev = PREV.put(p.getUUID(), new Object[]{id, now});
-        return prev != null && now - (Long) prev[1] <= ComboChain.WINDOW ? (String) prev[0] : "";
-    }
+    /** (Combos are gone: no spell is ever "the one before".) */
+    private static String cast(ServerPlayer p, String id) { return ""; }
 
     private static void remember(ServerPlayer p, String id, Op op, float power) { LAST.put(p.getUUID(), new Last(op, id, power)); }
 
@@ -855,5 +847,5 @@ public final class TimeFx {
         sound(p.serverLevel(), p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.6f);
     }
 
-    public static void clearAll() { LAST.clear(); PREV.clear(); BOLTED.clear(); STOLEN.clear(); HELD.clear(); }
+    public static void clearAll() { LAST.clear(); BOLTED.clear(); STOLEN.clear(); HELD.clear(); }
 }

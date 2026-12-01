@@ -69,15 +69,15 @@ public final class Ascension {
     /** {@code /grimoire ascend} (the Ascension Trial on the spot) and {@code /grimoire evolve} (every spell of the book evolves) - ops, for testing. */
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(net.minecraft.commands.Commands.literal("grimoire").requires(s -> s.hasPermission(2))
-                .then(net.minecraft.commands.Commands.literal("ascend").executes(c -> {
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("grimoire")
+                .then(net.minecraft.commands.Commands.literal("ascend").requires(src -> src.hasPermission(2)).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     ItemStack book = Utils.getPlayerSpellbookStack(p);
                     if (!canAscend(book)) { c.getSource().sendFailure(Component.literal("Needs an awakened grimoire at mastery 8 that hasn't ascended.")); return 0; }
                     Rifts.startAscension(p);
                     return 1;
                 }))
-                .then(net.minecraft.commands.Commands.literal("evolve").executes(c -> {
+                .then(net.minecraft.commands.Commands.literal("evolve").requires(src -> src.hasPermission(2)).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     ItemStack book = Utils.getPlayerSpellbookStack(p);
                     for (String id : SpellEvolution.spells(book)) SpellEvolution.evolve(p, book, id);

@@ -46,6 +46,8 @@ public final class WorldBoss {
 
     static final long HOUR = 3_600_000L;
     static final long WAIT = 40 * 60_000L;
+    /** Merit stars a mage needs before the Sovereign will rise for them (ops can still start or summon it). */
+    public static final int MERIT_NEEDED = 50;
 
     public static final class Data extends SavedData {
         long nextAt, expires;
@@ -85,7 +87,7 @@ public final class WorldBoss {
             if (!com.ironspellgrimoire.AddonConfig.worldBosses()) return;   // switched off in the config
             if (now < d.nextAt || ow.players().isEmpty()) return;
             List<ServerPlayer> mages = new ArrayList<>();
-            for (ServerPlayer p : ow.players()) if (GrimoireCeremony.chosen(p) >= 0 && !p.isSpectator()) mages.add(p);
+            for (ServerPlayer p : ow.players()) if (GrimoireCeremony.chosen(p) >= 0 && !p.isSpectator() && Bounties.stars(p) >= MERIT_NEEDED) mages.add(p);   // only a proven mage draws it out
             if (mages.isEmpty()) return;
             ServerPlayer near = mages.get(ThreadLocalRandom.current().nextInt(mages.size()));
             double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2), r = ThreadLocalRandom.current().nextDouble(250, 450);
@@ -252,6 +254,8 @@ public final class WorldBoss {
             else {
                 long h = Math.max(0, d.nextAt - System.currentTimeMillis()) / 60_000L;
                 p.sendSystemMessage(Component.literal("The Cinder Sovereign sleeps. It stirs in about " + (h >= 60 ? (h / 60) + " h " : "") + (h % 60) + " min.").withStyle(ChatFormatting.GRAY));
+                int st = Bounties.stars(p);
+                if (st < MERIT_NEEDED) p.sendSystemMessage(Component.literal("It rises only for a proven mage: needs " + MERIT_NEEDED + " merit stars (you have " + st + ").").withStyle(ChatFormatting.DARK_GRAY));
             }
             return 1;
         }).then(Commands.literal("start").requires(s -> s.hasPermission(2)).executes(c -> {   // ops: it rises 40 blocks before you

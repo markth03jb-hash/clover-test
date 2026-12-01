@@ -66,6 +66,16 @@ public final class ManaBarHud {
             {0xFFB0B8, 0xD0102A, 0xFFFFFF, 0x0C0206, 0xFFE0E4},   // Overdrive: heart-red, a white glint
             {0xFF9AA2, 0x7A5CE0, 0x3CE0D0, 0x140E28, 0xFFF0F4},   // Dream: lavender mana, coral trim, a teal glint
             {0x8CC8FF, 0x1E50C8, 0xD8ECFF, 0x05060C, 0xD8ECFF},   // Shadow: blue fire on black
+            {0xE8B8B0, 0xC0183A, 0xFF5070, 0x140608, 0xFFC8C8},   // Parasite: blood-red biomass, bone trim
+            {0xE6DCC8, 0xC83A14, 0xFF8A50, 0x100A08, 0xFFD8C0},   // Hunger Blade: hungry ember-red
+            {0xF0F6FF, 0x1A70C8, 0x6AE0FF, 0x05142A, 0xE0F4FF},   // Architect: blueprint blue
+            {0xFFF2C8, 0xE89010, 0xFFE070, 0x1C0E03, 0xFFF0C0},   // Meridian: sun gold
+            {0x6A7ADC, 0xB00818, 0xFF4050, 0x05050A, 0xFFB8C0},   // Bound Demon: crimson on black
+            {0xFFFFFF, 0x8898C0, 0xFFFFFF, 0x050507, 0xFFFFFF},   // Vector: white on black
+            {0xD9A94C, 0xD86010, 0xFFB050, 0x0E0906, 0xFFD8A0},   // Quiet Fuse: fuse orange, brass
+            {0xEEF4FF, 0x6A98E0, 0xD8ECFF, 0x0C121E, 0xEAF2FF},   // Foreseen: pale glass blue
+            {0xDCDCE4, 0x3A5CC8, 0x9CB8FF, 0x08090E, 0xD8E4FF},   // Ill Omen: calamity blue on ink
+            {0xF0D27A, 0x9A80D0, 0xF0E8FF, 0x100C14, 0xFFF0D0},   // Masked Twins: lilac and gold
             {0xF2F8FF, 0x7FC4F4, 0xFFFFFF, 0x0A1424, 0xDDF2FF},   // the Scarlet Moon's ice: frosted silver, ice-blue mana
     };
 
@@ -86,7 +96,7 @@ public final class ManaBarHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         int[] at = ironsSpot(mc, e.getGuiGraphics().guiWidth(), e.getGuiGraphics().guiHeight());
-        try { draw(e.getGuiGraphics(), mc, Mth.clamp(book, 0, COL.length - 1), e.getPartialTick(), at[0], at[1]); } catch (Throwable ignored) { }
+        try { draw(e.getGuiGraphics(), mc, book == GrimoireWheel.ICE ? COL.length - 1 : Mth.clamp(book, 0, COL.length - 2), e.getPartialTick(), at[0], at[1]); } catch (Throwable ignored) { }
     }
 
     private static Method barX, barY;

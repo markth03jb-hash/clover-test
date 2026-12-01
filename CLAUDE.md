@@ -39,16 +39,19 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 ## How the effects are built
 - Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
   grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
-  Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`). Next free shape: 105 (byte, max 127).
+  Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`), Dungeon Rift crack 105 (`RiftCrackClient`). Next free
+  shape: 106 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
 - Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
   windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
   `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
 - The Wind grimoire's realism comes from living particles (`client/FxEmitters.emitWind`, `DarkSmoke.streak/dust/smoke`).
 - Hits: `server/HitFx` (shared impact layer `weight()`, per-book `own()`).
 - Book rings: `client/FxBookAuras` styles, assigned per grimoire in `client/GrimoireFloatRenderer`.
-- Skill trees: `server/BookTree` (Vector, Quiet Fuse, Foreseen, Bound Demon, Ill Omen).
+- Skill trees: `server/BookTree` (Vector, Quiet Fuse, Foreseen, Bound Demon, Ill Omen). The old Mana Tree and the combo
+  system are removed (old books are cleaned by `SkillTreeServer.strip`).
+- Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.125.0, pushed)
+## Where things stand (1.126.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

@@ -116,13 +116,79 @@ public final class GrimoireCeremony {
     }
 
     private static void give(ServerPlayer p, int book) {
+        ItemStack s = make(p, book);
+        if (!p.getInventory().add(s)) p.drop(s, false);
+    }
+
+    /** A fresh copy of grimoire {@code book}, bound to p. */
+    static ItemStack make(ServerPlayer p, int book) {
         Adv.grant(p, "chosen");
         Item item = GrimoireMastery.BOOKS.get(book).item().get();
         ItemStack s = new ItemStack(item);
         if (item instanceof IPresetSpellContainer c) c.initializeSpellContainer(s);
         s.getOrCreateTag().putUUID(OWNER, p.getUUID());
         s.getOrCreateTag().putString(OWNER + "Name", p.getGameProfile().getName());
-        if (!p.getInventory().add(s)) p.drop(s, false);
+        return s;
+    }
+
+    /**
+     * A reroll (when an operator allows it, AddonConfig.reroll): the grimoire you carry - worn or in your pack - goes
+     * back, and a different one chooses you on the spot. It comes fresh: mastery 1, its own skill tree untouched. It
+     * takes the old one's place - in the spellbook slot if that's where it was. Only this mod's grimoires are taken.
+     */
+    public static boolean reroll(ServerPlayer p) {
+        if (!com.ironspellgrimoire.AddonConfig.reroll()) {
+            p.displayClientMessage(Component.literal("Rerolling grimoires is off. An operator can turn it on with /grimoire reroll true.").withStyle(ChatFormatting.GRAY), false);
+            return false;
+        }
+        if (RUNNING.contains(p.getUUID())) return false;
+        int had = chosen(p);
+        boolean[] worn = {false};
+        java.util.List<Integer> taken = new java.util.ArrayList<>();
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.getStacksHandler("spellbook").ifPresent(sh -> {
+            var st = sh.getStacks();
+            for (int i = 0; i < st.getSlots(); i++) {
+                ItemStack s = st.getStackInSlot(i);
+                if (!KeepGrimoire.ours(s)) continue;
+                var b = GrimoireMastery.bookOf(s);
+                if (b != null) taken.add(GrimoireMastery.BOOKS.indexOf(b));
+                st.setStackInSlot(i, ItemStack.EMPTY);
+                worn[0] = true;
+            }
+        }));
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (!KeepGrimoire.ours(s)) continue;
+            var b = GrimoireMastery.bookOf(s);
+            int idx = b == null ? -1 : GrimoireMastery.BOOKS.indexOf(b);
+            boolean mine = idx == had || (had < 0 && !worn[0] && taken.isEmpty());
+            if (!mine) continue;   // (only the grimoire that's yours: spare books stay)
+            if (idx >= 0) taken.add(idx);
+            inv.setItem(i, ItemStack.EMPTY);
+        }
+        if (had >= 0) taken.add(had);
+        java.util.List<Integer> pool = new java.util.ArrayList<>();
+        for (int i = 0; i < GrimoireMastery.BOOKS.size(); i++)
+            if (!taken.contains(i) && com.ironspellgrimoire.AddonConfig.ceremonyAllows(GrimoireMastery.BOOKS.get(i).item().get())) pool.add(i);
+        int pick = pool.isEmpty() ? pick(p) : pool.get(p.getRandom().nextInt(pool.size()));
+        ItemStack fresh = make(p, pick);
+        boolean[] placed = {false};
+        if (worn[0]) top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.getStacksHandler("spellbook").ifPresent(sh -> {
+            var st = sh.getStacks();
+            for (int k = 0; k < st.getSlots() && !placed[0]; k++) if (st.getStackInSlot(k).isEmpty()) { st.setStackInSlot(k, fresh); placed[0] = true; }
+        }));
+        if (!placed[0] && !p.getInventory().add(fresh)) p.drop(fresh, false);
+        persisted(p).putInt(KEY, pick + 1);
+        ServerLevel sl = p.serverLevel();
+        Fx.flash(sl, p.position().add(0, 1.2, 0), 1.6f);
+        FxSend.ring(sl, GrimoireMastery.BOOKS.get(pick).palette(), p.position().add(0, 0.1, 0), 0.2f, 2.4f, 0.15f, 12);
+        sl.playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.7f);
+        sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.9f);
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 14));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("A new grimoire has chosen you").withStyle(ChatFormatting.GOLD)));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(fresh.getHoverName().copy().withStyle(ChatFormatting.WHITE)));
+        return true;
     }
 
     /** True if this stack was bound to someone else (only its chosen one may cast from it). */

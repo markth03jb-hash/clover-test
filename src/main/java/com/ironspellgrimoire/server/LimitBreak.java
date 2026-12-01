@@ -165,12 +165,12 @@ public final class LimitBreak {
     // ------------------------------------------------------------------ /grimoire limit
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("grimoire").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("limit")
+        e.getDispatcher().register(Commands.literal("grimoire")
+                .then(Commands.literal("limit").requires(src -> src.hasPermission(2))
                         .executes(c -> fire(c.getSource(), c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> fire(c.getSource(), EntityArgument.getPlayer(c, "player"))))
-                        .then(Commands.literal("reset")
+                        .then(Commands.literal("reset").requires(src -> src.hasPermission(2))
                                 .executes(c -> reset(c.getSource(), c.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(c -> reset(c.getSource(), EntityArgument.getPlayer(c, "player")))))));
