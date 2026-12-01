@@ -288,7 +288,7 @@ public final class UiShotsServer {
             if (!(en instanceof net.minecraft.world.entity.Mob m)) continue;
             for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND}) m.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
             m.getPersistentData().putBoolean("isg_hands", true);
-            m.moveTo(p.getX() + (i - 3.5) * 2.0, p.getY(), p.getZ() + 8, 90, 0);   // side-on: facing along the row
+            m.moveTo(p.getX() + (i - 3.5) * 1.5, p.getY(), p.getZ() + 5, 90, 0);   // side-on: facing along the row
             m.setYBodyRot(90); m.setYHeadRot(90);
             m.setNoAi(true);
             m.setInvulnerable(true);
@@ -511,6 +511,9 @@ public final class UiShotsServer {
         equip(p, which.charAt(0));
         elementCast(p, which, w);
     }
+
+    /** (the spell wheel pictures, client/UiShots gw_*) */
+    public static void wear(ServerPlayer p, String c) { equip(p, c.charAt(0)); }
 
     /** Wear the grimoire a picture's letter stands for (mastered), with mana to spare. */
     static void equip(ServerPlayer p, char c) {

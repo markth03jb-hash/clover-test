@@ -70,16 +70,16 @@ public final class RiftCrackClient {
 
     /** The split's outline: N points up each side, jagged by the seed, widest a little below the middle. */
     private static Vec3[][] edges(FxPacket p, Vec3 right, double t) {
-        int N = 14;
+        int N = 24;
         double H = p.r > 0 ? p.r : 4.6, s = p.a1;
         double breathe = 1 + 0.12 * Math.sin(t * 0.07) + 0.05 * Math.sin(t * 0.23 + s);
         double shudder = ((long) (t / 4) % 25 == 0) ? 0.25 * (hash(Math.floor(t)) - 0.5) : 0;   // every few seconds it shudders
         Vec3[] L = new Vec3[N], R = new Vec3[N];
         for (int i = 0; i < N; i++) {
             double u = i / (N - 1.0);
-            double w = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.8) * 0.55 * breathe;
+            double w = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.9) * 0.42 * breathe;
             double drift = (hash(s + i * 1.3) - 0.5) * 0.7 * Math.sin(Math.PI * u);   // the split wanders as it goes up
-            double jl = (hash(s + i * 3.7) - 0.5) * 0.28, jr = (hash(s + i * 5.1) - 0.5) * 0.28;
+            double jl = (hash(s + i * 3.7) - 0.5) * 0.36, jr = (hash(s + i * 5.1) - 0.5) * 0.36;
             Vec3 c = p.c.add(right.scale(drift + shudder)).add(0, u * H, 0);
             L[i] = c.add(right.scale(-w - Math.abs(jl) * w * 1.5 + jl * 0.2));
             R[i] = c.add(right.scale(w + Math.abs(jr) * w * 1.5 + jr * 0.2));
@@ -114,7 +114,7 @@ public final class RiftCrackClient {
         // the burning edges: white at the lip, violet round it
         double[] w0 = new double[N], w1 = new double[N];
         float[] al = new float[N];
-        for (int i = 0; i < N; i++) { double u = i / (N - 1.0); w0[i] = 0.05 + 0.03 * Math.sin(Math.PI * u); w1[i] = 0.2 * Math.sin(Math.PI * u) + 0.05; al[i] = a; }
+        for (int i = 0; i < N; i++) { double u = i / (N - 1.0); w0[i] = 0.018 + 0.012 * Math.sin(Math.PI * u); w1[i] = 0.07 * Math.sin(Math.PI * u) + 0.02; al[i] = a * 0.85F; }
         for (Vec3[] side : new Vec3[][]{L, R}) {
             GravityFxClient.gstrip(m, cam, side, w1, al, VIOLET);
             GravityFxClient.gstrip(m, cam, side, w0, al, EDGE);
@@ -134,11 +134,11 @@ public final class RiftCrackClient {
                 Vec3 d2 = rotIn(dir, right, face, turn);
                 Vec3 nx = prev.add(d2.scale(len / 4));
                 float fa = a * fl * (float) (1 - j / 5.0);
-                GravityFxClient.gseg(m, cam, prev, nx, 0.03, fa, fa * 0.8F, EDGE);
-                GravityFxClient.gseg(m, cam, prev, nx, 0.09, fa * 0.35F, fa * 0.25F, VIOLET);
+                GravityFxClient.gseg(m, cam, prev, nx, 0.012, fa, fa * 0.8F, EDGE);
+                GravityFxClient.gseg(m, cam, prev, nx, 0.045, fa * 0.25F, fa * 0.15F, VIOLET);
                 if (j == 2 && hash(s + k * 13) > 0.5) {   // a branch off it
                     Vec3 b = rotIn(d2, right, face, 0.8 * (hash(s + k) > 0.5 ? 1 : -1));
-                    GravityFxClient.gseg(m, cam, nx, nx.add(b.scale(len * 0.3)), 0.02, fa * 0.8F, 0, EDGE);
+                    GravityFxClient.gseg(m, cam, nx, nx.add(b.scale(len * 0.3)), 0.01, fa * 0.8F, 0, EDGE);
                 }
                 prev = nx;
             }
@@ -151,13 +151,13 @@ public final class RiftCrackClient {
             double sz = 0.14 + 0.16 * hash(s + k * 5.5), spin = now * 0.02 + k;
             Vec3 ax = rotIn(right, right, face, spin).scale(sz), ay = rotIn(UP, right, face, spin).scale(sz * 0.8);
             Vec3 q0 = c.subtract(ax).subtract(ay), q1 = c.add(ax.scale(0.7)).subtract(ay), q2 = c.add(ax).add(ay.scale(0.9)), q3 = c.subtract(ax.scale(0.4)).add(ay);
-            float pa = a * 0.35F;
+            float pa = a * 0.22F;
             FxBase.quad(vc, m, n, cam, q0, q1, q2, q3, PANE, pa, pa, pa, pa);
             FxBase.quad(vc, m, n, cam, q3, q2, q1, q0, PANE, pa, pa, pa, pa);
-            GravityFxClient.gseg(m, cam, q0, q1, 0.015, a * 0.8F, a * 0.8F, EDGE);
-            GravityFxClient.gseg(m, cam, q1, q2, 0.015, a * 0.8F, a * 0.8F, EDGE);
-            GravityFxClient.gseg(m, cam, q2, q3, 0.015, a * 0.6F, a * 0.6F, EDGE);
-            GravityFxClient.gseg(m, cam, q3, q0, 0.015, a * 0.6F, a * 0.6F, EDGE);
+            GravityFxClient.gseg(m, cam, q0, q1, 0.008, a * 0.7F, a * 0.7F, EDGE);
+            GravityFxClient.gseg(m, cam, q1, q2, 0.008, a * 0.7F, a * 0.7F, EDGE);
+            GravityFxClient.gseg(m, cam, q2, q3, 0.008, a * 0.5F, a * 0.5F, EDGE);
+            GravityFxClient.gseg(m, cam, q3, q0, 0.008, a * 0.5F, a * 0.5F, EDGE);
         }
         // the ground split under it: a dark scar and cracks running out, glowing faintly
         Vec3 g = p.c.add(0, 0.04, 0);
@@ -168,8 +168,8 @@ public final class RiftCrackClient {
             for (int j = 1; j <= 3; j++) {
                 double aj = an + (hash(s + k * 7 + j) - 0.5) * 0.6, rr = 0.5 + j * (0.45 + 0.3 * hash(s + k * 3 + j));
                 Vec3 nx = g.add(Math.cos(aj) * rr, 0, Math.sin(aj) * rr);
-                VectorFxClient.sseg(vc, m, n, cam, prev, nx, 0.06, a * 0.9F, a * 0.9F, VOID);
-                GravityFxClient.gseg(m, cam, prev.add(0, 0.01, 0), nx.add(0, 0.01, 0), 0.025, a * 0.7F, a * 0.3F, VIOLET);
+                VectorFxClient.sseg(vc, m, n, cam, prev, nx, 0.035, a * 0.9F, a * 0.9F, VOID);
+                GravityFxClient.gseg(m, cam, prev.add(0, 0.01, 0), nx.add(0, 0.01, 0), 0.012, a * 0.6F, a * 0.2F, VIOLET);
                 prev = nx;
             }
         }

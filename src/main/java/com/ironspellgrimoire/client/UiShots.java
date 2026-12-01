@@ -197,9 +197,20 @@ public final class UiShots {
         steps.add(new Step("story2_catacomb", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "catacomb")); }, 40, true));
         steps.add(new Step("story2_vault", () -> onServer(p -> UiShotsServer.story(p, "vault")), 60, true));
         steps.add(new Step("story2_vault_view", () -> mc.setScreen(null), 30, true));
+        steps.add(new Step("gw_parasite", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "p")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_hunger", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "H")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_architect", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "A")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_meridian", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "M")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_bound", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "B")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_vector", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "X")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_fuse", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "Q")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_foreseen", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "F")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_omen", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "O")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_twins", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "T")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("gw_done", () -> { GrimoireWheel.forceOpen = false; io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); }, 4, true));
         steps.add(new Step("rift_crack", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); riftCrack(6); }, 40, true));
         steps.add(new Step("rift_crack_near", () -> riftCrack(3.2), 20, true));
-        steps.add(new Step("hands_ours", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "ours")); }, 30, true));
+        steps.add(new Step("hands_ours", () -> { mc.setScreen(null); RiftCrackClient.clear(); onServer(p -> UiShotsServer.hands(p, "ours")); }, 30, true));
         steps.add(new Step("hands_irons", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "irons")); }, 30, true));
         steps.add(new Step("hands_clear", () -> onServer(p -> UiShotsServer.hands(p, "clear")), 5, true));
         steps.add(new Step("story3_cast", () -> { mc.setScreen(null); onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "cast3"); }); }, 20, true));
@@ -1126,6 +1137,7 @@ public final class UiShots {
         }
         if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
+        if (step.startsWith("gw_")) return new Class<?>[]{GrimoireWheel.class, ManaBarHud.class};
         if (step.startsWith("rift_crack")) return new Class<?>[]{RiftCrackClient.class, FxRenderer.class};
         if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};
         if (step.startsWith("pose_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class};
