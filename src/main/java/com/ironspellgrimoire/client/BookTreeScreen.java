@@ -117,8 +117,8 @@ public class BookTreeScreen extends Screen {
         // icons and ranks
         for (BookTree.Node n : nodes) {
             int r = BookTreeClient.rank(n.id());
-            if (!n.icon().isEmpty() && (n.kind() == BookTree.SKILL || n.kind() == BookTree.WHEEL || n.kind() == BookTree.ROOT)) {
-                int s = n.kind() == BookTree.ROOT ? 14 : 10;
+            if (!n.icon().isEmpty()) {   // every node has its own picture now (tools/tree_node_icons.py)
+                int s = n.kind() == BookTree.ROOT || n.kind() == BookTree.KEY ? 14 : 10;
                 if (b == BookTree.FORESEEN && r == 0) continue;   // a shut eye shows nothing
                 g.setColor(1f, 1f, 1f, r > 0 ? 1f : 0.45f);
                 g.blit(icon(n.icon()), (int) nx(n) - s / 2, (int) ny(n) - s / 2, s, s, 0, 0, 64, 64, 64, 64);

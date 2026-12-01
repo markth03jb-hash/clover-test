@@ -74,7 +74,26 @@ public final class BookTree {
         return new Node(id, x, y, req.split("\\|"), 1, 3, KEY, name, desc, "", excl);
     }
 
-    public static final List<List<Node>> TREES = List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark(), wind(), meridian(), overdrive(), weather(), treasure(), slash());
+    private static final String[] ICON_KEYS = {"vector", "fuse", "foreseen", "bound", "omen", "black", "dark", "wind", "meridian", "overdrive", "weather", "treasure", "slash"};
+    public static final List<List<Node>> TREES = withIcons(List.of(vector(), fuse(), foreseen(), bound(), omen(), black(), dark(), wind(), meridian(), overdrive(), weather(), treasure(), slash()));
+
+    /** Every node its own picture: one that names none (or a root that would only repeat a page's) gets "tn_<tree>_<id>",
+     *  drawn by tools/tree_node_icons.py (which reads this file the same way). */
+    private static List<List<Node>> withIcons(List<List<Node>> trees) {
+        List<List<Node>> out = new ArrayList<>();
+        for (int t = 0; t < trees.size(); t++) {
+            java.util.Set<String> pages = new java.util.HashSet<>();
+            for (Node n : trees.get(t)) if ((n.kind() == SKILL || n.kind() == WHEEL) && !n.icon().isEmpty()) pages.add(n.icon());
+            List<Node> l = new ArrayList<>();
+            for (Node n : trees.get(t)) {
+                boolean mine = n.icon().isEmpty() || n.kind() == ROOT && pages.contains(n.icon());
+                l.add(mine ? new Node(n.id(), n.x(), n.y(), n.req(), n.ranks(), n.cost(), n.kind(), n.name(), n.desc(),
+                        "tn_" + ICON_KEYS[t] + "_" + n.id().toLowerCase(java.util.Locale.ROOT), n.excl()) : n);
+            }
+            out.add(List.copyOf(l));
+        }
+        return List.copyOf(out);
+    }
 
     // ------------------------------------------------------------------ the Vector Field
     private static List<Node> vector() {
