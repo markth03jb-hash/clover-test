@@ -158,12 +158,43 @@ public class BookTreeScreen extends Screen {
             String why = BookTreeClient.blocked(n);
             para(g, px, py + 6, pw, why == null ? "Click to learn." : why, why == null ? ACC : DIM);
         }
+        // the Treasure Grimoire's relic slots (the Relics branch opens them; click a set relic to take it out)
+        if (b == BookTree.TREASURE) relicSlots(g, px, y0 + H - 50, mx, my);
         // Unlearn All
         int ux = px, uy = y0 + H - 22;
         boolean onU = mx >= ux && mx <= ux + pw && my >= uy && my <= uy + 14;
         g.fill(ux, uy, ux + pw, uy + 14, onU ? Shapes.alpha(ACC, 0.35f) : Shapes.alpha(LINE, 0.6f));
         String ul = BookTreeClient.respec > 0 ? "Unlearn All in " + (BookTreeClient.respec + 19) / 20 + " s" : confirm ? "Click again: unlearn all" : "Unlearn All (free)";
         g.drawCenteredString(font, ul, ux + pw / 2, uy + 3, BookTreeClient.respec > 0 ? DIM : BRIGHT);
+    }
+
+    static net.minecraft.world.item.ItemStack relic(int idx) {
+        if (idx < 0 || idx >= com.ironspellgrimoire.server.VaultRelics.ALL.length) return net.minecraft.world.item.ItemStack.EMPTY;
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation("iron_spell_grimoire", com.ironspellgrimoire.server.VaultRelics.ALL[idx])));
+    }
+
+    private int relicAt(int px, int ry, double mx, double my) {
+        for (int i = 0; i < 3; i++) { int sx = px + 46 + i * 30; if (mx >= sx && mx <= sx + 20 && my >= ry && my <= ry + 20) return i; }
+        return -1;
+    }
+
+    private void relicSlots(GuiGraphics g, int px, int ry, int mx, int my) {
+        int[] x = BookTreeClient.extra;
+        int open = x.length > 2 ? x[2] : 0;
+        g.drawString(font, "Relics", px, ry + 6, ACC);
+        int on = relicAt(px, ry, mx, my);
+        net.minecraft.world.item.ItemStack tip = null;
+        for (int i = 0; i < 3; i++) {
+            int sx = px + 46 + i * 30;
+            boolean unlocked = i < open;
+            int idx = x.length > 3 + i ? x[3 + i] : -1;
+            g.fill(sx - 1, ry - 1, sx + 21, ry + 21, unlocked ? Shapes.alpha(ACC, on == i ? 0.9f : 0.55f) : Shapes.alpha(LINE, 0.5f));
+            g.fill(sx, ry, sx + 20, ry + 20, unlocked ? 0xE0100A02 : 0xC0000000);
+            if (!unlocked) { g.drawCenteredString(font, "x", sx + 10, ry + 6, DIM); continue; }
+            net.minecraft.world.item.ItemStack st = relic(idx);
+            if (!st.isEmpty()) { g.renderItem(st, sx + 2, ry + 2); if (on == i) tip = st; }
+        }
+        if (tip != null) g.renderComponentTooltip(font, List.of(tip.getHoverName(), Component.literal("Click to take it out").withStyle(net.minecraft.ChatFormatting.GRAY)), mx, my);
     }
 
     private int para(GuiGraphics g, int x, int y, int w, String s, int col) {
@@ -462,6 +493,11 @@ public class BookTreeScreen extends Screen {
             if (BookTreeClient.respec > 0) return true;
             if (confirm) { BookTreeClient.send(2, 0, null); confirm = false; } else confirm = true;
             return true;
+        }
+        if (button == 0 && BookTreeClient.book == BookTree.TREASURE) {
+            int i = relicAt(px, y0 + H - 50, mx, my);
+            int[] x = BookTreeClient.extra;
+            if (i >= 0 && x.length > 3 + i && x[3 + i] >= 0) { BookTreeClient.send(4, i, null); return true; }
         }
         confirm = false;
         if (button == 0 && hover != null) {

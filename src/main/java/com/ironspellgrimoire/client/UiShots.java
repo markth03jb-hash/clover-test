@@ -914,6 +914,10 @@ public final class UiShots {
         steps.add(new Step("bt_sl_harvest", () -> onServer(p -> { UiShotsServer.element(p, "J:target"); UiShotsServer.element(p, "J:bloody_massacre"); }), 8, true));
         steps.add(new Step("bt_sl_harvest_end", () -> {}, 8, true));
         steps.add(new Step("bt_tr_volley", () -> onServer(p -> { UiShotsServer.element(p, "J:end"); UiShotsServer.element(p, "t:target"); UiShotsServer.element(p, "t:vault_volley"); }), 8, true));
+        steps.add(new Step("bt_tr_relic_tree", () -> { mc.setScreen(null); BookTreeScreen.forceHover = "r2"; onServer(p -> UiShotsServer.element(p, "t:relictree")); }, 14, false));
+        steps.add(new Step("bt_tr_relic_panel", () -> { BookTreeScreen.forceHover = null; }, 6, false));
+        steps.add(new Step("bt_tr_unbound", () -> { mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> { UiShotsServer.element(p, "t:end"); UiShotsServer.element(p, "t:relics"); UiShotsServer.element(p, "t:unbound"); }); }, 30, true));
+        steps.add(new Step("bt_tr_unbound_storm", () -> {}, 30, true));
         steps.add(new Step("om_marks", () -> { mc.setScreen(null); mc.options.hideGui = false; TrackerMode.set(2); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setXRot(6); onServer(p -> { p.setXRot(6); UiShotsServer.element(p, "O:marks"); }); }, 30, true));
         steps.add(new Step("om_after", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.element(p, "O:after")); }, 18, true));
         steps.add(new Step("om_law", () -> onServer(p -> UiShotsServer.element(p, "O:law")), 34, true));

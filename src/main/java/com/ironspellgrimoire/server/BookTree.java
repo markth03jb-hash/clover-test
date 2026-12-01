@@ -567,6 +567,17 @@ public final class BookTree {
         l.add(n("v3", 8, 2, "v1", 1, 2, PASSIVE, "Long Ripples", "Open Vault's portals stay open 4 s longer.", ""));
         l.add(n("v4", 7, 3, "v2|v3", 1, 2, SKILL, "Key Turn", "Sundering Key strikes 20% harder.", "vault_breaker"));
         l.add(n("v5", 7, 4, "v4", 1, 2, PASSIVE, "Treasury", "Each page blow gives you 2 mana more.", ""));
+        l.add(n("a6", 0, 4, "a4", 1, 2, PASSIVE, "Weapon Variety", "Now and then an Arsenal blow lands as an axe (cleaves a foe beside it at 50%), a mace (knocks back) or a rapier (pierces for 10% more).", ""));
+        l.add(n("a7", 2, 4, "a4", 1, 2, SKILL, "Echoing Volley", "Vault Volley fires a second round a second later.", ""));
+        l.add(n("c6", 3, 4, "c4", 1, 2, PASSIVE, "Heavy Links", "Your other pages strike a chained foe 15% harder.", ""));
+        l.add(n("c7", 5, 4, "c4", 1, 2, SKILL, "Chain Web", "Vault Chains also binds the nearest other foe.", ""));
+        l.add(n("v6", 6, 4, "v4", 1, 2, PASSIVE, "Interest", "Every 10 s without a Treasure cast stores a portal (up to 2); your next page opens with them.", ""));
+        l.add(n("v7", 8, 4, "v4", 1, 2, PASSIVE, "Golden Return", "Open Vault's portals that close unused give you 3 mana each.", ""));
+        // Relics: slots for the vault's relics (found on bosses and in Rift chests)
+        l.add(n("r1", 10, 1, "root", 1, 1, PASSIVE, "First Setting", "Opens a relic slot. Right-click a relic with this book worn to set it.", ""));
+        l.add(n("r2", 9, 2, "r1", 1, 2, PASSIVE, "Collector's Eye", "Relics drop twice as often, and a dropped relic glitters.", ""));
+        l.add(n("r3", 11, 2, "r1", 1, 2, PASSIVE, "Second Setting", "Opens a second relic slot.", ""));
+        l.add(n("r4", 10, 3, "r2|r3", 1, 3, PASSIVE, "Third Setting", "Opens a third relic slot.", ""));
         // the G wheel: ways to move and keep safe - none of them strikes
         l.add(n("w1", 1, 5, "a4", 1, 2, WHEEL, "Chain Grapple", "G wheel: a chain shoots from a ripple to where you look (24 blocks) and pulls you there.", "tr_grapple"));
         l.add(n("w2", 4, 5, "c4", 1, 2, WHEEL, "Ripple Ward", "G wheel: for 4 s, projectiles that reach you fall into a portal.", "tr_ward"));
@@ -576,6 +587,8 @@ public final class BookTree {
         l.add(k("K2", 3, 6, "a5|c5", "K1", "Iron Wall", "While King's Vault is open, blows on you land 15% softer."));
         l.add(k("K3", 5, 6, "c5|v5", "K4", "King's Hoard", "King's Vault stays open 10 s longer."));
         l.add(k("K4", 7, 6, "v5|w3", "K3", "Answering Steel", "Vault Aegis answers every blow with two weapons."));
+        l.add(k("K5", 9, 4, "r4", "K6", "Hoarder's Curse", "Each relic set makes your pages 4% harder - and blows on you 2% harder."));
+        l.add(k("K6", 11, 4, "r4", "K5", "Travelling Light", "+3% speed for each empty relic slot."));
         return l;
     }
 
@@ -827,6 +840,7 @@ public final class BookTree {
             case 1 -> learn(p, id);
             case 2 -> respec(p);
             case 3 -> useWheel(p, arg);
+            case 4 -> { if (kind(p) == TREASURE) VaultRelics.takeOut(p, arg); }
             default -> {}
         }
     }

@@ -282,7 +282,8 @@ public final class TreasureFxClient {
             float a = (float) (k < 0.75 ? 1 : (1 - k) / 0.25);
             double swell = 1 + 0.25 * Math.sin(since * 0.9);
             // five strands of torn air twisting round each other: crimson, ember and a thread of gold
-            for (int s = 0; s < 5; s++) {
+            int strands = p.speed > 0.5 ? 7 : 5;   // Unbound: seven strands, two of them gold
+            for (int s = 0; s < strands; s++) {
                 int N = Math.max(8, (int) (L * 2.5));
                 Vec3[] pts = new Vec3[N];
                 double[] w = new double[N];
@@ -290,13 +291,13 @@ public final class TreasureFxClient {
                 double dir = s % 2 == 0 ? 1 : -1;   // they turn against each other, like the drums
                 for (int i = 0; i < N; i++) {
                     double u = i / (double) (N - 1), x = u * L;
-                    double an = s * TAU / 5 + dir * (x * 0.8 - now * 1.3);
+                    double an = s * TAU / strands + dir * (x * 0.8 - now * 1.3);
                     double rr = W * swell * (0.3 + 0.7 * Math.min(1, u * 5)) * (0.75 + 0.25 * Math.sin(x * 0.6 + s * 1.7));
                     pts[i] = p.c.add(d.scale(x)).add(f[0].scale(Math.cos(an) * rr)).add(f[1].scale(Math.sin(an) * rr));
-                    w[i] = (0.16 + 0.2 * (1 - u)) * (s == 4 ? 0.5 : 1);
+                    w[i] = (0.16 + 0.2 * (1 - u)) * (s >= 4 ? 0.5 : 1);
                     al[i] = a * (float) (0.95 - 0.45 * u);
                 }
-                GravityFxClient.gstrip(m, cam, pts, w, al, s == 4 ? GOLD : s % 2 == 0 ? CRIMSON : EMBER);
+                GravityFxClient.gstrip(m, cam, pts, w, al, s >= 4 ? GOLD : s % 2 == 0 ? CRIMSON : EMBER);
             }
             // two dark ribbons of torn space wound through it: solid, so the storm reads black-and-red even against a bright sky
             for (int s = 0; s < 2; s++) {
@@ -390,7 +391,8 @@ public final class TreasureFxClient {
         double after = Math.max(0, age - charge);
         // how far round the drums have turned: winding up, roaring through the storm, running down
         double spin = age < charge ? 0.08 * age + 0.6 * Math.pow(age / charge, 3) * charge : 0.08 * charge + 0.6 * charge + (after < 22 ? 1.1 * after : 1.1 * 22 + 0.6 * (after - 22) - 0.012 * (after - 22) * (after - 22));
-        double big = p.r2 > 0.5 ? 1.2 : 1.0;
+        boolean unbound = p.r2 > 1.5;   // Sundering Key: Unbound - five drums, bigger
+        double big = unbound ? 1.35 : p.r2 > 0.5 ? 1.2 : 1.0;
         // the dark ripple it comes out of, at its back
         Vec3 gate = base.subtract(d.scale(0.25));
         float ga = (float) (Mth.clamp(age / 4, 0, 1) * Mth.clamp((charge + 8 - age) / 8, 0, 1));
@@ -410,10 +412,11 @@ public final class TreasureFxClient {
         cyl(vc, m, n, cam, pom.add(d.scale(0.12 * big)), d, f, 0.045 * big, 0.4 * big, 0, GRIP, GRIP, a);
         cyl(vc, m, n, cam, guard.subtract(d.scale(0.04 * big)), d, f, 0.3 * big, 0.08 * big, spin * 0.2, GILT, GILT_SH, a);
         // the three drums, each narrower, each turning the other way
-        double[] R = {0.24, 0.19, 0.14}, LEN = {0.8, 0.72, 0.64};
+        double[] R = unbound ? new double[]{0.27, 0.235, 0.2, 0.165, 0.13} : new double[]{0.24, 0.19, 0.14};
+        double[] LEN = unbound ? new double[]{0.7, 0.66, 0.62, 0.58, 0.54} : new double[]{0.8, 0.72, 0.64};
         Vec3 at = guard.add(d.scale(0.06 * big));
         float glow = (float) (0.25 + 0.75 * Math.min(1, q * q + (after > 0 ? 1 : 0))) * a;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < R.length; i++) {
             double r = R[i] * big, len = LEN[i] * big, rot = (i % 2 == 0 ? 1 : -1) * spin;
             cyl(vc, m, n, cam, at, d, f, r, len, rot, DARK, DARK_SH, a);
             // gold bands at each end of the drum
@@ -430,7 +433,7 @@ public final class TreasureFxClient {
             at = at.add(d.scale(len));
         }
         // the point
-        cone(vc, m, n, cam, at, d, f, R[2] * big * 0.9, 0.42 * big, spin, DARK, DARK_SH, a);
+        cone(vc, m, n, cam, at, d, f, R[R.length - 1] * big * 0.9, 0.42 * big, spin, DARK, DARK_SH, a);
         Vec3 tip = at.add(d.scale(0.42 * big));
         GravityFxClient.gglow(m, cam, tip, (0.15 + 0.45 * q) * big, glow, CRIMSON);
         // while it winds up: the wind dragged into the drums
