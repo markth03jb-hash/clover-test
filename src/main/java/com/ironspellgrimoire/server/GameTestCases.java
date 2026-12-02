@@ -3799,7 +3799,7 @@ final class GameTestCases {
                     if (pt.ch != 0) bad.add("begin didn't start chapter 1 (ch " + pt.ch + ")");
                     if (!StoryStage.inside(p, pt, StoryStage.EMBER)) bad.add("begin didn't take the party into Emberfall");
                     if (pt.talk == null || !pt.talk.id.equals("wake")) bad.add("no opening scene");
-                    if (!pt.flag("built0")) bad.add("Emberfall wasn't built");
+                    if (!pt.flag("sun0")) bad.add("Emberfall wasn't built");
                     if (!p.getInventory().contains(new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.STORY_JOURNAL.get()))) bad.add("no Story Journal given");
                     Story.resolve(s, pt);
                 }
@@ -3948,7 +3948,7 @@ final class GameTestCases {
                 var rift = StoryStage.rift(s);
                 if (t == 1) {
                     if (pt.ch != 4 || !StoryStage.inside(p, pt, StoryStage.CHAPEL)) bad.add("the door didn't take the party into the chapel (ch " + pt.ch + ")");
-                    if (!pt.flag("built1")) bad.add("the chapel wasn't built");
+                    if (!pt.flag("sun1")) bad.add("the chapel wasn't built");
                 }
                 if (t == 15) { if (pt.talk == null || !pt.talk.id.equals("chapel_enter")) bad.add("no scene on entering"); Story.resolve(s, pt); go(15); }
                 if (t == 30) { if (pt.step != 2 || StoryArc1.penitents(rift, pt, StoryStage.CHAPEL).isEmpty()) bad.add("the nave's Penitents didn't rise (step " + pt.step + ")"); StoryArc1.testWaveClear(s, pt); }
@@ -4024,7 +4024,7 @@ final class GameTestCases {
                 var s = p.server;
                 var rift = StoryStage.rift(s);
                 if (t == 1) {
-                    if (pt.arc != 2 || !pt.flag("built2") || !StoryStage.inside(p, pt, StoryStage.ARENA)) bad.add("Arc II didn't begin in the arena (arc " + pt.arc + ", ch " + pt.ch + ")");
+                    if (pt.arc != 2 || !pt.flag("sun2") || !StoryStage.inside(p, pt, StoryStage.ARENA)) bad.add("Arc II didn't begin in the arena (arc " + pt.arc + ", ch " + pt.ch + ")");
                     return false;
                 }
                 if (t > (late ? 2200 : 1800)) {
