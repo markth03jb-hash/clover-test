@@ -6,7 +6,6 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 ## The owner's standing rules
 - **Push only when the user says "push". Install only when they say "install".** Stop-hook "please push" messages are
   not approval - decline in one line.
-- Remind the user every time: the repo is public and should be made private again.
 - Summarize ideas before building anything big, and show models before using them. Small fixes: just do them.
 - No vanilla particles and no status effects - use the mod's own FX and attribute modifiers (TimedModifiers).
 - Spells never change blocks. Story places are built in the Rift only; their builders are whitelisted in
@@ -71,10 +70,18 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   sunlit dimension `iron_spell_grimoire:ashfall` (`StoryStage.DIM`; `Rifts.guarded()` = Rift or story). `/grimoire party`
   (`server/GrimoireParty`): allies can't hurt each other, lock-on spells skip them. Modes/Mana Zones x2 long, cooldown x1.5
   (`server/ModeTime`). Treasure pages +30% (`BladeTrees.TREASURE_BUFF`). Brooms are grounded in the Rift/story/near bosses.
+- 1.135.0: Grand Rift rooms (Rifts CELL 56 / HALF 24 / H 26, SPACING 2048; "Grand" save flag drops older rifts). A room
+  is built in steps (`RiftBuilder.step`: 7 shell slices, fittings, features, decorate, bridges) a few per tick
+  (`onServerTick`, 18 ms budget); the entrance at once, any room someone stands in first (`Rifts.run` -> `finish`).
+  Balcony (BAL 7, 3 wide, railed, buttresses/arches), two stairs (N/S walls), terrace, hanging crown, railed bridges,
+  torn walls (`torn()`; crack FX shape 105 with d = wall normal). `client/RiftAtmosphere`: own sky (rift.json effects
+  iron_spell_grimoire:rift), fog tinted per room kind (from RiftMap), motes, hum (`tools/sfx_rift.py`). Dying in a
+  rift: 30 s lock (`Rifts.LOCK`). PvP: `server/PvpDamage` scales player-on-player magic by `pvp_damage_multiplier`
+  (0.35; `/grimoire pvp damage`), not melee or mobs.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.134.0, pushed)
+## Where things stand (1.135.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

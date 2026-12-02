@@ -20,7 +20,8 @@ import org.joml.Matrix4f;
  * grit pulled in toward the split, slivers of the view flaking off its edges, violet motes rising.
  * The crack always faces you (turned about the vertical), as a tear in what you see would.
  * FxPacket shape 105: c = its foot, r = its height, a1 = a seed, life = how long until it must be re-sent (keyed by
- * the seed: a re-send keeps it, it never fades while it's sent).
+ * the seed: a re-send keeps it, it never fades while it's sent). A tear in a Rift room's wall (server/RiftBuilder.tears)
+ * sets d = the wall's outward normal: it is held flat in the wall instead of turning to face you, and has no ground.
  */
 public final class RiftCrackClient {
     private RiftCrackClient() {}
@@ -75,9 +76,10 @@ public final class RiftCrackClient {
         double breathe = 1 + 0.12 * Math.sin(t * 0.07) + 0.05 * Math.sin(t * 0.23 + s);
         double shudder = ((long) (t / 4) % 25 == 0) ? 0.25 * (hash(Math.floor(t)) - 0.5) : 0;   // every few seconds it shudders
         Vec3[] L = new Vec3[N], R = new Vec3[N];
+        double wide = p.d.lengthSqr() > 1e-4 ? Math.pow(H / 4.6, 0.7) : 1;   // a tall wall tear opens wider
         for (int i = 0; i < N; i++) {
             double u = i / (N - 1.0);
-            double w = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.9) * 0.42 * breathe;
+            double w = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.9) * 0.42 * breathe * wide;
             double drift = (hash(s + i * 1.3) - 0.5) * 0.7 * Math.sin(Math.PI * u);   // the split wanders as it goes up
             double jl = (hash(s + i * 3.7) - 0.5) * 0.36, jr = (hash(s + i * 5.1) - 0.5) * 0.36;
             Vec3 c = p.c.add(right.scale(drift + shudder)).add(0, u * H, 0);
@@ -90,7 +92,8 @@ public final class RiftCrackClient {
     private static void crack(VertexConsumer vc, Matrix4f m, Matrix3f n, Vec3 cam, FxPacket p, double t, double now, float a) {
         Vec3 to = new Vec3(cam.x - p.c.x, 0, cam.z - p.c.z);
         if (to.lengthSqr() < 1e-4) to = new Vec3(0, 0, 1);
-        Vec3 face = to.normalize(), right = UP.cross(face).normalize();
+        boolean wall = p.d.lengthSqr() > 1e-4;
+        Vec3 face = wall ? new Vec3(p.d.x, 0, p.d.z).normalize() : to.normalize(), right = UP.cross(face).normalize();
         double H = p.r > 0 ? p.r : 4.6, s = p.a1;
         Vec3[][] e = edges(p, right, t);
         Vec3[] L = e[0], R = e[1];
@@ -165,6 +168,7 @@ public final class RiftCrackClient {
             GravityFxClient.gseg(m, cam, q2, q3, 0.008, a * 0.5F, a * 0.5F, EDGE);
             GravityFxClient.gseg(m, cam, q3, q0, 0.008, a * 0.5F, a * 0.5F, EDGE);
         }
+        if (wall) return;   // a tear in a wall hangs over nothing
         // the ground split under it: a dark scar and cracks running out, glowing faintly
         Vec3 g = p.c.add(0, 0.04, 0);
         OmenFxClient.blob(vc, m, n, cam, g, 1.0, 0.5, Math.atan2(right.z, right.x), s, VOID, a * 0.8F);
@@ -199,7 +203,7 @@ public final class RiftCrackClient {
             Vec3 in = core.subtract(at).normalize().scale(0.12).add(new Vec3(-Math.sin(an), 0, Math.cos(an)).scale(0.05));
             DarkSmoke.streakTinted(at, in, 0.04F, r.nextInt(14, 22), 0.75F, 0.55F, 1F);
         }
-        if (r.nextInt(2) == 0) {   // grit off the ground, drawn toward it
+        if (r.nextInt(2) == 0 && p.d.lengthSqr() < 1e-4) {   // grit off the ground, drawn toward it
             double an = r.nextDouble(TAU), rr = r.nextDouble(1, 3);
             Vec3 at = p.c.add(Math.cos(an) * rr, 0.1, Math.sin(an) * rr);
             DarkSmoke.dust(at, p.c.subtract(at).normalize().scale(0.05).add(0, 0.03, 0), 0.35F, 20);

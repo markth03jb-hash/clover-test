@@ -80,7 +80,7 @@ public class CodexScreen extends Screen {
          "## Your record"},
         {"The World",
          "## Rifts",
-         "Now and then a crack of light tears open near you and stays for a day. Step in to enter a dungeon of five to eight rooms under one or two laws. The relic at the end is found nowhere else. As you climb the boss tiers, rifts run deeper - two more rooms a tier, a mini-boss every third room, and better Mana Cores the deeper you go.",
+         "Now and then a crack of light tears open near you and stays for a day. Step in to enter a dungeon of five to eight rooms under one or two laws. The relic at the end is found nowhere else. As you climb the boss tiers, rifts run deeper - two more rooms a tier, a mini-boss every third room, and better Mana Cores the deeper you go. Fall inside and the rift throws you out - and won't take you back for 30 seconds.",
          "## Wild families",
          "Three families live in the wild, each a grunt, a caster and a leader. The Mirefolk of the marshes (Bog Crawlers, Mire Hexers and the Fen Matron), the Stonefolk of the mountains (Scree Brutes, Stonecallers and the Peak Warden) and the Sandwraiths of the deserts and badlands (Dune Stalkers, Sandwraiths and the Sun Herald). A caster marks the ground under you, then strikes there a second later - step out. A leader rallies its family every 10 seconds, and has a move of its own. Leaders sometimes leave something the Grimoire Altar binds.",
          "## The Rimefolk and the Hollowfolk",

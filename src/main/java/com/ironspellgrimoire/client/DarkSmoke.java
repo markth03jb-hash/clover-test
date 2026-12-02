@@ -90,6 +90,12 @@ public final class DarkSmoke {
         }
     }
 
+    /** A mote of any colour (the Rift's drifting ash and embers, client/RiftAtmosphere); bead = a bright fleck. */
+    public static void moteTinted(Vec3 at, Vec3 vel, float size, int life, float r, float g, float b, boolean bead) {
+        add(at, vel, size, size * 0.4F, life, true);
+        if (last != null) { Puff p = last; p.tinted = true; p.bead = bead; p.tr = r; p.tg = g; p.tb = b; }
+    }
+
     /** A spark of blue lightning (Luck). */
     public static void blueSpark(Vec3 at, Vec3 vel, float size, int life) {
         add(at, vel, size, size * 0.5F, life, true);

@@ -65,7 +65,7 @@ public final class GrimoireParty {
 
     // ================================================================== who's an ally
     /** The player behind an entity: itself, a projectile's or summon's owner. */
-    static UUID ownerOf(Entity e) {
+    public static UUID ownerOf(Entity e) {
         if (e == null) return null;
         if (e instanceof Player p) return p.getUUID();
         if (e instanceof Projectile pr && pr.getOwner() != null && pr.getOwner() != e) return ownerOf(pr.getOwner());

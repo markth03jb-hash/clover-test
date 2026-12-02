@@ -12,6 +12,7 @@ public final class AddonConfig {
     public static final ForgeConfigSpec.DoubleValue SPELL_DAMAGE, SPELL_REACH;
     public static final ForgeConfigSpec.BooleanValue KEEP_GRIMOIRE, SOULBOUND, REROLL;
     public static final ForgeConfigSpec.BooleanValue PVP;
+    public static final ForgeConfigSpec.DoubleValue PVP_DAMAGE;
     public static final ForgeConfigSpec.BooleanValue WORLD_BOSSES;
     public static final ForgeConfigSpec.BooleanValue RIFTS;
     public static final ForgeConfigSpec.DoubleValue RIFT_CHANCE;
@@ -42,6 +43,9 @@ public final class AddonConfig {
         PVP = b.comment("Grimoire spells, arms, blades and summons can hurt other players (never teammates, and never when the server's own pvp is off).",
                         "Off = no grimoire can hurt another player. One rule for every grimoire.")
                 .define("grimoire_pvp", true);
+        PVP_DAMAGE = b.comment("Scales magic damage one player (or their summons and projectiles) does to another: grimoire spells and Iron's Spellbooks spells.",
+                        "Plain melee is never scaled, and nothing changes against mobs. Set in game by an operator with /grimoire pvp damage <0.05-1.0>.")
+                .defineInRange("pvp_damage_multiplier", 0.35, 0.05, 1.0);
         b.pop();
         b.push("world");
         WORLD_BOSSES = b.comment("World bosses (the Cinder Sovereign) rise every couple of hours near a chosen mage.").define("world_bosses", true);
@@ -89,6 +93,7 @@ public final class AddonConfig {
 
     public static float spellDamage() { return (float) (double) get(SPELL_DAMAGE::get, 1.0); }
     public static boolean pvp() { return get(PVP::get, true); }
+    public static float pvpDamage() { return (float) (double) get(PVP_DAMAGE::get, 0.35); }
     public static double spellReach() { return get(SPELL_REACH::get, 1.2); }
     public static boolean keepGrimoire() { return get(KEEP_GRIMOIRE::get, true); }
     public static boolean soulbound() { return get(SOULBOUND::get, true); }

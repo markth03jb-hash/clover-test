@@ -11,7 +11,7 @@
  "ambient_light": 0.15,
  "fixed_time": 18000,
  "logical_height": 256,
- "effects": "minecraft:the_end",
+ "effects": "iron_spell_grimoire:rift",
  "infiniburn": "#minecraft:infiniburn_end",
  "min_y": 0,
  "height": 256,

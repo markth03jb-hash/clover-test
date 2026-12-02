@@ -41,6 +41,11 @@ public final class RiftMap {
     private static boolean active(int r) { return ((r >> 14) & 1) != 0; }
     private static int doors(int r) { return (r >> 15) & 15; }
 
+    /** The kind of room you're in (START..MIRROR), or -1 in a bridge or with no fresh map (client/RiftAtmosphere). */
+    public static int hereType() { return left > 0 && here >= 0 && here < rooms.length ? type(rooms[here]) : -1; }
+    /** Whether the room you're in is sealed for a fight. */
+    public static boolean hereActive() { return left > 0 && here >= 0 && here < rooms.length && active(rooms[here]); }
+
     // START, COMBAT, TRAP, REST, ELITE, RELIC, EXAM, MIRROR (server/Rifts)
     private static final int[] TINT = {0xFF9A88C8, 0xFFB0A8B8, 0xFFD89040, 0xFF60A8E0, 0xFFE04848, 0xFFF0C040, 0xFFF0C040, 0xFFC8D8F0};
     private static final String[] MARK = {"", "", "!", "+", "☠", "★", "★", "★"};

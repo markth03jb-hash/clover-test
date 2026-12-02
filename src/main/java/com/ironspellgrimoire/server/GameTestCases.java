@@ -416,6 +416,9 @@ final class GameTestCases {
         queue.add(new LairTest());
         queue.add(new GateTest());
         queue.add(new RoomResetTest());
+        queue.add(new RiftLockTest());
+        queue.add(new PvpDamageTest());
+        queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
             ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
             List<String> bad = new ArrayList<>();
@@ -1636,6 +1639,139 @@ final class GameTestCases {
             if (r != null) Rifts.close(sl().getServer(), r);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             if (bad.isEmpty()) pass(name, "nobody left inside: its foes went, its doors opened, and it waits to start again");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** PvP damage: a player's spell on another player lands at the config's multiplier (0.35); on a mob, and plain melee, unchanged. */
+    static final class PvpDamageTest extends Test {
+        PvpDamageTest() { super("pvp: spell damage scaled, melee and mobs not"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{PvpDamage.class, GrimoireParty.class, com.ironspellgrimoire.AddonConfig.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); }
+        float hit(net.minecraft.world.entity.LivingEntity t, net.minecraft.world.damagesource.DamageSource src, float amount) {
+            var ev = new net.minecraftforge.event.entity.living.LivingHurtEvent(t, src, amount);
+            PvpDamage.onHurt(ev);
+            return ev.getAmount();
+        }
+        @Override boolean tick(int t) {
+            try {
+                net.minecraftforge.common.util.FakePlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(UUID.fromString("0c0ffee0-0000-4000-8000-0000000b0b0b"), "isg_pvp_test"));
+                net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(sl());
+                float k = com.ironspellgrimoire.AddonConfig.pvpDamage();
+                var spell = p.damageSources().indirectMagic(p, p);
+                float onPlayer = hit(o, spell, 20f), onMob = hit(z, spell, 20f);
+                if (Math.abs(onMob - 20f) > 1e-3) bad.add("a mob took " + onMob + " (should be 20)");
+                if (Math.abs(onPlayer - 20f * k) > 1e-3) bad.add("a player took " + onPlayer + " from a spell (should be " + 20f * k + ")");
+                if (Math.abs(onPlayer / onMob - 0.35f) > 0.02f && Math.abs(k - 0.35f) < 1e-3) bad.add("not ~35% of the mob's");
+                PvpDamage.testSwing(p, false);
+                float cast = hit(o, p.damageSources().playerAttack(p), 20f);   // the mod's spells that strike as the caster
+                if (Math.abs(cast - 20f * k) > 1e-3) bad.add("a grimoire spell striking as the caster wasn't scaled (" + cast + ")");
+                PvpDamage.testSwing(p, true);
+                float sword = hit(o, p.damageSources().playerAttack(p), 20f);
+                PvpDamage.testSwing(p, false);
+                if (Math.abs(sword - 20f) > 1e-3) bad.add("plain melee was scaled (" + sword + ")");
+                float self = hit(p, p.damageSources().indirectMagic(p, p), 20f);
+                if (Math.abs(self - 20f) > 1e-3) bad.add("your own spell on yourself was scaled");
+                if (z != null) z.discard();
+            } catch (Throwable x) { bad.add("threw " + x); }
+            if (bad.isEmpty()) pass(name, "spell on a player x" + com.ironspellgrimoire.AddonConfig.pvpDamage() + ", on a mob x1, melee x1");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** Falling in a rift bars you from rifts for 30 seconds (no spam joining). */
+    static final class RiftLockTest extends Test {
+        RiftLockTest() { super("rift: 30s lock after falling"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 1);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 3) {
+                    if (Rifts.riftOf(p) != r) { bad.add("not inside the rift"); return finish(); }
+                    Rifts.onDeath(new net.minecraftforge.event.entity.living.LivingDeathEvent(p, p.damageSources().fellOutOfWorld()));   // falls
+                }
+                if (t == 6) {
+                    if (p.level().dimension().equals(Rifts.RIFT)) { bad.add("falling didn't throw them out"); return finish(); }
+                    Rifts.enter(p, r);
+                    if (p.level().dimension().equals(Rifts.RIFT)) bad.add("went straight back in");
+                    p.getPersistentData().putLong(Rifts.LOCK, p.server.overworld().getGameTime() - 1);   // 30 seconds on
+                    Rifts.enter(p, r);
+                    if (!p.level().dimension().equals(Rifts.RIFT)) bad.add("still barred after the lock ran out");
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            p.getPersistentData().remove(Rifts.LOCK);
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.setHealth(p.getMaxHealth());
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "thrown out, barred, then let back in once 30 seconds passed");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The grand rooms (1.135.0): built a few at a time, all done soon after entering; balcony, stairs and bridges in place. */
+    static final class RiftGrandTest extends Test {
+        RiftGrandTest() { super("rift: grand rooms build over ticks"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class, RiftBuilder.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 3);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                if (t == 1) {
+                    if (r.rooms.get(0).stage < RiftBuilder.STEPS) bad.add("the entrance wasn't finished on entering");
+                    if (r.rooms.size() > 1 && r.rooms.get(r.rooms.size() - 1).stage >= RiftBuilder.STEPS) bad.add("the whole rift went up in one tick (no spreading)");
+                }
+                if (t == 2 && r.rooms.size() > 1) {   // walk straight into a far room: it's finished first
+                    Rifts.Room far = r.rooms.get(r.rooms.size() - 1);
+                    Vec3 c = r.centre(far);
+                    p.teleportTo(rl, c.x + 2, Rifts.Y, c.z + 2, 0f, 0f);
+                }
+                if (t == 4 && r.rooms.size() > 1 && r.rooms.get(r.rooms.size() - 1).stage < RiftBuilder.STEPS) bad.add("the room someone stood in wasn't finished first");
+                if (t == 400) {
+                    if (!r.built) bad.add("still not built after 20 seconds");
+                    Vec3 c = r.centre(r.rooms.get(0));
+                    int cx = (int) Math.floor(c.x), cz = (int) Math.floor(c.z);
+                    if (rl.getBlockState(new BlockPos(cx, Rifts.Y - 1, cz)).isAir()) bad.add("no floor");
+                    if (rl.getBlockState(new BlockPos(cx - 10, Rifts.Y + RiftBuilder.BAL, cz - (Rifts.HALF - 2))).isAir()) bad.add("no balcony along the north wall");
+                    if (!(rl.getBlockState(new BlockPos(cx + 5, Rifts.Y, cz - (Rifts.HALF - 1))).getBlock() instanceof net.minecraft.world.level.block.StairBlock)) bad.add("no stairs up");
+                    for (int d : r.rooms.get(0).doors) {
+                        int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0;
+                        int k = Rifts.HALF + 3;
+                        if (rl.getBlockState(new BlockPos(cx + ax * k, Rifts.Y - 1, cz + az * k)).isAir()) bad.add("a bridge has no deck");
+                        if (!rl.getBlockState(new BlockPos(cx + ax * k, Rifts.Y + 1, cz + az * k)).isAir()) bad.add("a bridge is blocked");
+                    }
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "entrance at once, the rest over ticks, a stood-in room first; floor, balcony, stairs, bridges all there");
             else fail(name, String.join("; ", bad));
             return true;
         }
