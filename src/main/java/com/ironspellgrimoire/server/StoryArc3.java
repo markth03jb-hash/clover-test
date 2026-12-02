@@ -54,7 +54,7 @@ public final class StoryArc3 {
             "The ground under the village has split, and something enormous is singing at the bottom of it. Go down to the deep cavern.",
             "The cavern floor is gone. The Mirefolk who sheltered in the tunnels are trapped below - and the Hollowfolk are pouring up toward Ashwick.",
             "It's over. Count what's left.",
-            "The Mother Below is dead. The deep is quiet. The Brand is quiet too - for now.\n\nARC IV - THE BRAND AWAKENS comes in a later update."};
+            "The Mother Below is dead. The deep is quiet. The Brand is quiet too - for now.\n\nARC IV - THE FALLEN STAR waits: begin it from the Journal."};
 
     // ================================================================== the scenes
     static List<String[]> scene(String id) {

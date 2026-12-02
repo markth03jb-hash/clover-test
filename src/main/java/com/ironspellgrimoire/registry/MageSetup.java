@@ -35,6 +35,8 @@ public final class MageSetup {
         e.put(AddonEntities.STAR_DOUBLE.get(), com.ironspellgrimoire.entity.StarDouble.attributes().build());
         e.put(AddonEntities.MEMORY_GUARDIAN.get(), com.ironspellgrimoire.entity.MemoryGuardian.attributes().build());
         e.put(AddonEntities.RIFT_LORD.get(), com.ironspellgrimoire.entity.RiftLord.attributes().build());
+        e.put(AddonEntities.EXAM_BOSS.get(), com.ironspellgrimoire.entity.ExamBoss.attributes().build());
+        e.put(AddonEntities.EXAM_MARK.get(), com.ironspellgrimoire.entity.ExamMark.attributes().build());
         e.put(AddonEntities.CINDER_SOVEREIGN.get(), com.ironspellgrimoire.entity.CinderSovereign.attributes().build());
         e.put(AddonEntities.FORTRESS_DEFENDER.get(), com.ironspellgrimoire.entity.FortressDefender.attributes().build());
         e.put(AddonEntities.FORESEEN_DOUBLE.get(), com.ironspellgrimoire.entity.ForeseenDouble.attributes().build());

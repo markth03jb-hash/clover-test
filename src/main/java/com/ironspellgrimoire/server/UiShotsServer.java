@@ -219,6 +219,57 @@ public final class UiShotsServer {
                 var at = StoryStage.at(pt.id, StoryStage.ASHWICK, 0, 1, 19);
                 p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 4);
             }
+            case "fallen" -> {   // Arc IV begins: Lanternmere
+                story(p, "clear");
+                Story.testClear(p.server);
+                Story.Party pt = Story.ensure(p);
+                StoryArc1.toChapter(p.server, pt, 5);
+                Story.begin(p);
+                StoryArc2.toChapter(p.server, pt, 7);
+                Story.begin(p);
+                StoryArc3.toChapter(p.server, pt, 7);
+                pt.set("hold");
+                Story.setBrand(p, 2); pt.brand = 2;
+                Story.begin(p);
+            }
+            case "lantern_look" -> {   // over the green to the scorches
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 14, 22);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();   // held up there for the picture
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 40);
+            }
+            case "crater" -> {
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StoryArc4.toChapter(p.server, pt, 1);
+                pt.step = 9;   // no waves, no scenes while the picture is taken
+                var at = StoryStage.at(pt.id, StoryStage.CRATER, 8, 14, 30);
+                StoryStage.enter(p, pt, StoryStage.CRATER, at, 165);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 165, 28);
+            }
+            case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                StoryArc4.toChapter(p.server, pt, 2);
+                pt.step = 9;   // no waves of its own while the picture is taken
+                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 0, 12);
+                StoryStage.enter(p, pt, StoryStage.LANTERN, at, 180);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 6);
+                var kinds = new com.ironspellgrimoire.entity.WildFolk.Kind[]{com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_VEILER, com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_PRECENTOR, com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_CANTOR};
+                for (int i = 0; i < 3; i++) {
+                    var m = WildFolkAI.type(kinds[i]).create(StoryStage.rift(p.server));
+                    if (m == null) continue;
+                    var mt = StoryStage.at(pt.id, StoryStage.LANTERN, (i - 1) * 2.2, 0, 7);
+                    m.moveTo(mt.x, mt.y, mt.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0);
+                    m.setNoAi(true); m.getPersistentData().putBoolean("isg_folk_band", true);
+                    StoryArc1.tag(m, pt, StoryStage.LANTERN);
+                    StoryStage.rift(p.server).addFreshEntity(m);
+                }
+            }
             case "tunnels" -> {   // a hive, before it's burnt
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;
@@ -476,6 +527,99 @@ public final class UiShotsServer {
                 for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
                 ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
                 if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
+    /** The Rift fixes (1.137.0): a bridge, the lanterns, the last-foes marker, the way out, a trap laser, the Exam's bosses. */
+    private static Rifts.Rift uiRift;
+    public static void riftFix(ServerPlayer p, String what) {
+        ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+        switch (what) {
+            case "open" -> {
+                p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                p.getPersistentData().remove(Rifts.LOCK);
+                uiRift = Rifts.open(p, p.position().add(30, 0, 0), 3);
+                Rifts.enter(p, uiRift);
+            }
+            case "bridge" -> {
+                if (uiRift == null || rl == null) return;
+                Rifts.Room room = uiRift.rooms.get(0);
+                int d = room.doors.isEmpty() ? 0 : room.doors.iterator().next();
+                int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0;
+                Vec3 c = uiRift.centre(room);
+                int sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;   // off to the side of the bridge, out over the void, looking at it
+                Vec3 mid = c.add(ax * (Rifts.HALF + 4), 0, az * (Rifts.HALF + 4));
+                Vec3 at = mid.add(sx * 9, 5, sz * 9);
+                Vec3 look = mid.subtract(at);
+                float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(rl, at.x, at.y, at.z, yaw, 22);
+            }
+            case "lanterns" -> {
+                if (uiRift == null || rl == null) return;
+                Vec3 c = uiRift.centre(uiRift.rooms.get(0));
+                p.teleportTo(rl, c.x + 6, Rifts.Y + 2, c.z + 6, 135, -38);
+            }
+            case "marker" -> {   // two foes left behind a pillar: their beams show through it
+                if (uiRift == null || rl == null) return;
+                Rifts.Room room = uiRift.rooms.get(0);
+                Vec3 c = uiRift.centre(room);
+                room.active = true;
+                for (int i = 0; i < 2; i++) {
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(rl);
+                    if (h == null) continue;
+                    h.moveTo(c.x - 17 - i * 2, Rifts.Y, c.z - 17 + i * 3, 0, 0); h.setNoAi(true); h.setInvulnerable(true);
+                    rl.addFreshEntity(h);
+                    uiRift.mobs.computeIfAbsent(0, k -> new java.util.ArrayList<>()).add(h.getUUID());
+                }
+                p.teleportTo(rl, c.x + 4, Rifts.Y, c.z + 4, 135, -4);
+            }
+            case "exit" -> {
+                if (uiRift == null || rl == null) return;
+                Rifts.Room room = uiRift.rooms.get(0);
+                java.util.List<java.util.UUID> l = uiRift.mobs.remove(0);
+                if (l != null) for (java.util.UUID u : l) { var e = rl.getEntity(u); if (e != null) e.discard(); }
+                room.active = false;
+                Vec3 ex = RiftBuilder.exitSpot(uiRift, room);
+                p.getAbilities().flying = false; p.onUpdateAbilities();
+                p.teleportTo(rl, ex.x, Rifts.Y, ex.z, 0, 30);
+            }
+            case "laser" -> {
+                if (uiRift == null || rl == null) return;
+                Vec3 c = uiRift.centre(uiRift.rooms.get(0));
+                uiRift.padTicks.clear();
+                p.teleportTo(rl, c.x + 10, Rifts.Y, c.z + 10, 135, 10);
+                var k = new com.ironspellgrimoire.network.FxPacket();
+                k.shape = 112; k.h = 1; k.id = 9999; k.c = c.add(0, 1.0, 0); k.r = Rifts.HALF - 1; k.a0 = 0.04f; k.life = 30;
+                com.ironspellgrimoire.network.AddonNetwork.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), k);
+            }
+            case "boss0", "boss1", "boss2" -> {
+                if (uiRift == null || rl == null) return;
+                for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.ExamBoss.class, p.getBoundingBox().inflate(60))) e.discard();
+                for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.ExamMark.class, p.getBoundingBox().inflate(60))) e.discard();
+                int n = what.charAt(4) - '0';
+                Vec3 c = uiRift.centre(uiRift.rooms.get(0));
+                var b = com.ironspellgrimoire.registry.AddonEntities.EXAM_BOSS.get().create(rl);
+                if (b == null) return;
+                b.moveTo(c.x, Rifts.Y, c.z - 3, 0, 0); b.setYBodyRot(0); b.setYHeadRot(0);
+                b.setup(n, 1, 1);
+                b.home = new Vec3(c.x, Rifts.Y, c.z);
+                b.setNoAi(true);
+                rl.addFreshEntity(b);
+                if (n == 0) { b.setExtra(1); ExamBossAI.spawnMarks(b, rl, com.ironspellgrimoire.entity.ExamMark.PILLAR, 4, 9); }
+                if (n == 1) ExamBossAI.spawnMarks(b, rl, com.ironspellgrimoire.entity.ExamMark.TOME, 3, 4);
+                p.teleportTo(rl, c.x, Rifts.Y + 0.5, c.z + 2.5, 180, 2);
+            }
+            default -> {
+                if (rl != null) {
+                    for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.ExamBoss.class, p.getBoundingBox().inflate(60))) e.discard();
+                    for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.ExamMark.class, p.getBoundingBox().inflate(60))) e.discard();
+                }
+                if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+                if (uiRift != null) Rifts.close(p.server, uiRift);
+                uiRift = null;
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
             }
         }
     }

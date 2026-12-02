@@ -147,7 +147,8 @@ public class FxRenderer extends FxBase {
       if (p.shape == 105) { RiftCrackClient.spawn(p); return; }
       if (p.shape == 106) { EdgeParticles.spawn(p); return; }
       if (p.shape == 108 || p.shape == 109) { BeastFxClient.spawn(p); return; }
-      if (p.shape == 111) { StarFxClient.spawn(p); return; }   // stars of the Wind Grimoire's Stellar Half (server/Stars)
+      if (p.shape == 111) { StarFxClient.spawn(p); return; }   
+      if (p.shape == 112) { RiftMarkerClient.spawn(p); return; }   // the Rift's last-foes marker (server/Rifts.markLast)   // stars of the Wind Grimoire's Stellar Half (server/Stars)
       if (p.shape == 110) { SlashFxClient.spawn(p); return; }   // the Slash Grimoire (server/SlashFx)   // the Parasite and Hunger Blade Grimoires (server/BeastFx)
       if (p.shape == 107) { CodexScreen.seen = ((long) p.life << 32) | (p.id & 0xFFFFFFFFL); return; }   // the grimoires you've come across (server/CodexSeen)     // the Black and Dark Grimoires' living particles (server/EdgeTrees.fx)     // a Dungeon Rift's entrance: a crack in space (server/Rifts.entrance)     // the Bound Demon Grimoire and its Last Seraph (server/BoundFx, SeraphFx)
       if (p.shape == 100) { VectorFxClient.spawn(p); return; }     // the Vector Grimoire (server/VectorFx)
@@ -341,7 +342,7 @@ public class FxRenderer extends FxBase {
             TRACK.clear();
             ORBITS.clear();
             WHIPS.clear();
-            GolemFx.GOLEMS.clear(); AltarFx.clear(); ModeAuraFx.clear(); LightFxClient.clear(); BloodFxClient.clear(); IceFxClient.clear(); ShadowClient.clear(); GravityFxClient.clear(); SoundFxClient.clear(); InkFxClient.clear(); ErrorFxClient.clear(); TreasureFxClient.clear(); ChainFxClient.clear(); HunterFxClient.clear(); VoidFxClient.clear(); GamblerFxClient.clear(); TarotFxClient.clear(); AbyssFxClient.clear(); MechFxClient.clear(); WeatherFxClient.clear(); OverdriveFxClient.clear(); MeridianFxClient.clear(); VectorFxClient.clear(); OmenFxClient.clear(); FuseFxClient.clear(); ForeseenFxClient.clear(); BoundFxClient.clear(); RiftCrackClient.clear(); EdgeParticles.clear(); BeastFxClient.clear(); SlashFxClient.clear(); StarFxClient.clear();
+            GolemFx.GOLEMS.clear(); AltarFx.clear(); ModeAuraFx.clear(); LightFxClient.clear(); BloodFxClient.clear(); IceFxClient.clear(); ShadowClient.clear(); GravityFxClient.clear(); SoundFxClient.clear(); InkFxClient.clear(); ErrorFxClient.clear(); TreasureFxClient.clear(); ChainFxClient.clear(); HunterFxClient.clear(); VoidFxClient.clear(); GamblerFxClient.clear(); TarotFxClient.clear(); AbyssFxClient.clear(); MechFxClient.clear(); WeatherFxClient.clear(); OverdriveFxClient.clear(); MeridianFxClient.clear(); VectorFxClient.clear(); OmenFxClient.clear(); FuseFxClient.clear(); ForeseenFxClient.clear(); BoundFxClient.clear(); RiftCrackClient.clear(); EdgeParticles.clear(); BeastFxClient.clear(); SlashFxClient.clear(); StarFxClient.clear(); RiftMarkerClient.clear();
          } else {
             double now = (double)mc.level.getGameTime();
             FxSync.tick();   // release effects held for the swing BEFORE walking the list (adding while iterating crashes)

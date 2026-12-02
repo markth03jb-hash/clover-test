@@ -334,7 +334,7 @@ public final class Rifts {
         for (ServerPlayer p : inside) {
             if (furthest == EXAM_ROOMS.length - 1) {
                 p.sendSystemMessage(Component.literal("FINAL TRIAL  ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-                        .append(Component.literal("Defeat three shades, one after another.").withStyle(ChatFormatting.YELLOW)));
+                        .append(Component.literal("Defeat the three Examiners, one after another.").withStyle(ChatFormatting.YELLOW)));
                 continue;
             }
             if (furthest == 0) continue;
@@ -486,7 +486,7 @@ public final class Rifts {
         }
         if (r.exam) {
             p.sendSystemMessage(Component.literal("THE MAGIC KNIGHT EXAM").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            p.sendSystemMessage(Component.literal("  Five floors, each under its own law, then three shades in the Exam Hall.").withStyle(ChatFormatting.GRAY));
+            p.sendSystemMessage(Component.literal("  Five floors, each under its own law, then the three Examiners in the Exam Hall.").withStyle(ChatFormatting.GRAY));
             p.sendSystemMessage(Component.literal("  Fall and you are sent back to the altar. Pass and your grimoire's mastery goes on to 7.").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
@@ -614,6 +614,7 @@ public final class Rifts {
             if (room.type == START) pad(sl, r, room, here, tick, exitSpot(r, room));   // the entrance's way out
             if (room.type == REST || ((room.type == RELIC || room.type == EXAM || room.type == MIRROR || room.type == LAIR || room.type == GATE) && room.cleared)) pad(sl, r, room, here, tick, r.centre(room));
         }
+        if (tick % 10 == 0) { rescueFallen(sl, r); for (Map.Entry<Room, List<ServerPlayer>> en : in.entrySet()) markLast(sl, r, en.getKey(), en.getValue()); }
         if (tick % 20 == 0) for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); objective(p, r, at); map(p, r, at); }
         if (tick % 15 == 0) for (Room room : in.keySet()) ambience(sl, r, room, rnd);
         if (tick % 20 == 0) for (Map.Entry<Room, List<ServerPlayer>> en : in.entrySet()) tears(r, en.getKey(), en.getValue());   // the torn walls burn
@@ -678,12 +679,16 @@ public final class Rifts {
             }
             case TRAP -> {
                 if (--room.timer <= 0) { clear(sl, r, idx, room); return; }
-                double ang = tick * (0.03 + r.rank * 0.004);   // two beams sweeping round the room
+                double speed = 0.03 + r.rank * 0.004, ang = sl.getGameTime() * speed;   // two beams sweeping round the room
+                if (tick % 10 == 0) {   // drawn solid on the client, turning from the game time (client/RiftMarkerClient kind 1)
+                    FxPacket k = new FxPacket();
+                    k.shape = 112; k.h = 1; k.id = r.id * 64 + idx; k.c = c.add(0, 1.0, 0); k.r = HALF - 1; k.a0 = (float) speed; k.life = Math.min(room.timer, 14);
+                    for (ServerPlayer p : here) AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+                }
                 for (int b = 0; b < 2; b++) {
                     double a = ang + b * Math.PI / 2;
                     Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(HALF - 1);
                     Vec3 p0 = c.add(0, 1.0, 0).subtract(d), p1 = c.add(0, 1.0, 0).add(d);
-                    if (tick % 2 == 0) FxSend.beam(sl, VOIDP, p0, p1, 0.18f, 3);
                     if (tick % 10 == 0) for (ServerPlayer p : here)
                         if (FxUtil.closestOnSegment(p0, p1, p.position().add(0, 0.6, 0)).distanceTo(p.position().add(0, 0.6, 0)) < 0.8)
                             p.hurt(p.damageSources().magic(), 4 + r.rank);
@@ -761,11 +766,46 @@ public final class Rifts {
                 room.wave++;
                 room.timer = 4;
                 FxSend.ring(sl, Fx.GOLD, c.add(0, 0.1, 0), 0.4f, 6f, 0.12f, 14);
-                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Shade " + (room.wave + 1) + "/3 approaches...").withStyle(ChatFormatting.GOLD), true);
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Examiner " + (room.wave + 1) + "/3 approaches...").withStyle(ChatFormatting.GOLD), true);
             }
             default -> {}
         }
     }
+
+    /** A rift's foes never fall to their deaths: one that drops below the rooms is put back in the middle of its own. */
+    static void rescueFallen(ServerLevel sl, Rift r) {
+        for (Map.Entry<Integer, List<UUID>> en : r.mobs.entrySet()) {
+            if (en.getKey() < 0 || en.getKey() >= r.rooms.size()) continue;
+            for (UUID u : en.getValue()) {
+                Entity e = sl.getEntity(u);
+                if (!(e instanceof LivingEntity le) || !le.isAlive() || le.getY() > Y - 12) continue;
+                Vec3 c = r.centre(r.rooms.get(en.getKey()));
+                le.teleportTo(c.x, Y + 1, c.z);
+                le.setDeltaMovement(Vec3.ZERO);
+                le.resetFallDistance();
+                FxSend.ring(sl, VOIDP, new Vec3(c.x, Y + 0.1, c.z), 0.3f, 2f, 0.08f, 10);
+            }
+        }
+    }
+
+    /** Two or fewer foes left in a room someone is fighting in: a beam of light over each, seen through walls (client/RiftMarkerClient). */
+    public static final int MARK_LEFT = 2;
+    static void markLast(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here) {
+        if (!room.active || here.isEmpty()) return;
+        int idx = r.rooms.indexOf(room);
+        if (alive(sl, r, idx) > MARK_LEFT) return;
+        List<UUID> l = r.mobs.get(idx);
+        if (l == null) return;
+        for (UUID u : l) {
+            Entity e = sl.getEntity(u);
+            if (e == null || !e.isAlive()) continue;
+            FxPacket k = new FxPacket();
+            k.shape = 112; k.id = e.getId(); k.life = 14; k.c = e.position();
+            for (ServerPlayer p : here) AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+            testMarks++;
+        }
+    }
+    public static int testMarks;
 
     static int alive(ServerLevel sl, Rift r, int idx) {
         List<UUID> l = r.mobs.get(idx);
@@ -830,14 +870,21 @@ public final class Rifts {
     }
 
     /** The Exam Hall's shades: a lesser boss, then a greater, then one of the strongest. */
-    static void examShade(ServerLevel sl, Rift r, int idx, Room room, int n) {
-        ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        EntityType<? extends Mob> t = switch (n) {
-            case 0 -> rnd.nextBoolean() ? AddonEntities.REVENANT.get() : AddonEntities.CURSE_WITCH.get();
-            case 1 -> rnd.nextBoolean() ? AddonEntities.BEAST_OF_DESPAIR.get() : AddonEntities.RHYA.get();
-            default -> rnd.nextBoolean() ? AddonEntities.ZENON.get() : AddonEntities.LICHT.get();
-        };
-        shade(sl, r, idx, room, t, n == 0 ? 0.45f : n == 1 ? 0.4f : 0.5f, "Examiner");
+    static void examShade(ServerLevel sl, Rift r, int idx, Room room, int n) {   // (1.137.0: the Exam's own bosses, no more shades)
+        Vec3 c = r.centre(room);
+        var m = AddonEntities.EXAM_BOSS.get().create(sl);
+        if (m == null) return;
+        int players = 0;
+        for (ServerPlayer p : sl.players()) if (riftAt(sl.getServer(), p.position()) == r) players++;
+        m.moveTo(c.x, Y, c.z + 6, 180, 0);
+        m.setup(Math.max(0, Math.min(2, n)), r.rank, Math.max(1, players));
+        m.home = new Vec3(c.x, Y, c.z);
+        m.getPersistentData().putBoolean(SHADE_TAG, true);   // it leaves nothing of its own
+        sl.addFreshEntity(m);
+        r.mobs.computeIfAbsent(idx, k -> new ArrayList<>()).add(m.getUUID());
+        RiftFx.cut(sl, m.position().add(0, 1.6, 0), new Vec3(0, 1, 0), new Vec3(1, 0, 0), 2.4f, 24);
+        FxSend.impactFrame(sl, m.position().add(0, 1.5, 0), 4, FxSend.FRAME_GOLD, 28);
+        sl.playSound(null, BlockPos.containing(c), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.7f, 1.4f);
     }
 
     /** The Gate's keepers: a shade of a tier I boss, then of a tier II one (60% of their strength). */
@@ -998,16 +1045,78 @@ public final class Rifts {
 
     /** The way out: a circle in the entrance, in the rest room (and in the relic chamber once it's won). Stand on it for three seconds. */
     static void pad(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here, long tick, Vec3 c) {
-        if (tick % 20 == 0 && !here.isEmpty()) FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 1.3f, 1.4f, 0.06f, 22);
+        if (tick % 10 == 0 && !here.isEmpty()) circle(sl, c, tick);
         for (ServerPlayer p : here) {
             if (room.type == REST && tick % 20 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1f);   // the rest room mends
             double dx = p.getX() - c.x, dz = p.getZ() - c.z;
             if (dx * dx + dz * dz < 1.4 * 1.4) {
                 int t = r.padTicks.merge(p.getUUID(), 1, Integer::sum);
                 if (t % 20 == 0) p.displayClientMessage(Component.literal("Leaving the rift... " + (3 - t / 20)).withStyle(ChatFormatting.LIGHT_PURPLE), true);
-                if (t >= 60) { r.padTicks.remove(p.getUUID()); leave(p); }
+                if (t % 5 == 0) rising(sl, c, t);
+                if (t >= 60) { r.padTicks.remove(p.getUUID()); exitThrough(sl, p); }
             } else r.padTicks.remove(p.getUUID());
         }
+    }
+
+    // ---- the way out (1.137.0): a turning circle of violet runes, beams that rise as you stand on it, a tear that takes you
+    /** The circle: a ring of violet runes turning slowly round a pale glow. */
+    static void circle(ServerLevel sl, Vec3 c, long tick) {
+        FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 1.3f, 1.42f, 0.05f, 12);
+        FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 0.9f, 0.96f, 0.04f, 12);
+        double a0 = tick * 0.03;
+        for (int i = 0; i < 8; i++) {   // the runes, between the two rings
+            double a = a0 + i * Math.PI / 4;
+            Kit.orb(sl, i % 2 == 0 ? VOIDP : Fx.MIRROR, c.add(Math.cos(a) * 1.15, 0.12, Math.sin(a) * 1.15), Vec3.ZERO, 0.09f, 12);
+        }
+        Kit.orb(sl, Fx.SILVER, c.add(0, 0.15, 0), new Vec3(0, 0.01, 0), 0.35f, 12);   // the pale glow in the middle
+    }
+
+    /** Standing on it: six thin beams rise round you, taller each second, motes spiralling up between them. */
+    static void rising(ServerLevel sl, Vec3 c, int t) {
+        float k = t / 60f;
+        double hgt = 0.6 + 3.6 * k;
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI / 3 + t * 0.02;
+            Vec3 base = c.add(Math.cos(a) * 1.25, 0.05, Math.sin(a) * 1.25);
+            FxSend.beam(sl, VOIDP, base, base.add(0, hgt, 0), 0.06f + 0.06f * k, 6);
+        }
+        for (int i = 0; i < 3; i++) {
+            double a = t * 0.35 + i * Math.PI * 2 / 3;
+            Kit.orb(sl, Fx.SILVER, c.add(Math.cos(a) * 0.8, 0.3 + k * 2.4 * (i + 1) / 3, Math.sin(a) * 0.8), new Vec3(0, 0.05, 0), 0.12f, 10);
+        }
+        if (t % 20 == 0) sl.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.9f, 0.8f + 0.8f * k);
+    }
+
+    /** The tear: the rift opens round you, a white flash, it folds shut - and you're out; a little tear closes behind you there. */
+    static void exitThrough(ServerLevel sl, ServerPlayer p) {
+        Vec3 at = p.position();
+        tear(sl, at, flatLook(p), 3.6f);
+        FxSend.impactFrame(sl, at.add(0, 1.2, 0), 2, FxSend.FRAME_LIGHT, 10);
+        FxSend.ring(sl, VOIDP, at.add(0, 1.0, 0), 3.2f, 0.2f, 0.12f, 10);   // folding shut, inward
+        sl.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.6f);
+        sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8f, 1.4f);
+        leave(p);
+        testExits++;
+        ServerLevel out = p.serverLevel();
+        Vec3 to = p.position();
+        tear(out, to, flatLook(p), 2.4f);
+        FxSend.ring(out, VOIDP, to.add(0, 0.05, 0), 0.3f, 2.2f, 0.06f, 16);
+        out.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 1.2f);
+    }
+    public static int testExits;
+
+    static Vec3 flatLook(ServerPlayer p) {
+        Vec3 l = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+        return l.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : l.normalize();
+    }
+
+    /** A standing tear (client/RiftCrackClient, shape 105): c = its foot, size = its height, d = the way it faces. */
+    static void tear(ServerLevel sl, Vec3 c, Vec3 d, float size) {
+        FxPacket k = new FxPacket();
+        k.shape = 105;
+        k.c = c; k.d = d; k.r = size; k.life = 18;
+        k.a1 = (float) ThreadLocalRandom.current().nextInt(100000);
+        FxSend.sendNear(sl, c, k);
     }
 
     /**
@@ -1122,6 +1231,33 @@ public final class Rifts {
         k.shape = 68;
         if (best != null) { k.sweep = best.rank; k.c = new Vec3(best.x, best.y, best.z); k.life = 14; }
         AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+    }
+
+    /** The Rift's (and the story's) own lanterns and chains never lie about as items: if one ever lets go, nothing drops. */
+    @SubscribeEvent
+    public static void onLooseFitting(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity it) || !guarded(e.getLevel().dimension())) return;
+        var s = it.getItem();
+        if (s.is(net.minecraft.world.item.Items.SOUL_LANTERN) || s.is(net.minecraft.world.item.Items.LANTERN) || s.is(net.minecraft.world.item.Items.CHAIN)) {
+            if (it.getOwner() instanceof ServerPlayer) return;   // one a player threw down themselves stays
+            e.setCanceled(true);
+        }
+    }
+
+    /** A foe in a rift that falls into the void is put back in its room instead (bosses too). */
+    @SubscribeEvent
+    public static void onVoid(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        LivingEntity le = e.getEntity();
+        if (le instanceof ServerPlayer || !(le.level() instanceof ServerLevel sl) || !sl.dimension().equals(RIFT) || !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) return;
+        Rift r = riftAt(sl.getServer(), le.position());
+        if (r == null || r.rooms.isEmpty()) return;
+        Room best = r.rooms.get(0);   // its own room, or the nearest one
+        for (Map.Entry<Integer, List<UUID>> en : r.mobs.entrySet()) if (en.getValue().contains(le.getUUID()) && en.getKey() < r.rooms.size()) best = r.rooms.get(en.getKey());
+        Vec3 c = r.centre(best);
+        e.setCanceled(true);
+        le.teleportTo(c.x, Y + 1, c.z);
+        le.setDeltaMovement(Vec3.ZERO);
+        le.resetFallDistance();
     }
 
     /** Dying in a rift throws you back out at its entrance, with everything you carry. */

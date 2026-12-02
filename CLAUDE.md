@@ -39,7 +39,7 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
   grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
   Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`), Dungeon Rift crack 105 (`RiftCrackClient`), Black/Dark Grimoire
-  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`), Slash 110 (`SlashFxClient`). Next free shape: 111 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
+  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`), Slash 110 (`SlashFxClient`), Stars 111 (`StarFxClient`), Rift last-foes marker + trap lasers 112 (`RiftMarkerClient`, kind 1 = lasers). Next free shape: 113 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
 - Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
   windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
   `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
@@ -89,6 +89,14 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   SpellCooldownAddedEvent and restored on `WindFx.endDive`; 60 mana refunded). Sky blades (`server/SkyBlades`): Zephyr Edge on
   Wind wheel slot 4 (node w4), arcs (air swing = act 6), 3rd hit lift, 1 s empower, reach modifier. Test players aren't
   ticked: call tick logic (e.g. `GaleForm.drain`) by hand in tests.
+- Rift fixes (after 1.136.0): `RiftBuilder.hang` (lanterns chained to stone), `Rifts.onLooseFitting` (no lantern/chain items in
+  guarded dims), `Rifts.rescueFallen`/`onVoid` (foes never die to the void), `Rifts.markLast` (<= 2 foes: beams through walls),
+  the way out (`Rifts.circle/rising/exitThrough`, tear = shape 105). Exam Hall bosses: `entity/ExamBoss` (kind in the flag's low
+  2 bits, extra above) + `entity/ExamMark` (pillars/tomes) + `server/ExamBossAI` + `client/ExamBossRenderer`/`ExamBossFx`,
+  skins `tools/exam_boss_skins.py`. Second Shower: no knockback (`SkyTrees.STILL`). Arc IV batch 1: `StoryArc4`, `StoryStage4`
+  (Lanternmere 7, Crater 8), `StarBrand` (Brand III), Veiled Choir = WildFolk family CHOIR (`VeiledChoir`).
+- GitHub Actions: if `check.sh` can't find runs (push events lagging), dispatch by hand: `gh workflow run build.yml|tests.yml|ui.yml --ref smoketest`
+  and watch the returned run ids; then fetch the result branches as check.sh does.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 

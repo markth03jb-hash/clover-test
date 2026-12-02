@@ -428,6 +428,9 @@ final class GameTestCases {
         queue.add(new TwinSkyTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
+        queue.add(new RiftFixesTest());
+        queue.add(new SecondShowerTest());
+        queue.add(new ExamBossTest());
         queue.add(check("party: allies can't hurt each other", () -> {
             ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
             List<String> bad = new ArrayList<>();
@@ -462,6 +465,9 @@ final class GameTestCases {
         queue.add(new ProvingTest(true));
         queue.add(new HollowWarTest(true));
         queue.add(new HollowWarTest(false));
+        queue.add(new FallenStarTest(true));
+        queue.add(new FallenStarTest(false));
+        queue.add(new StarBrandTest());
         queue.add(new MultiplayerTest());
         queue.add(new StressTest());
         queue.add(new BossTest("Seren Vale", AddonEntities.SEREN_VALE));
@@ -2191,6 +2197,162 @@ final class GameTestCases {
             if (r != null) Rifts.close(sl().getServer(), r);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             if (bad.isEmpty()) pass(name, "entrance at once, the rest over ticks, a stood-in room first; floor, balcony, stairs, bridges all there");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** Rift fixes: nothing floats on the bridges, hanging lanterns hold, loose lanterns don't drop, fallen foes come back, the last foes are marked. */
+    static final class RiftFixesTest extends Test {
+        RiftFixesTest() { super("rift: supported bridges, held lanterns, no lantern drops, fallen foes rescued, last-foes marker"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class, RiftBuilder.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 3);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                if (t < 400 && !r.built) return false;
+                Vec3 c = r.centre(r.rooms.get(0));
+                int cx = (int) Math.floor(c.x), cz = (int) Math.floor(c.z);
+                // nothing hangs in the air over the bridges
+                int floating = 0;
+                for (int d : r.rooms.get(0).doors) {
+                    int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0, sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;
+                    for (int k = Rifts.HALF + 1; k < Rifts.CELL - Rifts.HALF; k++) for (int w = -3; w <= 3; w++) for (int dy = -8; dy <= 8; dy++) {
+                        BlockPos bp = new BlockPos(cx + ax * k + sx * w, Rifts.Y + dy, cz + az * k + sz * w);
+                        if (rl.getBlockState(bp).isAir()) continue;
+                        boolean held = false;
+                        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) if (!rl.getBlockState(bp.relative(dir)).isAir()) { held = true; break; }
+                        if (!held) floating++;
+                    }
+                }
+                if (floating > 0) bad.add(floating + " blocks float on the bridges");
+                // every hanging lantern hangs from something
+                int lanterns = 0, loose = 0;
+                for (int dx = -Rifts.HALF; dx <= Rifts.HALF; dx++) for (int dz = -Rifts.HALF; dz <= Rifts.HALF; dz++) for (int dy = 0; dy < Rifts.H; dy++) {
+                    BlockPos bp = new BlockPos(cx + dx, Rifts.Y + dy, cz + dz);
+                    var st = rl.getBlockState(bp);
+                    if (!(st.getBlock() instanceof net.minecraft.world.level.block.LanternBlock) || !st.getValue(net.minecraft.world.level.block.LanternBlock.HANGING)) continue;
+                    lanterns++;
+                    if (!st.canSurvive(rl, bp)) loose++;
+                }
+                if (lanterns == 0) bad.add("no hanging lanterns found in the entrance");
+                if (loose > 0) bad.add(loose + " hanging lanterns have nothing to hang from");
+                // a lantern let go never lies about as an item
+                var item = new net.minecraft.world.entity.item.ItemEntity(rl, c.x, Rifts.Y + 1, c.z, new ItemStack(net.minecraft.world.item.Items.SOUL_LANTERN));
+                if (rl.addFreshEntity(item) && item.isAlive() && !item.isRemoved()) { bad.add("a loose soul lantern dropped as an item"); item.discard(); }
+                // a foe that falls is put back in its room
+                var h = EntityType.HUSK.create(rl);
+                h.moveTo(c.x, Rifts.Y - 30, c.z, 0, 0); h.setNoAi(true); rl.addFreshEntity(h);
+                r.mobs.computeIfAbsent(0, k -> new ArrayList<>()).add(h.getUUID());
+                Rifts.rescueFallen(rl, r);
+                if (h.getY() < Rifts.Y - 2) bad.add("a fallen foe wasn't put back (y " + (h.getY() - Rifts.Y) + ")");
+                // two or fewer left: they're marked
+                int before = Rifts.testMarks;
+                Rifts.Room room = r.rooms.get(0);
+                boolean was = room.active;
+                room.active = true;
+                p.teleportTo(rl, c.x + 2, Rifts.Y, c.z + 2, 0f, 0f);
+                Rifts.markLast(rl, r, room, List.of(p));
+                room.active = was;
+                if (Rifts.testMarks <= before) bad.add("the last foe wasn't marked");
+                r.mobs.get(0).remove(h.getUUID());
+                h.discard();
+                int exits = Rifts.testExits;
+                Rifts.exitThrough(rl, p);
+                if (Rifts.testExits != exits + 1 || p.level().dimension().equals(Rifts.RIFT)) bad.add("the way out didn't take you out");
+                return finish();
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "bridges held, lanterns on chains, no lantern items, a fallen husk put back, the last foe marked");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** Second Shower: the second cut does damage and pushes nothing. */
+    static final class SecondShowerTest extends Test {
+        SecondShowerTest() { super("Second Shower: damage, no knockback"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyTrees.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    ItemStack b = windBook(p, false);
+                    BookTree.testSet(b, "g2", 1);
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 3, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    SkyTrees.afterHit(p, h, "wind_blade_shower", 10f);
+                }
+                if (t == 8) {
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("the second cut did no damage");
+                    double push = h.getDeltaMovement().horizontalDistance();
+                    if (push > 0.05) bad.add("the second cut pushed the husk (" + push + ")");
+                    h.discard();
+                    if (bad.isEmpty()) pass(name, "a second cut at 30%, no push");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { if (h != null) h.discard(); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Exam's own bosses: their health, the Proctor's pillars and the Archivist's tomes guarding them, the Seventh Seal's laws; the way out. */
+    static final class ExamBossTest extends Test {
+        ExamBossTest() { super("exam bosses: health, guarded by marks, seven seals' laws; the rift's way out"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{ExamBossAI.class, com.ironspellgrimoire.entity.ExamBoss.class, com.ironspellgrimoire.entity.ExamMark.class, Rifts.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }
+        @Override boolean tick(int t) {
+            List<net.minecraft.world.entity.Entity> made = new ArrayList<>();
+            try {
+                for (int k = 0; k < 3; k++) {
+                    var b = com.ironspellgrimoire.registry.AddonEntities.EXAM_BOSS.get().create(sl());
+                    b.moveTo(home.x + (k - 1) * 6, home.y, home.z + 8, 180, 0);
+                    b.setup(k, 1, 1);
+                    b.home = new Vec3(home.x + (k - 1) * 6, home.y, home.z + 8);
+                    b.setNoAi(true);
+                    sl().addFreshEntity(b);
+                    made.add(b);
+                    if (Math.abs(b.getMaxHealth() - com.ironspellgrimoire.entity.ExamBoss.HEALTH[k]) > 0.5f) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " has " + b.getMaxHealth() + " health");
+                    if (k < 2) {
+                        b.setHealth(b.getMaxHealth() * 0.5f + 1);
+                        b.hurt(p.damageSources().magic(), 5f);   // (magic: no armour between the blow and the line)
+                        if (b.phase() != 2) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " didn't reach its half-health trial");
+                        var marks = ExamBossAI.testMarks(b);
+                        if (marks.size() != (k == 0 ? 4 : 3)) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " raised " + marks.size() + " marks");
+                        float h0 = b.getHealth();
+                        b.invulnerableTime = 0;
+                        b.hurt(p.damageSources().playerAttack(p), 5f);
+                        if (b.getHealth() < h0) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " was hurt while its marks stood");
+                        for (var u : new ArrayList<>(marks)) { var m = sl().getEntity(u); if (m != null) { made.add(m); m.discard(); } }
+                        ExamBossAI.marksTick(b, sl(), ExamBossAI.st(b));
+                        if (b.guarded) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " stayed guarded after its marks broke");
+                    } else {
+                        for (int s = 1; s <= 6; s++) {
+                            b.setHealth(b.getMaxHealth() * (7 - s) / 7f + 1);
+                            b.invulnerableTime = 0;
+                            b.hurt(p.damageSources().magic(), 4f);
+                        }
+                        if (ExamBossAI.testLaws(b) != 6 || b.extra() != 1) bad.add("the Seventh Seal broke " + ExamBossAI.testLaws(b) + " laws (seals left " + b.extra() + ")");
+                    }
+                }
+            } catch (Throwable x) { bad.add("threw " + x); }
+            for (var e : made) e.discard();
+            if (bad.isEmpty()) pass(name, "320/380/460, pillars (4) and tomes (3) guard them, six laws as the seals break");
             else fail(name, String.join("; ", bad));
             return true;
         }
@@ -4823,6 +4985,155 @@ final class GameTestCases {
             resetPlayer(true); clearArea();
             if (bad.isEmpty()) pass(name, "played through: " + String.join(", ", seen));
             else fail(name, String.join("; ", bad));
+        }
+    }
+
+    /** ASHFALL Arc IV, batch 1: chapters 1-3, the Arc III choice's allies, Brand III. */
+    static final class FallenStarTest extends Test {
+        final boolean down;
+        FallenStarTest(boolean down) { super(down ? "ASHFALL Arc IV: Lanternmere, the crater (Sedge guides), the Choir" : "ASHFALL Arc IV: the Choir with Maren's militia"); this.down = down; }
+        @Override Class<?>[] roots() { return new Class<?>[]{Story.class, StoryArc1.class, StoryArc4.class, StoryStage.class, StoryStage4.class, Brand.class, StarBrand.class, VeiledChoir.class, WildFolkAI.class,
+                com.ironspellgrimoire.entity.WildFolk.class, com.ironspellgrimoire.entity.Militia.class}; }
+        final List<String> bad = new ArrayList<>(), seen = new ArrayList<>();
+        Story.Party pt;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            Story.testClear(p.server);
+            Brand.testReset(p);
+            pt = Story.testParty(p);
+            StoryArc1.toChapter(p.server, pt, 5);
+            Story.begin(p);
+            StoryArc2.toChapter(p.server, pt, 7);
+            Story.begin(p);
+            StoryArc3.toChapter(p.server, pt, 7);
+            pt.set(down ? "down" : "hold");
+            Story.setBrand(p, 2); pt.brand = 2;
+            if (!Story.nextArc(pt)) bad.add("Arc III done didn't offer Arc IV");
+            Story.begin(p);
+            if (!down) { StoryArc4.toChapter(p.server, pt, 2); go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN); }
+        }
+        void go(int place, double x, double y, double z) { var at = StoryStage.at(pt.id, place, x, y, z); p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 0, 0); }
+        void go(int place, double[] a) { go(place, a[0], a[1], a[2]); }
+        void mark(String m) { if (!seen.contains(m)) seen.add(m); }
+        void clearFoes(net.minecraft.server.level.ServerLevel rift) {
+            for (var m : StoryArc4.foes(rift, pt)) {
+                mark(m instanceof com.ironspellgrimoire.entity.WildFolk w ? (w.kind.family == com.ironspellgrimoire.entity.WildFolk.Family.CHOIR ? (w.kind == com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_PRECENTOR ? "precentor" : "choir") : "hollowfolk") : "foe");
+                m.discard();
+            }
+        }
+        @Override boolean tick(int t) {
+            try {
+                var s = p.server;
+                var rift = StoryStage.rift(s);
+                if (t == 1) {
+                    if (pt.arc != 4) bad.add("Arc IV didn't begin (arc " + pt.arc + ", ch " + pt.ch + ")");
+                    if (down && !StoryStage.inside(p, pt, StoryStage.LANTERN)) bad.add("Arc IV didn't begin in Lanternmere");
+                    if (down != pt.flag("arc3down") || down == pt.flag("arc3hold")) bad.add("Arc III's choice wasn't carried over");
+                    return false;
+                }
+                if (t > 2400) { bad.add("stuck at chapter " + pt.ch + " step " + pt.step + " (seen: " + String.join(", ", seen) + ")"); finish(); return true; }
+                if (t % 5 != 0) return false;
+                p.setHealth(p.getMaxHealth());
+                if (pt.talk != null) { mark(pt.talk.id); Story.resolve(s, pt); return false; }
+                if (pt.ch >= 3) { finish(); return true; }
+                switch (pt.ch) {
+                    case 0 -> {
+                        if (!StoryStage.inStage(p)) go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN);
+                        if (pt.step >= 1 && pt.step <= 3) {
+                            for (int i = 0; i < 3; i++) if (!pt.n.getBoolean("seen" + i)) { go(StoryStage.LANTERN, StoryStage4.SCORCHES[i][0], 0, StoryStage4.SCORCHES[i][1]); break; }
+                        }
+                        if (pt.step == 4) clearFoes(rift);
+                    }
+                    case 1 -> {
+                        if (!StoryStage.inside(p, pt, StoryStage.CRATER)) { bad.add("the crater chapter isn't in the crater"); go(StoryStage.CRATER, StoryStage4.CRATER_SPAWN); }
+                        if (pt.flag("arc3down") && !StoryArc1.npcs(rift, pt, com.ironspellgrimoire.registry.AddonEntities.STORY_SEDGE.get()).isEmpty()) mark("sedge guides");
+                        if (pt.step == 1) clearFoes(rift);
+                        if (pt.step == 2) { go(StoryStage.CRATER, 0, -6, 0); if (!Brand.burning(p)) { Brand.testReset(p); Brand.use(p); } }
+                    }
+                    case 2 -> {
+                        if (!StoryStage.inside(p, pt, StoryStage.LANTERN)) go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN);
+                        if (pt.flag("arc3hold") && !rift.getEntitiesOfClass(com.ironspellgrimoire.entity.Militia.class, p.getBoundingBox().inflate(60), m -> m.isAlive()).isEmpty()) mark("militia");
+                        if (pt.step == 1 || pt.step == 3) clearFoes(rift);
+                    }
+                    default -> {}
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); try { storyHome(); } catch (Throwable ignored) {} clearArea(); return true; }
+        }
+        void finish() {
+            String[] want = down ? new String[]{"lantern_arrive", "scorch_1", "scorch_2", "scorch_3", "hollowfolk", "ilsa_found", "crater_arrive", "sedge guides", "crater_clear", "vision",
+                    "vision_after", "hunters_begin", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"}
+                    : new String[]{"hunters_begin", "militia", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"};
+            for (String w : want) if (!seen.contains(w)) bad.add("never saw " + w);
+            if (pt.ch != 3) bad.add("batch 1 should stop at chapter 4 (ch " + pt.ch + ")");
+            if (Story.brand(p) < 3) bad.add("no Brand III after the crater (" + Story.brand(p) + ")");
+            if (!pt.flag("flareStep")) bad.add("no Flare Step after the hunters");
+            Brand.testReset(p);
+            p.getInventory().clearContent();
+            try { storyHome(); } catch (Throwable ignored) {}
+            resetPlayer(true); clearArea();
+            if (bad.isEmpty()) pass(name, "played through: " + String.join(", ", seen));
+            else fail(name, String.join("; ", bad));
+        }
+    }
+
+    /** Brand III with any grimoire: spell hits leave star marks that burst 2 s later; Flare Step blinks; the Choir drink mana; the spell list is untouched. */
+    static final class StarBrandTest extends Test {
+        StarBrandTest() { super("Brand III: Star Spark marks, Flare Step, the Choir's drain"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Brand.class, StarBrand.class, VeiledChoir.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        float before;
+        java.util.Set<String> pagesBefore;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            Story.testClear(p.server);
+            Brand.testReset(p); StarBrand.testReset(p);
+            Story.Party pt = Story.testParty(p);
+            Story.setBrand(p, 3); pt.brand = 3; pt.set("flareStep");
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    ItemStack b = windBook(p, false);
+                    pagesBefore = pages(b);
+                    Brand.use(p);
+                    if (!Brand.burning(p)) bad.add("Brand III didn't light");
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 4, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    var spell = com.ironspellgrimoire.registry.AddonSpellRegistry.SPIRIT_OF_ZEPHYR.get();
+                    io.redspace.ironsspellbooks.damage.DamageSources.applyDamage(h, 2f, spell.getDamageSource(p));
+                    if (!StarBrand.testMarked(h)) bad.add("a spell hit left no star mark");
+                    before = h.getHealth();
+                    // the Choir drink light
+                    var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                    md.setMana(100);
+                    var c = WildFolkAI.type(com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_VEILER).create(sl());
+                    c.getPersistentData().putBoolean("isg_folk_band", true);
+                    c.moveTo(home.x + 3, home.y, home.z, 0, 0); c.setNoAi(true); sl().addFreshEntity(c);
+                    p.invulnerableTime = 0;
+                    p.hurt(c.damageSources().mobAttack(c), 1f);
+                    if (md.getMana() > 100 - VeiledChoir.DRAIN + 0.01f) bad.add("a Choir blow took no mana (" + md.getMana() + ")");
+                    c.discard();
+                    // Flare Step: sneak + the Brand key while it burns
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    p.setShiftKeyDown(true);
+                    Brand.use(p);
+                    p.setShiftKeyDown(false);
+                    if (p.position().distanceTo(home) < 4) bad.add("Flare Step didn't carry you (" + p.position().distanceTo(home) + ")");
+                }
+                if (t == 50) {
+                    if (h.getHealth() >= before) bad.add("the star mark didn't burst");
+                    if (!pages(windBook(p, false)).equals(pagesBefore)) bad.add("the Brand touched the spell list");
+                    h.discard();
+                    Brand.testReset(p); StarBrand.testReset(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "spell hit -> star mark -> burst at 2 s, Flare Step 8 blocks, Choir drain 5 mana, pages untouched");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { Brand.testReset(p); fail(name, "threw " + x + " at tick " + t); return true; }
         }
     }
 

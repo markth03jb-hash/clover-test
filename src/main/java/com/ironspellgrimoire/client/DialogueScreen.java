@@ -40,6 +40,8 @@ public class DialogueScreen extends Screen {
             case "maren" -> new Who("Reeve Maren", "story_maren", 0xFFE07060);
             case "sedge" -> new Who("Old Sedge", "story_sedge", 0xFF90C070);
             case "mother" -> new Who("The Mother Below", "story_mother", 0xFF50D0C8);
+            case "precentor" -> new Who("The Precentor", "family_choir_precentor", 0xFFD8D4C8);
+            case "star" -> new Who("The Star", null, 0xFFFFF0B8);
             default -> new Who("", null, 0xFFB8B0A8);
         };
     }

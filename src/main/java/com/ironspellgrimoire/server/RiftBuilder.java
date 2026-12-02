@@ -63,6 +63,17 @@ public final class RiftBuilder {
     // ================================================================== building it (in the Rift dimension only)
     static void set(ServerLevel sl, int x, int y, int z, BlockState s) { sl.setBlock(new BlockPos(x, y, z), s, 2); }
 
+    /** A hanging soul lantern that can't lose its hold: chain from it straight up to the first solid block (or 16 up). */
+    static void hang(ServerLevel sl, int x, int y, int z) {
+        for (int dy = 1; dy <= 16; dy++) {
+            BlockPos at = new BlockPos(x, y + dy, z);
+            BlockState here = sl.getBlockState(at);
+            if (!here.isAir() && !here.is(Blocks.CHAIN)) break;
+            set(sl, x, y + dy, z, st(Blocks.CHAIN));
+        }
+        set(sl, x, y, z, st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+    }
+
     /**
      * Building a rift is spread over ticks (1.135.0: the rooms are far bigger): the entrance goes up at once, the rest a
      * slice at a time within a small budget each tick. Whichever room someone stands in is finished first
@@ -210,7 +221,7 @@ public final class RiftBuilder {
         int lc = k(3);
         for (int[] p : new int[][]{{-lc, -lc}, {lc, -lc}, {-lc, lc}, {lc, lc}}) {   // soul lanterns on chains from the vault
             for (int dy = H - 2; dy >= H - 5; dy--) set(sl, cx + p[0], Y + dy, cz + p[1], chain);
-            set(sl, cx + p[0], Y + H - 6, cz + p[1], st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+            hang(sl, cx + p[0], Y + H - 6, cz + p[1]);
         }
         // the crown: a broken ring of stone under the vault, hung on four chains, a lantern at its heart
         int ry = H - 8, gap1 = rnd.nextInt(360), gap2 = (gap1 + 140 + rnd.nextInt(80)) % 360;
@@ -227,7 +238,7 @@ public final class RiftBuilder {
             for (int dy = ry + 1; dy < H; dy++) set(sl, cx + x, Y + dy, cz + z, chain);
         }
         for (int dy = ry + 2; dy < H; dy++) set(sl, cx, Y + dy, cz, chain);
-        set(sl, cx, Y + ry + 1, cz, st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+        hang(sl, cx, Y + ry + 1, cz);
         // two flights of stairs up to the balcony, against the north and south walls
         for (int f = 0; f < 2; f++) {
             int sgn = f == 0 ? 1 : -1;
@@ -280,10 +291,13 @@ public final class RiftBuilder {
                     int under = 1 + Math.max(0, 4 - d) + (aw <= 1 ? 1 : 0);
                     for (int u = 2; u <= under; u++) set(sl, x, Y - u, z, rnd.nextInt(5) == 0 ? st(Blocks.BASALT) : st(Blocks.BLACKSTONE));
                 }
-                if (k == mid) for (int w = -2; w <= 2; w++) for (int dy = 1; dy <= 6; dy++) {   // a broken arch over the middle
-                    int x = cx + ax * k + sx * w, z = cz + az * k + sz * w;
-                    boolean post = Math.abs(w) == 2 && dy <= 4, top = dy == 6 || (dy == 5 && Math.abs(w) >= 1);
-                    if ((post || top) && rnd.nextInt(5) > 0) set(sl, x, Y + dy, z, post ? st(Blocks.POLISHED_BASALT) : rnd.nextInt(4) == 0 ? st(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : rail);
+                if (k == mid) {   // an arch over the middle - whole, so nothing in it hangs in the air: two posts, a curved head, a keystone
+                    for (int w = -2; w <= 2; w++) for (int dy = 1; dy <= 6; dy++) {
+                        int x = cx + ax * k + sx * w, z = cz + az * k + sz * w;
+                        boolean post = Math.abs(w) == 2 && dy <= 5, top = dy == 6 || (dy == 5 && Math.abs(w) >= 1);
+                        if (post || top) set(sl, x, Y + dy, z, post ? st(Blocks.POLISHED_BASALT) : w == 0 && dy == 6 ? st(Blocks.CHISELED_POLISHED_BLACKSTONE)
+                                : rnd.nextInt(4) == 0 ? st(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : rail);
+                    }
                 }
             }
         }
@@ -502,7 +516,7 @@ public final class RiftBuilder {
                         if (dy == 7 && rnd.nextInt(3) == 0) continue;   // broken off
                         set(sl, cx + ax * front + sx * w, Y + dy, cz + az * front + sz * w, dy == 6 && w == 0 ? st(Blocks.CHISELED_POLISHED_BLACKSTONE) : st(Blocks.POLISHED_BLACKSTONE_BRICKS));
                     }
-                    set(sl, cx + ax * front, Y + 4, cz + az * front, st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+                    hang(sl, cx + ax * front, Y + 4, cz + az * front);
                 }
             }
             default -> {}

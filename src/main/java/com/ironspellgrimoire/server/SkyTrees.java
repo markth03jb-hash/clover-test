@@ -126,7 +126,7 @@ public final class SkyTrees {
             s.tail = s.tailUntil > now ? Math.min(3, s.tail + 1) : 1;
             s.tailUntil = now + 60;
             TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, TAIL, "Tailwind", 0.05 * s.tail, AttributeModifier.Operation.MULTIPLY_TOTAL, 60);
-            if (r(p, "g2") > 0 && id.equals("wind_blade_shower")) again(p, t, dmg * 0.3f, id, 6);
+            if (r(p, "g2") > 0 && id.equals("wind_blade_shower")) again(p, t, dmg * 0.3f, id, 6, true);   // Second Shower: it cuts, it doesn't push
             if (r(p, "g4") > 0) TimedModifiers.apply(t, Attributes.ARMOR, CUT, "Cutting Wind", -2, AttributeModifier.Operation.ADDITION, 80);
             if (r(p, "s4") > 0 && id.equals("spirit_of_boreas")) TimedModifiers.apply(t, Attributes.MOVEMENT_SPEED, BOREAS, "Boreas' Return", -0.3, AttributeModifier.Operation.MULTIPLY_TOTAL, 40);
             if (r(p, "s5") > 0 && id.equals("spirit_storm")) p.heal(1f);
@@ -147,13 +147,29 @@ public final class SkyTrees {
         }
     }
 
-    private static void again(ServerPlayer p, LivingEntity t, float dmg, String id, int delay) {
+    private static void again(ServerPlayer p, LivingEntity t, float dmg, String id, int delay) { again(p, t, dmg, id, delay, false); }
+
+    /** Targets that take no knockback until the given game time (Second Shower's second cut, however late it lands). */
+    static final Map<UUID, Long> STILL = new HashMap<>();
+
+    private static void again(ServerPlayer p, LivingEntity t, float dmg, String id, int delay, boolean noPush) {
         AstaFx.later(delay, () -> {
             if (!t.isAlive() || !p.isAlive()) return;
+            if (noPush) STILL.put(t.getUUID(), t.level().getGameTime() + 12);
             t.invulnerableTime = 0;
             inner = true;
             try { AstaFx.damage(p, t, dmg, id); } finally { inner = false; }
         });
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onKnockback(net.minecraftforge.event.entity.living.LivingKnockBackEvent e) {
+        if (STILL.isEmpty()) return;
+        Long until = STILL.get(e.getEntity().getUUID());
+        if (until == null) return;
+        if (e.getEntity().level().getGameTime() > until) { STILL.remove(e.getEntity().getUUID()); return; }
+        STILL.remove(e.getEntity().getUUID());   // the second cut's own push: cancelled once
+        e.setCanceled(true);
     }
 
     private static void mana(ServerPlayer p, float amount) {

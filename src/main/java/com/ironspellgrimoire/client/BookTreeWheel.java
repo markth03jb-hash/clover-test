@@ -195,13 +195,16 @@ public class BookTreeWheel extends Screen {
         for (var l : lines) { g.drawCenteredString(font, l, mid, ly, 0xFFE6ECF3); ly += 10; }
     }
 
+    /** Let go within this many ticks of pressing G: a tap, not a pick (the cursor starts in the middle, so a tap used to read as 'the middle'). */
+    static final int TAP = 6;
+
     private void pick() {
         int h = hover;
         boolean c = centre;
         onClose();
-        if (h >= 0 && BookTreeClient.wheelOpen(h)) BookTreeClient.send(3, h, null);
-        else if (c) BookTreeClient.send(5, 0, null);   // let go in the middle: the tree
-        else if (ticks < 4) BookTreeClient.send(0, 0, null);   // a tap: the tree (the Wind Grimoire: its flip)
+        if (ticks < TAP) BookTreeClient.send(0, 0, null);   // a tap (the cursor never left the middle): the Wind Grimoire's flip, else the tree
+        else if (h >= 0 && BookTreeClient.wheelOpen(h)) BookTreeClient.send(3, h, null);
+        else if (c) BookTreeClient.send(5, 0, null);   // held, let go in the middle: the tree
     }
 
     @Override

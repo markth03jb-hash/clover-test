@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
  * one is comes from its entity type (Kind).
  */
 public class WildFolk extends Monster {
-    public enum Family { MIRE, STONE, SAND, NIGHT, FROST, HOLLOW }
+    public enum Family { MIRE, STONE, SAND, NIGHT, FROST, HOLLOW, CHOIR }
     public enum Role { GRUNT, CASTER, LEADER, HUNTER }
     public enum Kind {
         BOG_CRAWLER("bog_crawler", Family.MIRE, Role.GRUNT, 26, 5, 0.25, 2, false, 0.95f),
@@ -45,7 +45,11 @@ public class WildFolk extends Monster {
         HOARFROST_JARL("hoarfrost_jarl", Family.FROST, Role.LEADER, 70, 8, 0.24, 8, false, 1.25f),
         HOLLOW_CRAWLER("hollow_crawler", Family.HOLLOW, Role.GRUNT, 24, 5, 0.30, 2, true, 1.0f),
         HOLLOW_SINGER("hollow_singer", Family.HOLLOW, Role.CASTER, 20, 3, 0.25, 0, true, 1.0f),
-        DEEPWARDEN("deepwarden", Family.HOLLOW, Role.LEADER, 80, 8, 0.21, 12, false, 1.3f);
+        DEEPWARDEN("deepwarden", Family.HOLLOW, Role.LEADER, 80, 8, 0.21, 12, false, 1.3f),
+        // the Veiled Choir (ASHFALL Arc IV): light-draining mages who hunt the star-marked - story only, never in the wild
+        CHOIR_VEILER("choir_veiler", Family.CHOIR, Role.GRUNT, 40, 5, 0.27, 2, true, 1.0f),
+        CHOIR_CANTOR("choir_cantor", Family.CHOIR, Role.CASTER, 40, 3, 0.24, 0, true, 1.0f),
+        CHOIR_PRECENTOR("choir_precentor", Family.CHOIR, Role.LEADER, 90, 7, 0.24, 4, false, 1.15f);
 
         public final String id;
         public final Family family;
