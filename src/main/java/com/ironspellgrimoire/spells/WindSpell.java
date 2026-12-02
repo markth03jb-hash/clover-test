@@ -87,7 +87,7 @@ public class WindSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); com.ironspellgrimoire.server.StellarCombos.cast(sp, spellId.getPath()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

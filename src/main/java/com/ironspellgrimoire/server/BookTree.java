@@ -440,6 +440,14 @@ public final class BookTree {
         l.add(k("K2", 3, 6, "g5|s5", "K1", "Calm Air", "While your mana is above half, blows on you land 15% softer."));
         l.add(k("K3", 5, 6, "s5|a5", "K4", "Storm Caller", "Spirit Storm strikes 30% harder."));
         l.add(k("K4", 7, 6, "a5|w3", "K3", "Wind Body", "In Spirit Dive, blows on you land 20% softer."));
+        // Stellar (the book's Stellar Half: these only matter once it is open)
+        l.add(n("t1", 3, 3, "s1", 1, 2, PASSIVE, "Northern Light", "Stellar: one more star out at once (7).", ""));
+        l.add(n("t2", 2, 4, "t1", 1, 2, PASSIVE, "Long Night", "Stellar: your stars shine 5 s longer.", ""));
+        l.add(n("t3", 5, 3, "s1", 1, 2, SKILL, "Swift Step", "Stellar: Star Step's cooldown is 2.5 s and it costs 8 mana.", "star_step"));
+        l.add(n("t4", 3, 5, "t2|t3", 1, 2, PASSIVE, "Heavy Sky", "Stellar: one more star out at once again (8).", ""));
+        l.add(n("t5", 5, 5, "t3|t4", 1, 2, SKILL, "Deep Collapse", "Stellar: Collapse Point strikes 2 harder for every star it takes.", "collapse_point"));
+        l.add(k("K5", 3, 7, "t4|t5", "K6", "Pole Star", "Stellar: a Fixed Star counts as three stars - three lances from it, three stars' weight in a Collapse Point."));
+        l.add(k("K6", 5, 7, "t4|t5", "K5", "Meteor Shower", "Stellar: a Star Lance splits in two where it first strikes, each half at 40%."));
         return l;
     }
 

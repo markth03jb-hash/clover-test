@@ -58,6 +58,17 @@ public final class StarFxClient {
             case 0 -> { if (STARS.size() > 200) STARS.clear(); STARS.put(p.id, new S(p, now)); }
             case 1 -> { S s = STARS.get(p.id); if (s != null) s.dying = now; }
             case 6 -> { S s = STARS.get(p.id); if (s != null) { s.from = s.at(now); s.to = p.d; s.moveAt = now; s.moveEnd = now + p.life; } }
+            case 8 -> {   // Stellar Spirit Dive: star dust shimmering off the wind wings, behind both shoulders
+                ThreadLocalRandom r = ThreadLocalRandom.current();
+                Vec3 look = p.d.lengthSqr() > 1e-4 ? p.d.normalize() : new Vec3(0, 0, 1);
+                Vec3 side = new Vec3(-look.z, 0, look.x).normalize(), back = p.c.subtract(look.scale(0.5));
+                for (int i = 0; i < 6; i++) {
+                    double sd = (i % 2 == 0 ? 1 : -1) * r.nextDouble(0.3, 1.8);
+                    Vec3 at = back.add(side.scale(sd)).add(0, r.nextDouble(-0.3, 0.9) + Math.abs(sd) * 0.25, 0);
+                    DarkSmoke.moteTinted(at, look.scale(-0.04).add(0, r.nextDouble(-0.01, 0.02), 0), (float) r.nextDouble(0.03, 0.06), r.nextInt(14, 26),
+                            1F, r.nextBoolean() ? 0.9F : 0.78F, r.nextBoolean() ? 0.6F : 0.35F, true);
+                }
+            }
             default -> { if (LIVE.size() > 300) LIVE.remove(0); LIVE.add(new L(p, now)); }
         }
     }

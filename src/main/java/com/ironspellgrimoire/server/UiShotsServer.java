@@ -379,7 +379,21 @@ public final class UiShotsServer {
             case "link" -> StarPages.linkedSky(p, 6f);
             case "lance" -> StarPages.starLance(p, 5f);
             case "collapse" -> StarPages.collapsePoint(p, 8f);
+            case "dive" -> {   // Stellar Spirit Dive: up in the air, wings shedding star dust, stars left behind
+                StarPages.testClear(p);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                WindFx.spiritDive(p, 0f);
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(sl, p.getX(), p.getY() + 3, p.getZ(), p.getYRot(), 10f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 4; i++) {   // as if it had flown here: the stars it left behind
+                    final int ii = i;
+                    AstaFx.later(16 + i * 4, () -> Stars.place(sl, p.getUUID(), p.position().add(look.scale(3 + ii * 2.5)).add(new Vec3(-look.z, 0, look.x).scale(ii % 2 == 0 ? 1.5 : -1.5)).add(0, 1 + ii * 0.4, 0), 400, false, 8));
+                }
+            }
             default -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
                 StarPages.testClear(p);
                 for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
                 for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();

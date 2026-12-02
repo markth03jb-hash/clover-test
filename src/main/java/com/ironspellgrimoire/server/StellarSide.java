@@ -92,6 +92,7 @@ public final class StellarSide {
             return;
         }
         FLIP.put(p.getUUID(), now + FLIP_CD);
+        StellarCombos.flipped(p);
         boolean toStellar = !stellar(b);
         setSide(b, toStellar);
         ServerLevel sl = p.serverLevel();

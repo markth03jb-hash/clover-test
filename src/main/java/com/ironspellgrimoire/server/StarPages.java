@@ -111,22 +111,54 @@ public final class StarPages {
         if (stars.isEmpty()) { none(p); return; }
         Vec3 aim = aimPoint(p, 40);
         float dmg = power;
-        for (Stars.Star s : stars) lance(p, sl, s.pos, aim, dmg, "star_lance");
+        boolean pole = SkyTrees.poleStar(p), meteor = SkyTrees.meteorShower(p);
+        for (Stars.Star s : stars) {
+            lance(p, sl, s.pos, aim, dmg, "star_lance", meteor);
+            if (s.big && pole) for (int k = -1; k <= 1; k += 2) lance(p, sl, s.pos, aim.add(rightOf(aim.subtract(s.pos).normalize()).scale(k * 1.2)), dmg, "star_lance", meteor);   // Pole Star
+        }
         sl.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.3f, 1.6f);
     }
 
     /** One lance from a star through the aim point and on (it pierces): each foe on the line is hit once. */
-    static void lance(ServerPlayer p, ServerLevel sl, Vec3 from, Vec3 aim, float dmg, String id) {
+    static void lance(ServerPlayer p, ServerLevel sl, Vec3 from, Vec3 aim, float dmg, String id) { lance(p, sl, from, aim, dmg, id, false); }
+
+    static void lance(ServerPlayer p, ServerLevel sl, Vec3 from, Vec3 aim, float dmg, String id, boolean split) {
         Vec3 dir = aim.subtract(from);
         if (dir.lengthSqr() < 1e-4) dir = p.getLookAngle();
         dir = dir.normalize();
         Vec3 to = clip(sl, p, from, from.add(dir.scale(Math.max(8, from.distanceTo(aim) + 6))));
         Stars.lance(sl, from, to);
         Set<UUID> hit = new HashSet<>();
+        List<LivingEntity> on = new ArrayList<>();
         for (LivingEntity t : enemies(sl, p, new AABB(from, to).inflate(1.2))) {
             if (closestOnSegment(from, to, mid(t)).distanceTo(mid(t)) > 0.9 + t.getBbWidth() * 0.5 || !hit.add(t.getUUID())) continue;
+            on.add(t);
             int when = (int) (from.distanceTo(mid(t)) / 3.5);
             AstaFx.later(when, () -> { if (t.isAlive() && alive(p)) AstaFx.damage(p, t, dmg, id); });
+        }
+        if (split && !on.isEmpty()) {   // Meteor Shower: where it first strikes it splits in two, each at 40%
+            on.sort(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(from)));
+            LivingEntity first = on.get(0);
+            Vec3 at = mid(first), d = dir, rt = rightOf(d);
+            int when = (int) (from.distanceTo(at) / 3.5);
+            AstaFx.later(when, () -> {
+                if (!alive(p)) return;
+                for (int k = -1; k <= 1; k += 2) {
+                    Vec3 aim2 = at.add(d.scale(6)).add(rt.scale(k * 3.0));
+                    lanceFrom(p, sl, at, aim2, dmg * 0.4f, id, first);
+                }
+            });
+        }
+    }
+
+    /** A half-lance thrown off a Meteor Shower split: it skips the foe it split on. */
+    static void lanceFrom(ServerPlayer p, ServerLevel sl, Vec3 from, Vec3 aim, float dmg, String id, LivingEntity skip) {
+        Vec3 dir = aim.subtract(from).normalize();
+        Vec3 to = clip(sl, p, from, from.add(dir.scale(8)));
+        Stars.lance(sl, from, to);
+        for (LivingEntity t : enemies(sl, p, new AABB(from, to).inflate(1.2))) {
+            if (t == skip || closestOnSegment(from, to, mid(t)).distanceTo(mid(t)) > 0.9 + t.getBbWidth() * 0.5) continue;
+            AstaFx.later(1, () -> { if (t.isAlive() && alive(p)) AstaFx.damage(p, t, dmg, id); });
         }
     }
 
@@ -173,6 +205,15 @@ public final class StarPages {
         p.fallDistance = 0;
         Stars.burst(sl, to.add(0, 1, 0), 1.0f);
         sl.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9f, 1.7f);
+        if (SkyTrees.swiftStep(p)) AstaFx.later(1, () -> {   // Swift Step: 2.5 s, 8 mana (7 of its 15 back)
+            try {
+                var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                md.getPlayerCooldowns().addCooldown(com.ironspellgrimoire.registry.AddonSpellRegistry.STAR_STEP.get(), 50);
+                md.getPlayerCooldowns().syncToPlayer(p);
+                float max = (float) p.getAttributeValue(io.redspace.ironsspellbooks.api.registry.AttributeRegistry.MAX_MANA.get());
+                md.setMana(Math.min(max, md.getMana() + 7));
+            } catch (Throwable ignored) {}
+        });
     }
 
     /** The star closest to where you look (smallest angle; any distance). */
@@ -194,15 +235,18 @@ public final class StarPages {
         ServerLevel sl = p.serverLevel();
         Vec3 at = aimPoint(p, 24);
         List<Stars.Star> stars = new ArrayList<>(Stars.of(p.getUUID()));
-        int n = stars.size();
+        int n = 0;
+        boolean pole = SkyTrees.poleStar(p);
+        for (Stars.Star s : stars) n += s.big && pole ? 3 : 1;   // Pole Star: a Fixed Star weighs three
         float dmg = collapseDamage(power, n, SkyTrees.collapseBonus(p));
+        final int count = n;
         for (Stars.Star s : stars) Stars.move(s, at, 14);
         ZenonAI.warnCircle(sl, at, (float) COLLAPSE_R, 14);
         AstaFx.later(14, () -> {
             for (Stars.Star s : stars) Stars.remove(p.getUUID(), s);
             if (!alive(p)) return;
-            Stars.burst(sl, at, 2.0f + n * 0.5f);
-            FxSend.shake(sl, at, 0.5f + n * 0.08f, 8, 24);
+            Stars.burst(sl, at, 2.0f + count * 0.5f);
+            FxSend.shake(sl, at, 0.5f + count * 0.08f, 8, 24);
             for (LivingEntity t : enemies(sl, p, new AABB(at, at).inflate(COLLAPSE_R))) if (mid(t).distanceTo(at) <= COLLAPSE_R + t.getBbWidth() * 0.5) AstaFx.damage(p, t, dmg, "collapse_point");
             sl.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 1.6f);
         });

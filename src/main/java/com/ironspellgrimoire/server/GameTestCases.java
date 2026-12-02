@@ -420,6 +420,7 @@ final class GameTestCases {
         queue.add(new StellarFlipTest());
         queue.add(new StellarChapterTest());
         queue.add(new StarRulesTest());
+        queue.add(new StellarCombosTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1771,6 +1772,45 @@ final class GameTestCases {
                 }
                 return false;
             } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); StarPages.testClear(p); fail(name, String.join("; ", bad)); return true; }
+        }
+    }
+
+    /** Wind + Star: the flip combo, star wind, Gale Constellation, and the Gale Road's Stellar nodes. */
+    static final class StellarCombosTest extends Test {
+        StellarCombosTest() { super("stellar: combos and the Stellar branch"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarCombos.class, StarPages.class, SkyTrees.class, BookTree.class, WindFx.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); StellarCombos.testClear(p); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                ItemStack b = windBook(p, false);
+                // the flip combo: Gale page, flip, Star page within 2 s - once
+                StellarCombos.cast(p, "wind_blade_shower");
+                StellarCombos.flipped(p);
+                if (!StellarCombos.flipCombo(p)) bad.add("Gale page -> flip -> Star page didn't make the combo");
+                if (StellarCombos.flipCombo(p)) bad.add("the combo answered twice");
+                StellarCombos.flipped(p);
+                if (StellarCombos.flipCombo(p)) bad.add("a flip with no Gale page before it made the combo");
+                // star wind: a blade passing a star splits; one far from it doesn't
+                Stars.Star s = Stars.place(sl, p.getUUID(), p.position().add(5, 2, 0), 400, false, 6);
+                if (!StellarCombos.starBlade(p, sl, s.pos.add(0.6, 0, 0), new Vec3(1, 0, 0), null, 10f)) bad.add("a blade through a star didn't split");
+                if (StellarCombos.starBlade(p, sl, s.pos.add(4, 0, 0), new Vec3(1, 0, 0), null, 10f)) bad.add("a blade far from any star split");
+                // Gale Constellation: four stars out
+                if (StellarCombos.galeConstellation(p)) bad.add("Gale Constellation with one star");
+                for (int i = 0; i < 3; i++) Stars.place(sl, p.getUUID(), p.position().add(-i - 2, 2, 0), 400, false, 6);
+                if (!StellarCombos.galeConstellation(p)) bad.add("no Gale Constellation with four stars");
+                // the Stellar branch
+                BookTree.testSet(b, "t1", 1); BookTree.testSet(b, "t4", 1); BookTree.testSet(b, "t2", 1);
+                if (StarPages.max(p) != 8) bad.add("Northern Light + Heavy Sky should allow 8 stars, allow " + StarPages.max(p));
+                if (StarPages.life(p) != 500) bad.add("Long Night should make stars last 25 s, make " + StarPages.life(p));
+                BookTree.testSet(b, "t5", 1);
+                if (Math.abs(StarPages.collapseDamage(8f, 4, SkyTrees.collapseBonus(p)) - (8 + 9 * 4)) > 1e-3) bad.add("Deep Collapse isn't +2 a star");
+            } catch (Throwable x) { bad.add("threw " + x); }
+            StarPages.testClear(p); StellarCombos.testClear(p);
+            if (bad.isEmpty()) pass(name, "flip combo once, star wind splits only near a star, Gale Constellation from 4, Stellar nodes: 8 stars, 25 s, +2 a star");
+            else fail(name, String.join("; ", bad));
+            return true;
         }
     }
 
