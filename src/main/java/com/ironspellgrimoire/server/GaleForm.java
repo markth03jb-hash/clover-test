@@ -85,7 +85,7 @@ public final class GaleForm {
         ServerLevel sl = p.serverLevel();
         Vec3 from = p.position();
         for (LivingEntity t : enemies(sl, p, new AABB(from, from).inflate(3))) {   // the push-gust left behind: no harm, only wind
-            Vec3 away = flat(t.position().subtract(from));
+            Vec3 away = hz(t.position().subtract(from));
             if (away.lengthSqr() > 1e-4 && away.length() <= 3.2) Kit.push(t, away.normalize(), 1.2, 0.35);
         }
         p.setDeltaMovement(d.scale(DODGE).add(0, 0.12, 0));
@@ -130,14 +130,14 @@ public final class GaleForm {
 
     /** The tornado Skybreaker leaves: it pulls foes in (2 every half second), then throws them up (10). */
     static void twister(ServerPlayer p, ServerLevel sl, Vec3 c) {
-        for (int age = 0; age <= TWISTER; age += 2) {
+        for (int age = 0; age <= TWISTER; age++) {
             final int a = age;
             AstaFx.later(a, () -> {
                 WindFx.tornadoPacket(sl, c, 2.4f, 7f, a, Vec3.ZERO);
-                if (!alive(p)) return;
+                if (!alive(p) || (a % 2 != 0 && a != TWISTER)) return;
                 List<LivingEntity> near = enemies(sl, p, new AABB(c, c).inflate(PULL_R, 6, PULL_R));
                 for (LivingEntity t : near) {
-                    Vec3 in = flat(c.subtract(t.position()));
+                    Vec3 in = hz(c.subtract(t.position()));
                     if (in.length() > PULL_R + 0.5) continue;
                     if (a < TWISTER) {
                         if (in.lengthSqr() > 0.25) t.setDeltaMovement(t.getDeltaMovement().scale(0.5).add(in.normalize().scale(0.28)).add(0, 0.05, 0));
@@ -197,4 +197,6 @@ public final class GaleForm {
 
     /** Test hooks. */
     static void testReset(ServerPlayer p) { STATE.remove(p.getUUID()); }
+    /** Flat (y = 0), keeping the length - FxUtil.flat normalizes. */
+    static Vec3 hz(Vec3 v) { return new Vec3(v.x, 0, v.z); }
 }

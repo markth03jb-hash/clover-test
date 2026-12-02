@@ -67,6 +67,13 @@ public final class Stars {
     }
 
     /** Puts one star out (it fades). */
+    /** A star to look at only (not anyone's - nothing can use it): Polar Night's ring. */
+    public static void show(ServerLevel sl, Vec3 at, int life, boolean big) {
+        FxPacket k = pk(0);
+        k.c = at; k.r = big ? 0.9f : 0.45f; k.life = life; k.id = nextId++; k.a0 = big ? 1 : 0;
+        FxSend.sendNear(sl, at, k);
+    }
+
     public static void remove(UUID owner, Star s) {
         List<Star> l = OUT.get(owner);
         if (l != null && l.remove(s)) out(s);

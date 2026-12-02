@@ -149,7 +149,8 @@ public final class StarForm {
             double a = i * Math.PI * 2 / POLAR_STARS;
             Vec3 at = c.add(Math.cos(a) * POLAR_R, 1.6, Math.sin(a) * POLAR_R);
             ring.add(at);
-            AstaFx.later(i, () -> Stars.burst(sl, at, 0.6f));
+            final int ii = i;
+            AstaFx.later(i, () -> { Stars.burst(sl, at, 0.6f); Stars.show(sl, at, 40 + WALL - ii, true); });
         }
         for (int i = 0; i < POLAR_STARS; i++) Stars.line(sl, ring.get(i), ring.get((i + 1) % POLAR_STARS), 0.05f, 40 + WALL);
         AstaFx.later(20, () -> {   // the lances, all inward
@@ -162,7 +163,7 @@ public final class StarForm {
             s.wallC = c; s.wallUntil = sl.getGameTime() + WALL;
             s.inside.clear();
             for (LivingEntity t : enemies(sl, p, new AABB(c, c).inflate(POLAR_R + 6, 8, POLAR_R + 6)))
-                s.inside.put(t.getUUID(), flat(t.position().subtract(c)).length() < POLAR_R);
+                s.inside.put(t.getUUID(), hz(t.position().subtract(c)).length() < POLAR_R);
             FxSend.wall(sl, Fx.GOLD, c.add(0, 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), (float) POLAR_R, (float) POLAR_R + 0.2f, -180, 180, 4f, WALL, 0, 0);
         });
     }
@@ -173,7 +174,7 @@ public final class StarForm {
         if (now > s.wallUntil) { s.wallC = null; s.inside.clear(); return; }
         Vec3 c = s.wallC;
         for (LivingEntity t : enemies(sl, p, new AABB(c, c).inflate(POLAR_R + 4, 8, POLAR_R + 4))) {
-            Vec3 d = flat(t.position().subtract(c));
+            Vec3 d = hz(t.position().subtract(c));
             double r = d.length();
             Boolean in = s.inside.get(t.getUUID());
             if (in == null) { s.inside.put(t.getUUID(), r < POLAR_R); continue; }
@@ -196,7 +197,7 @@ public final class StarForm {
     // ------------------------------------------------------------------ the slow
     /** Inside the shape of the stars (2D, round the stars' middle), or near you with fewer than 3. */
     static boolean caught(ServerPlayer p, List<Stars.Star> stars, Vec3 at) {
-        if (stars.size() < 3) return flat(at.subtract(p.position())).length() <= SLOW_R;
+        if (stars.size() < 3) return hz(at.subtract(p.position())).length() <= SLOW_R;
         List<Vec3> pts = new ArrayList<>();
         Vec3 mid = Vec3.ZERO;
         for (Stars.Star s0 : stars) { pts.add(s0.pos); mid = mid.add(s0.pos); }
@@ -263,4 +264,6 @@ public final class StarForm {
     }
     static void testTick(ServerPlayer p) { S s = STATE.get(p.getUUID()); if (s != null) tick(p, s); }
     static boolean testWall(ServerPlayer p) { S s = STATE.get(p.getUUID()); return s != null && s.wallC != null; }
+    /** Flat (y = 0), keeping the length - FxUtil.flat normalizes. */
+    static Vec3 hz(Vec3 v) { return new Vec3(v.x, 0, v.z); }
 }

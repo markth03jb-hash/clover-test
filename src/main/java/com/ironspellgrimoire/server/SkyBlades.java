@@ -151,15 +151,15 @@ public final class SkyBlades {
         if (f.lengthSqr() < 1e-4) return;
         f = f.normalize();
         Vec3 eye = p.getEyePosition();
-        Vec3 c = eye.add(f.scale(0.8)).add(0, -0.3, 0);
-        Vec3 up = new Vec3(0, 1, 0).add(rightOf(f).scale(0.35)).normalize();
+        Vec3 c = eye.add(f.scale(1.0)).add(0, -0.45, 0);
+        Vec3 up = rightOf(f).add(0, 0.3, 0).normalize();   // the arc lies flat (a little tilted), sweeping out ahead
         FxSend.crescent(sl, Fx.WIND, c, f, up, (float) r * 0.55f, (float) r, 10, 0.55f);
         FxSend.crescent(sl, Fx.SILVER, c.add(0, 0.15, 0), f, up, (float) r * 0.6f, (float) r * 0.95f, 8, 0.6f);
         sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.5f);
         for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(r, 2, r))) {
             if (t == skip) continue;
             Vec3 to = mid(t).subtract(eye);
-            Vec3 tf = flat(to);
+            Vec3 tf = hz(to);
             if (tf.length() > r + t.getBbWidth() * 0.5 || Math.abs(to.y) > 3) continue;
             if (tf.lengthSqr() > 1e-4 && tf.normalize().dot(f) < 0.34) continue;   // a ~140° arc ahead
             AstaFx.damage(p, t, ARC_DMG, "zephyr_edge");
@@ -268,4 +268,6 @@ public final class SkyBlades {
     static void testReset(ServerPlayer p) { STATE.remove(p.getUUID()); STEPPED.remove(p.getUUID()); MARKS.clear(); }
     static int testMarks() { return MARKS.size(); }
     static int testHits(ServerPlayer p) { return st(p).hits; }
+    /** Flat (y = 0), keeping the length - FxUtil.flat normalizes. */
+    static Vec3 hz(Vec3 v) { return new Vec3(v.x, 0, v.z); }
 }
