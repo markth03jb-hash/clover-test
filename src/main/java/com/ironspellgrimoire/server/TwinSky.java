@@ -97,7 +97,7 @@ public final class TwinSky {
         s.halo.clear();
         UUID o = haloOwner(p);
         Stars.clear(o);
-        for (int i = 0; i < HALO; i++) s.halo.add(Stars.place(sl, o, haloAt(p, i, now), TIME + 40, true, 99));
+        for (int i = 0; i < HALO; i++) s.halo.add(Stars.place(sl, o, haloAt(p, i, now), TIME + 40, false, 99));
         if (!p.getAbilities().mayfly) { p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities(); s.gaveFlight = true; }
         setBoth(b);
         if (p.getMainHandItem().getItem() instanceof com.ironspellgrimoire.item.SkyBladeItem)

@@ -55,7 +55,7 @@ public final class StarForm {
         int steps;
         int fullCd; long castAt;
         // Polar Night's wall
-        Vec3 wallC; long wallUntil;
+        Vec3 wallC; long wallUntil; int wallFx = -1;
         final Map<UUID, Boolean> inside = new HashMap<>();
     }
     private static final Map<UUID, S> STATE = new HashMap<>();
@@ -164,7 +164,7 @@ public final class StarForm {
             s.inside.clear();
             for (LivingEntity t : enemies(sl, p, new AABB(c, c).inflate(POLAR_R + 6, 8, POLAR_R + 6)))
                 s.inside.put(t.getUUID(), hz(t.position().subtract(c)).length() < POLAR_R);
-            FxSend.wall(sl, Fx.GOLD, c.add(0, 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), (float) POLAR_R, (float) POLAR_R + 0.2f, -180, 180, 4f, WALL, 0, 0);
+            s.wallFx = FxSend.wall(sl, Fx.GOLD, c.add(0, 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), (float) POLAR_R, (float) POLAR_R + 0.2f, -180, 180, 4f, WALL, 0, 0);
         });
     }
 
@@ -257,6 +257,7 @@ public final class StarForm {
         S s = STATE.remove(p.getUUID());
         if (s == null) return;
         for (Stars.Star h : s.halo) Stars.remove(p.getUUID(), h);
+        if (s.wallFx >= 0) FxSend.kill(p.serverLevel(), s.wallFx, p.position());
         sendForm(p, 0);
         var k = new com.ironspellgrimoire.network.FxPacket();   // and the night lifts
         k.shape = Stars.SHAPE; k.h = 11; k.c = p.position(); k.life = 0;
