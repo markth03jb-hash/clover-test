@@ -270,8 +270,9 @@ public final class TwinSky {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent e) {
         if (!(e.getEntity() instanceof com.ironspellgrimoire.entity.StarDouble d) || !d.getPersistentData().getBoolean(TRIAL) || d.owner() == null) return;
-        if (!(d.level() instanceof ServerLevel sl) || !(sl.getServer().getPlayerList().getPlayer(d.owner()) instanceof ServerPlayer p)) return;
-        won(p);
+        if (!(d.level() instanceof ServerLevel sl)) return;
+        ServerPlayer p = sl.getServer().getPlayerList().getPlayer(d.owner());
+        if (p != null) won(p);
     }
 
     static void won(ServerPlayer p) {

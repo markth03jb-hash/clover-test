@@ -99,9 +99,12 @@ public final class GaleForm {
     // ------------------------------------------------------------------ Skybreaker
     /** Spirit Dive cast again in the form. */
     public static void skybreaker(ServerPlayer p) {
-        ServerLevel sl = p.serverLevel();
         Vec3 eye = p.getEyePosition();
-        Vec3 aim = clip(sl, p, eye, eye.add(p.getLookAngle().scale(SKY_REACH)));
+        skybreaker(p, clip(p.serverLevel(), p, eye, eye.add(p.getLookAngle().scale(SKY_REACH))));
+    }
+
+    static void skybreaker(ServerPlayer p, Vec3 aim) {
+        ServerLevel sl = p.serverLevel();
         Vec3 land = ZenonAI.ground(sl, aim);
         final Vec3 end = land;
         Vec3 start = p.position();

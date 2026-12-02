@@ -500,9 +500,9 @@ public final class UiShotsServer {
                 var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
                 Vec3 at = p.position().add(look.scale(9));
                 if (h != null) { h.moveTo(at.x, p.getY() - 1.5, at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h); }
-                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
-                GaleForm.skybreaker(p);
-                AstaFx.later(14, () -> { p.teleportTo(sl, at.x - look.x * 7, at.y + 1, at.z - look.z * 7, p.getYRot(), 15f); });
+                Vec3 land = new Vec3(at.x, p.getY() - 1.5, at.z);
+                GaleForm.skybreaker(p, land);
+                AstaFx.later(14, () -> p.teleportTo(sl, land.x - look.x * 8, land.y + 1, land.z - look.z * 8, p.getYRot(), 20f));
             }
             case "arc" -> {
                 WindFx.testEndDive(p);
