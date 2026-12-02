@@ -181,7 +181,7 @@ public final class StarBrand {
                         double a = k * Math.PI / 5 + ss;
                         FxSend.spike(sl, Fx.SILVER, land.add(Math.cos(a) * CRATER * 0.8, 0, Math.sin(a) * CRATER * 0.8), new Vec3(0, 1, 0), 1.2f, 0.18f, 14, 2, com.ironspellgrimoire.network.FxPacket.GROUND);
                     }
-                    FxSend.ring(sl, Fx.GOLD, land.add(0, 0.1, 0), CRATER - 0.3f, (float) CRATER, 0.3f, 18);
+                    FxSend.ring(sl, Fx.GOLD, land.add(0, 0.1, 0), (float) CRATER - 0.3f, (float) CRATER, 0.3f, 18);
                     if (!alive(p)) return;
                     for (LivingEntity t : enemies(sl, p, new AABB(land, land).inflate(CRATER, 3, CRATER)))
                         if (t.position().distanceTo(land) <= CRATER + 0.5) { t.invulnerableTime = 0; hit(p, t, FIRE_DMG); }
