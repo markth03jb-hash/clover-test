@@ -250,6 +250,7 @@ public final class UiShotsServer {
             case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;
+                p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
                 StoryArc4.toChapter(p.server, pt, 2);
                 pt.step = 9;   // no waves of its own while the picture is taken
                 var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 0, 12);

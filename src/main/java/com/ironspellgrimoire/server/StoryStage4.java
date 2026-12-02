@@ -46,10 +46,10 @@ public final class StoryStage4 {
         for (int y = 0; y < 4; y++) set(sl, ox, Y + y, oz, st(Blocks.SPRUCE_FENCE));
         set(sl, ox, Y + 4, oz, st(Blocks.LANTERN));
         // the star scorches: five-pointed burns of white ash and calcite, a cold fire at each heart
-        for (int[] s : SCORCHES) starScorch(sl, ox + s[0], oz + s[1], 6, rnd);
+        for (int[] s : SCORCHES) starScorch(sl, ox + s[0], oz + s[1], 9, rnd);
         for (int i = 0; i < 7; i++) {   // smaller ones through the village, where the light came down
             double a = rnd.nextDouble() * Math.PI * 2, rr = 8 + rnd.nextDouble() * 22;
-            starScorch(sl, ox + (int) (Math.cos(a) * rr), oz + (int) (Math.sin(a) * rr), 2 + rnd.nextInt(2), rnd);
+            starScorch(sl, ox + (int) (Math.cos(a) * rr), oz + (int) (Math.sin(a) * rr), 4 + rnd.nextInt(2), rnd);
         }
         // a field fence and some hay, so it still reads as a farm
         for (int dx = 18; dx <= 30; dx++) { set(sl, ox + dx, Y, oz + 6, st(Blocks.OAK_FENCE)); set(sl, ox - dx, Y, oz + 6, st(Blocks.OAK_FENCE)); }
@@ -62,8 +62,10 @@ public final class StoryStage4 {
             double r = Math.sqrt(dx * dx + dz * dz);
             if (r > R + 0.3) continue;
             double a = Math.atan2(dz, dx);
-            double arm = 0.5 + 0.5 * Math.cos(5 * a);   // 1 on an arm, 0 between
-            double reach = R * (0.38 + 0.62 * Math.pow(arm, 2.2));
+            double ph = ((a + Math.PI / 2) / (Math.PI * 2 / 5)) % 1.0;
+            if (ph < 0) ph += 1;
+            double arm = Math.abs(ph - 0.5) * 2;   // 1 on an arm's tip line, 0 halfway between two arms: sharp points
+            double reach = R * (0.36 + 0.64 * arm * arm);
             if (r > reach) continue;
             set(sl, cx + dx, Y - 1, cz + dz, r > reach - 1.1 ? st(Blocks.CALCITE) : rnd.nextInt(3) == 0 ? st(Blocks.WHITE_CONCRETE_POWDER) : st(Blocks.SNOW_BLOCK));
         }
