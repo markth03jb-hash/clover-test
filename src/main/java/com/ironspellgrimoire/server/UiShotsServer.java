@@ -404,6 +404,44 @@ public final class UiShotsServer {
         }
     }
 
+    /** Star Form (batch 2): the form, Polar Night, the Meridian Spike's mark and spear. */
+    public static void starForm(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b != null && StellarSide.isWind(b)) { StellarSide.testOpen(b, true); StellarSide.setSide(b, true); }
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                StarForm.testReset(p); StarPages.testClear(p);
+                StarForm.crown(p, 0f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 3; i++) {   // three husks in front, for the ring and the lances
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                    if (h == null) continue;
+                    Vec3 at = p.position().add(look.scale(4 + i * 2)).add(new Vec3(-look.z, 0, look.x).scale((i - 1) * 3));
+                    h.moveTo(at.x, p.getY(), at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h);
+                }
+            }
+            case "polar" -> StarForm.crown(p, 0f);
+            case "meridian" -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.MERIDIAN_SPIKE.get()));
+                p.getCooldowns().removeCooldown(AddonItemRegistry.MERIDIAN_SPIKE.get());
+                faceForward(p);
+                for (var h : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(16), x -> x.getPersistentData().getBoolean("isg_hands"))) SkyBlades.meridianHit(p, h);
+                AstaFx.later(6, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.spear(p); });
+            }
+            default -> {
+                StarForm.testReset(p); StarPages.testClear(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
     /** Gale Form (batch 1): the form from behind, Skybreaker's tornado, the Zephyr Edge's wind arc. */
     public static void gale(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();

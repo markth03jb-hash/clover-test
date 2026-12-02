@@ -202,12 +202,19 @@ def page_icon(kind):
             a = i * math.pi / 3 + 0.3
             img = glow_star(img, 128 + math.cos(a) * 100, 128 + math.sin(a) * 100, 12); d = ImageDraw.Draw(img)
         img = glow_star(img, 128, 128, 56)
+    elif kind == "stellar_crown":   # Star Form: a halo of six stars round a crowned head of light
+        d.ellipse((34, 70, 222, 150), outline=(150, 190, 255), width=5)
+        d.polygon([(70, 200), (70, 140), (98, 170), (128, 118), (158, 170), (186, 140), (186, 200)], fill=(230, 190, 90), outline=GOLD)
+        for i in range(6):
+            a = i * math.pi / 3 + 0.25
+            img = glow_star(img, 128 + math.cos(a) * 94, 110 + math.sin(a) * 40, 16); d = ImageDraw.Draw(img)
+        img = glow_star(img, 128, 112, 26)
     d = ImageDraw.Draw(img)
     d.rectangle((2, 2, S - 3, S - 3), outline=GOLD, width=8)
     return img.resize((64, 64), Image.LANCZOS)
 
 
-PAGES = ["star_seed", "fixed_star", "star_lance", "linked_sky", "star_step", "collapse_point"]
+PAGES = ["star_seed", "fixed_star", "star_lance", "linked_sky", "star_step", "collapse_point", "stellar_crown"]
 
 
 # ------------------------------------------------------------------ previews

@@ -47,7 +47,7 @@ public final class SkyTrees {
 
     static final Set<String> WIND_PAGES = Set.of("wind_blade_shower", "sylphs_breath", "gale_white_bow", "tornado_fang", "hushed_dance", "spirit_of_zephyr",
             "spirit_of_boreas", "spirit_of_euros", "spirit_dive", "spirit_storm",
-            "star_seed", "fixed_star", "star_lance", "linked_sky", "star_step", "collapse_point");   // (the Stellar Half's pages are this book's too)
+            "star_seed", "fixed_star", "star_lance", "linked_sky", "star_step", "collapse_point", "stellar_crown");   // (the Stellar Half's pages are this book's too)
     static final Set<String> DAY = Set.of("hearth_star", "call_dayreaver", "noonwave", "haughty_flare"), NIGHT = Set.of("lamplight", "warm_hands", "last_coal");
 
     static final UUID TAIL = UUID.fromString("5c7e0000-0000-4000-8000-000000000001"), CUT = UUID.fromString("5c7e0000-0000-4000-8000-000000000002"),
@@ -70,6 +70,8 @@ public final class SkyTrees {
     /** More stars out at once. */
     static int extraStars(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND ? r(p, "t1") + r(p, "t4") : 0; }   // Northern Light, Heavy Sky
     /** Longer-lived stars (ticks): Long Night. */
+    static int extraHalo(ServerPlayer p) { return 0; }        // Star Form upgrades (batch 3)
+    static int extraCrownTime(ServerPlayer p) { return 0; }
     static int extraStarLife(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t2") > 0 ? 100 : 0; }
     /** Collapse Point: more for each star (Deep Collapse). */
     static float collapseBonus(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t5") > 0 ? 2f : 0f; }

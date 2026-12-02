@@ -156,7 +156,8 @@ public class AddonSpellRegistry {
     public static final RegistryObject<AbstractSpell> COLLAPSE_POINT = registerSpell(new WindSpell("collapse_point", 60, 120, 8, WindSpell.anim("iron_spell_grimoire:wind_spirit_storm"), com.ironspellgrimoire.server.StarPages::collapsePoint));
 
     /** The six Star pages, the order they fill the book's Stellar side. */
-    public static final List<RegistryObject<AbstractSpell>> STELLAR_SPELLS = List.of(STAR_SEED, FIXED_STAR, STAR_LANCE, LINKED_SKY, STAR_STEP, COLLAPSE_POINT);
+    public static final RegistryObject<AbstractSpell> STELLAR_CROWN = registerSpell(new WindSpell("stellar_crown", 90, 100, 0, WindSpell.anim("iron_spell_grimoire:wind_spirit_dive"), com.ironspellgrimoire.server.StarForm::crown));
+    public static final List<RegistryObject<AbstractSpell>> STELLAR_SPELLS = List.of(STAR_SEED, FIXED_STAR, STAR_LANCE, LINKED_SKY, STAR_STEP, COLLAPSE_POINT, STELLAR_CROWN);
 
     // ------------------------------------------------------------------ Mercury Grimoire (Nozel Silva's Mercury Magic)
     //                                                                                id                          cd mana power  animation

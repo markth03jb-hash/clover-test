@@ -423,6 +423,8 @@ final class GameTestCases {
         queue.add(new StellarCombosTest());
         queue.add(new GaleFormTest());
         queue.add(new ZephyrEdgeTest());
+        queue.add(new StarFormTest());
+        queue.add(new MeridianSpikeTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1793,6 +1795,96 @@ final class GameTestCases {
                     front.discard(); back.discard();
                     SkyBlades.testReset(p);
                     if (bad.isEmpty()) pass(name, "wheel call/dismiss, arc ahead not behind, +25% once in 1 s, +1 reach, third hit lifts");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Star Form: the halo (6 of your stars), the slow's shape, Polar Night (once; the wall holds), the form ends with its halo. */
+    static final class StarFormTest extends Test {
+        StarFormTest() { super("star form: halo, slow, Polar Night, ends with the halo"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StarForm.class, Stars.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); StarForm.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                if (t == 1) {
+                    StarForm.crown(p, 0f);
+                    if (!StarForm.in(p)) bad.add("Stellar Crown didn't open the form");
+                    if (StarForm.halo(p).size() != 6 || Stars.count(p.getUUID()) != 6) bad.add("the halo should be 6 placed stars, was " + StarForm.halo(p).size() + " / " + Stars.count(p.getUUID()));
+                    List<Stars.Star> two = Stars.of(p.getUUID()).subList(0, 2);
+                    if (!StarForm.caught(p, two, p.position().add(3, 0, 0)) || StarForm.caught(p, two, p.position().add(5, 0, 0))) bad.add("with fewer than 3 stars the slow should reach 4 blocks");
+                    List<Stars.Star> all = Stars.of(p.getUUID());
+                    if (!StarForm.caught(p, all, p.position().add(0.5, 0, 0.3)) || StarForm.caught(p, all, p.position().add(6, 0, 0))) bad.add("the slow doesn't follow the stars' shape");
+                    h = EntityType.HUSK.create(sl());
+                    h.moveTo(home.x + 5, home.y, home.z, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    StarForm.crown(p, 0f);   // Polar Night
+                }
+                if (t == 36) {
+                    if (!StarForm.testWall(p)) bad.add("Polar Night's wall didn't stand");
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("Polar Night's lances missed the husk inside");
+                    h.setHealth(h.getMaxHealth());
+                    h.teleportTo(home.x + 10.4, home.y, home.z);
+                    StarForm.testTick(p);
+                    if (h.position().subtract(home).horizontalDistance() > StarForm.POLAR_R - 0.3) bad.add("the wall let the husk out (" + h.position().subtract(home).horizontalDistance() + ")");
+                    long before = Stars.count(p.getUUID());
+                    StarForm.crown(p, 0f);
+                    if (StarForm.testWall(p) && Stars.count(p.getUUID()) != before) bad.add("a second Polar Night in the same form");
+                    Stars.clear(p.getUUID());
+                    StarForm.testTick(p);
+                    if (StarForm.in(p)) bad.add("the form outlived its halo");
+                    h.discard();
+                    StarForm.testReset(p); StarPages.testClear(p);
+                    if (bad.isEmpty()) pass(name, "halo of 6 placed stars, slow in their shape / 4 blocks, Polar Night lances + holds its wall once, ends with the halo");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { StarForm.testReset(p); if (h != null) h.discard(); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Meridian Spike: marks a foe with a star, x1.5 after Star Step, the charged spear, and the swap on a flip. */
+    static final class MeridianSpikeTest extends Test {
+        MeridianSpikeTest() { super("meridian spike: mark, step bonus, spear, flip swap"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyBlades.class, com.ironspellgrimoire.item.SkyBladeItem.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h, far;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); SkyBlades.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    p.getInventory().setItem(p.getInventory().selected, new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_SPIKE.get()));
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 2, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    SkyBlades.meridianHit(p, h);
+                    if (Stars.count(p.getUUID()) != 1 || SkyBlades.testMarks() != 1) bad.add("the hit didn't mark the foe with a star");
+                    h.invulnerableTime = 0;
+                    float a0 = h.getHealth(); h.hurt(p.damageSources().playerAttack(p), 4f); float plain = a0 - h.getHealth();
+                    h.invulnerableTime = 0; h.setHealth(h.getMaxHealth());
+                    SkyBlades.stepped(p);
+                    float b0 = h.getHealth(); h.hurt(p.damageSources().playerAttack(p), 4f); float boosted = b0 - h.getHealth();
+                    if (plain <= 0 || Math.abs(boosted - plain * SkyBlades.STEP_MULT) > 0.3f) bad.add("after Star Step: " + boosted + " vs " + plain + " plain (want x1.5)");
+                    h.invulnerableTime = 0; h.setHealth(h.getMaxHealth());
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    far = EntityType.HUSK.create(sl()); far.moveTo(home.x, home.y, home.z + 12, 0, 0); far.setNoAi(true); sl().addFreshEntity(far);
+                    SkyBlades.spear(p);
+                    if (!p.getCooldowns().isOnCooldown(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_SPIKE.get())) bad.add("the spear put no 3 s cooldown on");
+                }
+                if (t == 10) {
+                    if (far.getHealth() >= far.getMaxHealth()) bad.add("the spear didn't reach the husk 12 blocks out");
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("the spear didn't pierce through the near husk");
+                    SkyBlades.flipped(p, false);
+                    if (!SkyBlades.zephyr(p)) bad.add("turning to the Gale side didn't swap it for the Zephyr Edge");
+                    SkyBlades.flipped(p, true);
+                    if (!SkyBlades.meridian(p)) bad.add("turning back didn't bring the Meridian Spike");
+                    p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                    h.discard(); far.discard(); StarPages.testClear(p); SkyBlades.testReset(p);
+                    if (bad.isEmpty()) pass(name, "star mark on hit, x1.5 after Star Step, 20-block piercing spear + 3 s, swaps on a flip");
                     else fail(name, String.join("; ", bad));
                     return true;
                 }

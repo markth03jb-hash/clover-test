@@ -6,7 +6,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -31,6 +36,22 @@ public class SkyBladeItem extends SwordItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
         if (!selected && !level.isClientSide) stack.setCount(0);
+    }
+
+    // the Meridian Spike's charged right-click: hold 0.6 s, let go - a spear of starlight (server/SkyBlades.spear)
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+        ItemStack st = p.getItemInHand(hand);
+        if (!"meridian_spike".equals(key) || hand != InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(st);
+        p.startUsingItem(hand);
+        return InteractionResultHolder.consume(st);
+    }
+    @Override public int getUseDuration(ItemStack st) { return "meridian_spike".equals(key) ? 72000 : 0; }
+    @Override public UseAnim getUseAnimation(ItemStack st) { return "meridian_spike".equals(key) ? UseAnim.SPEAR : UseAnim.NONE; }
+    @Override
+    public void releaseUsing(ItemStack st, Level level, LivingEntity e, int left) {
+        if (level.isClientSide || !(e instanceof net.minecraft.server.level.ServerPlayer p)) return;
+        if (getUseDuration(st) - left >= com.ironspellgrimoire.server.SkyBlades.SPEAR_CHARGE) com.ironspellgrimoire.server.SkyBlades.spear(p);
     }
 
     @Override public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) { entity.discard(); return true; }

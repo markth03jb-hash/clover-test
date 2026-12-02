@@ -48,6 +48,7 @@ public final class StarFxClient {
 
     private static final Map<Integer, S> STARS = new HashMap<>();
     private static final List<L> LIVE = new ArrayList<>();
+    private static final Map<Integer, Double> FORM = new HashMap<>();   // Star Form: player id -> until
     private static long lastEmit = Long.MIN_VALUE;
 
     public static void spawn(FxPacket p) {
@@ -69,6 +70,8 @@ public final class StarFxClient {
                             1F, r.nextBoolean() ? 0.9F : 0.78F, r.nextBoolean() ? 0.6F : 0.35F, true);
                 }
             }
+            case 10 -> { if (p.life > 0) FORM.put(p.id, now + p.life); else FORM.remove(p.id); }   // Star Form on a player
+            case 11 -> PolarNightClient.start(p.c, p.life);   // Polar Night: the sky darkens
             default -> { if (LIVE.size() > 300) LIVE.remove(0); LIVE.add(new L(p, now)); }
         }
     }
@@ -86,6 +89,12 @@ public final class StarFxClient {
                 double ang = t * 0.06 + i * TAU / 3;
                 star(m, cam, c.add(Math.cos(ang) * 0.95, Math.sin(t * 0.05 + i * 2) * 0.35, Math.sin(ang) * 0.95), 0.12, 0.95F, t, d.getId() * 3 + i, false);
             }
+        }
+        for (Iterator<Map.Entry<Integer, Double>> it = FORM.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Integer, Double> en = it.next();
+            if (t > en.getValue()) { it.remove(); continue; }
+            if (mc.level.getEntity(en.getKey()) instanceof net.minecraft.world.entity.player.Player pl
+                    && !(pl == mc.player && mc.options.getCameraType().isFirstPerson())) starForm(m, cam, pl, pt, t);
         }
         if (STARS.isEmpty() && LIVE.isEmpty()) return;
         boolean emit = (long) now != lastEmit;
@@ -153,6 +162,40 @@ public final class StarFxClient {
                     GravityFxClient.gseg(m, cam, p.c.add(0, 1, 0), p.d.add(0, 1, 0), 0.08, a * 0.8F, a, CORE);
                 }
                 default -> {}
+            }
+        }
+    }
+
+    /**
+     * Star Form's own look (the halo is the stars themselves): a gold circlet floating over the head with five small
+     * stars on it, and a mantle of night falling from the shoulders - pale-blue lines sown with twinkling points.
+     */
+    static void starForm(Matrix4f m, Vec3 cam, net.minecraft.world.entity.player.Player p, float pt, double t) {
+        Vec3 base = p.getPosition(pt);
+        double h = p.getBbHeight();
+        double by = Math.toRadians(Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot));
+        Vec3 fw = new Vec3(-Math.sin(by), 0, Math.cos(by)), lf = new Vec3(Math.cos(by), 0, Math.sin(by));
+        Vec3 crown = base.add(0, h + 0.38 + Math.sin(t * 0.08) * 0.03, 0);
+        Vec3 prev = null;
+        for (int k = 0; k <= 20; k++) {
+            double a = TAU * k / 20;
+            Vec3 q = crown.add(fw.scale(Math.cos(a) * 0.32)).add(lf.scale(Math.sin(a) * 0.32));
+            if (prev != null) GravityFxClient.gseg(m, cam, prev, q, 0.03, 0.9F, 0.9F, GOLD);
+            prev = q;
+        }
+        for (int k = 0; k < 5; k++) {
+            double a = TAU * k / 5 + t * 0.03;
+            star(m, cam, crown.add(fw.scale(Math.cos(a) * 0.32)).add(lf.scale(Math.sin(a) * 0.32)).add(0, 0.08, 0), 0.07, 0.95F, t, p.getId() * 5 + k, false);
+        }
+        for (int r = -3; r <= 3; r++) {   // the mantle of night
+            Vec3 top = base.add(0, h * 0.8, 0).add(lf.scale(r * 0.08)).subtract(fw.scale(0.17));
+            Vec3 last = top;
+            for (int k = 1; k <= 6; k++) {
+                double s = k / 6.0, wave = Math.sin(t * 0.18 - k * 0.8 + r) * 0.05 * s;
+                Vec3 q = top.add(0, -h * 0.7 * s, 0).subtract(fw.scale(0.05 + s * s * 0.3)).add(lf.scale(r * 0.035 * s + wave));
+                GravityFxClient.gseg(m, cam, last, q, 0.03, 0.3F, 0.3F, SKY);
+                if ((k + r) % 3 == 0) GravityFxClient.gglow(m, cam, q, 0.05, 0.6F + 0.4F * (float) Math.sin(t * 0.3 + k * 2 + r), PALE);
+                last = q;
             }
         }
     }

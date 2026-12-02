@@ -42,7 +42,7 @@ public final class StellarCombos {
         if (SkyTrees.WIND_PAGES.contains(id) && !isStar(id)) last(p)[0] = p.level().getGameTime();
     }
 
-    static boolean isStar(String id) { return id.startsWith("star_") || id.equals("fixed_star") || id.equals("linked_sky") || id.equals("collapse_point"); }
+    static boolean isStar(String id) { return id.startsWith("star_") || id.equals("fixed_star") || id.equals("linked_sky") || id.equals("collapse_point") || id.equals("stellar_crown"); }
 
     /** The book was turned over (StellarSide). */
     static void flipped(ServerPlayer p) { last(p)[1] = p.level().getGameTime(); }

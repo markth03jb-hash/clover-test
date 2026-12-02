@@ -46,13 +46,30 @@ public final class SkyBlades {
 
     static boolean holding(ServerPlayer p, Item it) { return p.getMainHandItem().is(it); }
     public static boolean zephyr(ServerPlayer p) { return holding(p, AddonItemRegistry.ZEPHYR_EDGE.get()); }
+    public static boolean meridian(ServerPlayer p) { return holding(p, AddonItemRegistry.MERIDIAN_SPIKE.get()); }
+    static boolean anyBlade(ServerPlayer p) { return p.getMainHandItem().getItem() instanceof com.ironspellgrimoire.item.SkyBladeItem; }
+
+    /** The blade of the side the book is on: Zephyr Edge (Gale) or Meridian Spike (Stellar). */
+    static Item sideBlade(ServerPlayer p) {
+        ItemStack b = StellarSide.book(p);
+        return b != null && StellarSide.stellar(b) ? AddonItemRegistry.MERIDIAN_SPIKE.get() : AddonItemRegistry.ZEPHYR_EDGE.get();
+    }
+
+    /** The book was turned over: a sky blade in hand turns into the other side's. */
+    static void flipped(ServerPlayer p, boolean toStellar) {
+        if (!holding(p, AddonItemRegistry.ZEPHYR_EDGE.get()) && !holding(p, AddonItemRegistry.MERIDIAN_SPIKE.get())) return;
+        p.getInventory().setItem(p.getInventory().selected, new ItemStack(toStellar ? AddonItemRegistry.MERIDIAN_SPIKE.get() : AddonItemRegistry.ZEPHYR_EDGE.get()));
+        Vec3 hand = p.getEyePosition().add(p.getLookAngle().scale(0.6)).add(0, -0.4, 0);
+        if (toStellar) Stars.burst(p.serverLevel(), hand, 0.7f);
+        else FxSend.ring(p.serverLevel(), Fx.WIND, hand, 1.2f, 0.2f, 0.05f, 8);
+    }
 
     // ------------------------------------------------------------------ the wheel: call the sword / let it go
     /** G wheel slot 5. In hand already: it fades. Else what's in your hand is put away and the sword takes its place. */
     static boolean call(ServerPlayer p) {
-        Item it = AddonItemRegistry.ZEPHYR_EDGE.get();
+        Item it = sideBlade(p);
         ServerLevel sl = p.serverLevel();
-        if (holding(p, it)) {
+        if (anyBlade(p)) {
             p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
             FxSend.ring(sl, Fx.WIND, p.position().add(0, 1, 0), 0.3f, 1.4f, 0.05f, 8);
             sl.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.4f, 2f);
@@ -83,7 +100,9 @@ public final class SkyBlades {
     /** A full swing that struck something. */
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !zephyr(p) || p.getAttackStrengthScale(0.5f) < 0.9f) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(0.5f) < 0.9f) return;
+        if (meridian(p)) { if (e.getTarget() instanceof LivingEntity l) meridianHit(p, l); return; }
+        if (!zephyr(p)) return;
         hit(p, e.getTarget() instanceof LivingEntity l ? l : null);
     }
 
@@ -108,6 +127,12 @@ public final class SkyBlades {
 
     /** A swing at the air (client sends BookTree action 6 when the swing is full). */
     public static void airSwing(ServerPlayer p) {
+        if (meridian(p)) {
+            if (p.level().getGameTime() - st(p).lastArc < p.getCurrentItemAttackStrengthDelay() * 0.9f) return;
+            st(p).lastArc = p.level().getGameTime();
+            haloLance(p, null);
+            return;
+        }
         if (!zephyr(p)) return;
         if (p.level().getGameTime() - st(p).lastArc < p.getCurrentItemAttackStrengthDelay() * 0.9f) return;   // not a full swing yet
         swing(p, null);
@@ -151,13 +176,88 @@ public final class SkyBlades {
         return EMPOWER;
     }
 
+    // ------------------------------------------------------------------ the Meridian Spike
+    public static final int MARK = 200, SPEAR_CHARGE = 12, SPEAR_CD = 60, STEP_WINDOW = 40;
+    public static final float SPEAR_DMG = 8f, HALO_LANCE = 5f, STEP_MULT = 1.5f;
+    public static final double SPEAR_RANGE = 20;
+    private static final Map<Stars.Star, LivingEntity> MARKS = new HashMap<>();
+    private static final Map<UUID, Long> STEPPED = new HashMap<>();
+
+    /** A Meridian hit: the foe wears one of your stars for 10 s (a placed star like any other); in Star Form a halo star lances too. */
+    static void meridianHit(ServerPlayer p, LivingEntity t) {
+        ServerLevel sl = p.serverLevel();
+        MARKS.values().removeIf(x -> x == t);
+        Stars.Star s = Stars.place(sl, p.getUUID(), markAt(t), MARK, false, StarPages.max(p));
+        MARKS.put(s, t);
+        haloLance(p, t);
+        st(p).lastArc = sl.getGameTime();
+    }
+
+    static Vec3 markAt(LivingEntity t) { return t.position().add(0, t.getBbHeight() + 0.6, 0); }
+
+    /** Star Form: each swing, a lance (5) from a halo star at the foe - or where you look. */
+    static void haloLance(ServerPlayer p, LivingEntity t) {
+        if (!StarForm.in(p)) return;
+        var h = StarForm.halo(p);
+        if (h.isEmpty()) return;
+        Stars.Star from = h.get((int) (p.level().getGameTime() % h.size()));
+        Vec3 aim = t != null ? mid(t) : p.getEyePosition().add(p.getLookAngle().scale(16));
+        StarPages.lance(p, p.serverLevel(), from.pos, aim, HALO_LANCE, "stellar_crown");
+    }
+
+    /** Star Step landed (StarPages): the next Meridian swing within 2 s does x1.5. */
+    static void stepped(ServerPlayer p) { STEPPED.put(p.getUUID(), p.level().getGameTime()); }
+
+    @SubscribeEvent
+    public static void onHurt(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        if (!(e.getSource().getEntity() instanceof ServerPlayer p) || e.getSource().getDirectEntity() != p || !meridian(p)) return;
+        Long at = STEPPED.remove(p.getUUID());
+        if (at != null && p.level().getGameTime() - at <= STEP_WINDOW) {
+            e.setAmount(e.getAmount() * STEP_MULT);
+            Stars.burst(p.serverLevel(), mid(e.getEntity()), 1.0f);
+        }
+    }
+
+    /** The charged right-click (0.6 s): a spear of starlight through everything for 20 blocks (8). 3 s between. */
+    public static void spear(ServerPlayer p) {
+        ServerLevel sl = p.serverLevel();
+        Vec3 eye = p.getEyePosition();
+        Vec3 to = clip(sl, p, eye, eye.add(p.getLookAngle().scale(SPEAR_RANGE)));
+        Vec3 from = eye.add(p.getLookAngle().scale(0.6)).add(0, -0.2, 0);
+        Stars.lance(sl, from, to);
+        Stars.burst(sl, from, 0.6f);
+        for (LivingEntity t : enemies(sl, p, new AABB(from, to).inflate(1.2))) {
+            if (closestOnSegment(from, to, mid(t)).distanceTo(mid(t)) > 0.9 + t.getBbWidth() * 0.5) continue;
+            int when = (int) (from.distanceTo(mid(t)) / 4);
+            AstaFx.later(when, () -> { if (t.isAlive() && alive(p)) AstaFx.damage(p, t, SPEAR_DMG, "meridian_spike"); });
+        }
+        sl.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1f, 1.4f);
+        sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2f, 1.6f);
+        p.getCooldowns().addCooldown(AddonItemRegistry.MERIDIAN_SPIKE.get(), SPEAR_CD);
+    }
+
+    /** The marks follow their foes, and go when the foe or the star does. */
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || MARKS.isEmpty()) return;
+        var it = MARKS.entrySet().iterator();
+        while (it.hasNext()) {
+            var en = it.next();
+            Stars.Star s = en.getKey();
+            LivingEntity t = en.getValue();
+            long now = s.level().getGameTime();
+            if (now > s.until || !t.isAlive() || t.isRemoved()) { it.remove(); continue; }
+            if (now % 3 == 0 && markAt(t).distanceToSqr(s.pos) > 0.04) Stars.move(s, markAt(t), 3);
+        }
+    }
+
     // ------------------------------------------------------------------ reach
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 5 != 0) return;
         AttributeInstance a = p.getAttribute(ForgeMod.ENTITY_REACH.get());
         if (a == null) return;
-        double want = zephyr(p) ? (GaleForm.in(p) ? 2 : 1) : 0;
+        double want = zephyr(p) ? (GaleForm.in(p) ? 2 : 1) : 0;   // (the Meridian Spike: no extra reach)
         AttributeModifier m = a.getModifier(REACH);
         if (m != null && m.getAmount() == want) return;
         if (m != null) a.removeModifier(REACH);
@@ -165,6 +265,7 @@ public final class SkyBlades {
     }
 
     /** Test hooks. */
-    static void testReset(ServerPlayer p) { STATE.remove(p.getUUID()); }
+    static void testReset(ServerPlayer p) { STATE.remove(p.getUUID()); STEPPED.remove(p.getUUID()); MARKS.clear(); }
+    static int testMarks() { return MARKS.size(); }
     static int testHits(ServerPlayer p) { return st(p).hits; }
 }

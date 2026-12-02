@@ -95,6 +95,7 @@ public final class StellarSide {
         StellarCombos.flipped(p);
         boolean toStellar = !stellar(b);
         setSide(b, toStellar);
+        SkyBlades.flipped(p, toStellar);
         ServerLevel sl = p.serverLevel();
         Vec3 c = p.position().add(0, 1.1, 0);
         if (toStellar) {

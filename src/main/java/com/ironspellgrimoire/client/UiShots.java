@@ -225,6 +225,10 @@ public final class UiShots {
         steps.add(new Step("gale_sky", () -> onServer(p -> UiShotsServer.gale(p, "sky")), 40, true));
         steps.add(new Step("gale_arc", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.gale(p, "arc")); }, 40, true));
         steps.add(new Step("gale_done", () -> onServer(p -> UiShotsServer.gale(p, "done")), 4, true));
+        steps.add(new Step("star_form", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.starForm(p, "form")); }, 30, true));
+        steps.add(new Step("star_polar", () -> onServer(p -> UiShotsServer.starForm(p, "polar")), 32, true));
+        steps.add(new Step("star_meridian", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.starForm(p, "meridian")); }, 9, true));
+        steps.add(new Step("star_done", () -> onServer(p -> UiShotsServer.starForm(p, "done")), 4, true));
         steps.add(new Step("sky_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.skyBlade(p, "none")); }, 4, true));
         steps.add(new Step("gw_done", () -> { GrimoireWheel.forceOpen = false; io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); }, 4, true));
         steps.add(new Step("rift_crack", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); riftCrack(6); }, 40, true));

@@ -205,7 +205,8 @@ public final class StarPages {
         p.fallDistance = 0;
         Stars.burst(sl, to.add(0, 1, 0), 1.0f);
         sl.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9f, 1.7f);
-        if (SkyTrees.swiftStep(p)) AstaFx.later(1, () -> {   // Swift Step: 2.5 s, 8 mana (7 of its 15 back)
+        SkyBlades.stepped(p);
+        if (SkyTrees.swiftStep(p) && !StarForm.in(p)) AstaFx.later(1, () -> {   // Swift Step: 2.5 s, 8 mana (7 of its 15 back)
             try {
                 var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
                 md.getPlayerCooldowns().addCooldown(com.ironspellgrimoire.registry.AddonSpellRegistry.STAR_STEP.get(), 50);
