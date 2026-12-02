@@ -452,7 +452,7 @@ public final class RiftBuilder {
                     for (int dy = 2; dy <= 6; dy++) set(sl, cx + ax * back, Y + dy, cz + az * back, st(dy == 6 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BLACKSTONE));   // its tall back
                     for (int w : new int[]{-3, 3}) set(sl, cx + ax * back + sx * w, Y + 2, cz + az * back + sz * w, st(Blocks.SOUL_LANTERN));
                     for (int w = -5; w <= 5; w++) set(sl, cx + ax * (step - 1) + sx * w, Y, cz + az * (step - 1) + sz * w, st(Blocks.POLISHED_BLACKSTONE_SLAB));   // a lower step
-                    net.minecraft.core.Direction in = net.minecraft.core.Direction.fromNormal(-ax, 0, -az);
+                    net.minecraft.core.Direction in = net.minecraft.core.Direction.getNearest(-ax, 0, -az);
                     BlockState banner = (relic ? Blocks.YELLOW_WALL_BANNER : Blocks.RED_WALL_BANNER).defaultBlockState().setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, in);
                     for (int w : new int[]{-6, -2, 2, 6}) {   // banners on the back wall
                         set(sl, cx + ax * HALF + sx * w, Y + 4, cz + az * HALF + sz * w, st(Blocks.POLISHED_BLACKSTONE_BRICKS));
