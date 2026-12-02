@@ -328,7 +328,7 @@ public final class ExamBossAI {
             if (Math.hypot(t.getX() - sv.x, t.getZ() - sv.z) <= 2.1) { FxSend.ring(sl, Fx.GOLD, sv.add(0, 0.1, 0), 0.3f, 2.4f, 0.1f, 8); return; }
             BossFx.beam(sl, Fx.SILVER, t.position().add(0, 12, 0), t.position(), 0.8f, 8);
             FxSend.impactFrame(sl, t.position().add(0, 1, 0), 3, FxSend.FRAME_LIGHT, 16);
-            if (t instanceof Player p) strike(b, p, dmg(b, 1.5f));
+            strike(b, t, dmg(b, 1.5f));
         });
         return T + 6;
     }

@@ -597,7 +597,7 @@ public final class UiShotsServer {
                 for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.ExamMark.class, p.getBoundingBox().inflate(60))) e.discard();
                 int n = what.charAt(4) - '0';
                 Vec3 c = uiRift.centre(uiRift.rooms.get(0));
-                var b = AddonEntities.EXAM_BOSS.get().create(rl);
+                var b = com.ironspellgrimoire.registry.AddonEntities.EXAM_BOSS.get().create(rl);
                 if (b == null) return;
                 b.moveTo(c.x, Rifts.Y, c.z - 3, 0, 0); b.setYBodyRot(0); b.setYHeadRot(0);
                 b.setup(n, 1, 1);
