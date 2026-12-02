@@ -428,6 +428,8 @@ final class GameTestCases {
         queue.add(new TwinSkyTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
+        queue.add(new RiftFixesTest());
+        queue.add(new SecondShowerTest());
         queue.add(check("party: allies can't hurt each other", () -> {
             ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
             List<String> bad = new ArrayList<>();
@@ -2196,6 +2198,111 @@ final class GameTestCases {
             if (bad.isEmpty()) pass(name, "entrance at once, the rest over ticks, a stood-in room first; floor, balcony, stairs, bridges all there");
             else fail(name, String.join("; ", bad));
             return true;
+        }
+    }
+
+    /** Rift fixes: nothing floats on the bridges, hanging lanterns hold, loose lanterns don't drop, fallen foes come back, the last foes are marked. */
+    static final class RiftFixesTest extends Test {
+        RiftFixesTest() { super("rift: supported bridges, held lanterns, no lantern drops, fallen foes rescued, last-foes marker"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class, RiftBuilder.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 3);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                if (t < 400 && !r.built) return false;
+                Vec3 c = r.centre(r.rooms.get(0));
+                int cx = (int) Math.floor(c.x), cz = (int) Math.floor(c.z);
+                // nothing hangs in the air over the bridges
+                int floating = 0;
+                for (int d : r.rooms.get(0).doors) {
+                    int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0, sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;
+                    for (int k = Rifts.HALF + 1; k < Rifts.CELL - Rifts.HALF; k++) for (int w = -3; w <= 3; w++) for (int dy = -8; dy <= 8; dy++) {
+                        BlockPos bp = new BlockPos(cx + ax * k + sx * w, Rifts.Y + dy, cz + az * k + sz * w);
+                        if (rl.getBlockState(bp).isAir()) continue;
+                        boolean held = false;
+                        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) if (!rl.getBlockState(bp.relative(dir)).isAir()) { held = true; break; }
+                        if (!held) floating++;
+                    }
+                }
+                if (floating > 0) bad.add(floating + " blocks float on the bridges");
+                // every hanging lantern hangs from something
+                int lanterns = 0, loose = 0;
+                for (int dx = -Rifts.HALF; dx <= Rifts.HALF; dx++) for (int dz = -Rifts.HALF; dz <= Rifts.HALF; dz++) for (int dy = 0; dy < Rifts.H; dy++) {
+                    BlockPos bp = new BlockPos(cx + dx, Rifts.Y + dy, cz + dz);
+                    var st = rl.getBlockState(bp);
+                    if (!(st.getBlock() instanceof net.minecraft.world.level.block.LanternBlock) || !st.getValue(net.minecraft.world.level.block.LanternBlock.HANGING)) continue;
+                    lanterns++;
+                    if (!st.canSurvive(rl, bp)) loose++;
+                }
+                if (lanterns == 0) bad.add("no hanging lanterns found in the entrance");
+                if (loose > 0) bad.add(loose + " hanging lanterns have nothing to hang from");
+                // a lantern let go never lies about as an item
+                var item = new net.minecraft.world.entity.item.ItemEntity(rl, c.x, Rifts.Y + 1, c.z, new ItemStack(net.minecraft.world.item.Items.SOUL_LANTERN));
+                if (rl.addFreshEntity(item) && item.isAlive() && !item.isRemoved()) { bad.add("a loose soul lantern dropped as an item"); item.discard(); }
+                // a foe that falls is put back in its room
+                var h = EntityType.HUSK.create(rl);
+                h.moveTo(c.x, Rifts.Y - 30, c.z, 0, 0); h.setNoAi(true); rl.addFreshEntity(h);
+                r.mobs.computeIfAbsent(0, k -> new ArrayList<>()).add(h.getUUID());
+                Rifts.rescueFallen(rl, r);
+                if (h.getY() < Rifts.Y - 2) bad.add("a fallen foe wasn't put back (y " + (h.getY() - Rifts.Y) + ")");
+                // two or fewer left: they're marked
+                int before = Rifts.testMarks;
+                Rifts.Room room = r.rooms.get(0);
+                boolean was = room.active;
+                room.active = true;
+                p.teleportTo(rl, c.x + 2, Rifts.Y, c.z + 2, 0f, 0f);
+                Rifts.markLast(rl, r, room, List.of(p));
+                room.active = was;
+                if (Rifts.testMarks <= before) bad.add("the last foe wasn't marked");
+                r.mobs.get(0).remove(h.getUUID());
+                h.discard();
+                return finish();
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "bridges held, lanterns on chains, no lantern items, a fallen husk put back, the last foe marked");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** Second Shower: the second cut does damage and pushes nothing. */
+    static final class SecondShowerTest extends Test {
+        SecondShowerTest() { super("Second Shower: damage, no knockback"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyTrees.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    ItemStack b = windBook(p, false);
+                    BookTree.testSet(b, "g2", 1);
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 3, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    SkyTrees.afterHit(p, h, "wind_blade_shower", 10f);
+                }
+                if (t == 8) {
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("the second cut did no damage");
+                    double push = h.getDeltaMovement().horizontalDistance();
+                    if (push > 0.05) bad.add("the second cut pushed the husk (" + push + ")");
+                    h.discard();
+                    if (bad.isEmpty()) pass(name, "a second cut at 30%, no push");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { if (h != null) h.discard(); fail(name, "threw " + x + " at tick " + t); return true; }
         }
     }
 

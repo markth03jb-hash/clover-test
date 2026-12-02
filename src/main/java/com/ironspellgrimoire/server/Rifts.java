@@ -614,6 +614,7 @@ public final class Rifts {
             if (room.type == START) pad(sl, r, room, here, tick, exitSpot(r, room));   // the entrance's way out
             if (room.type == REST || ((room.type == RELIC || room.type == EXAM || room.type == MIRROR || room.type == LAIR || room.type == GATE) && room.cleared)) pad(sl, r, room, here, tick, r.centre(room));
         }
+        if (tick % 10 == 0) { rescueFallen(sl, r); for (Map.Entry<Room, List<ServerPlayer>> en : in.entrySet()) markLast(sl, r, en.getKey(), en.getValue()); }
         if (tick % 20 == 0) for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); objective(p, r, at); map(p, r, at); }
         if (tick % 15 == 0) for (Room room : in.keySet()) ambience(sl, r, room, rnd);
         if (tick % 20 == 0) for (Map.Entry<Room, List<ServerPlayer>> en : in.entrySet()) tears(r, en.getKey(), en.getValue());   // the torn walls burn
@@ -678,12 +679,16 @@ public final class Rifts {
             }
             case TRAP -> {
                 if (--room.timer <= 0) { clear(sl, r, idx, room); return; }
-                double ang = tick * (0.03 + r.rank * 0.004);   // two beams sweeping round the room
+                double speed = 0.03 + r.rank * 0.004, ang = sl.getGameTime() * speed;   // two beams sweeping round the room
+                if (tick % 10 == 0) {   // drawn solid on the client, turning from the game time (client/RiftMarkerClient kind 1)
+                    FxPacket k = new FxPacket();
+                    k.shape = 112; k.h = 1; k.id = r.id * 64 + idx; k.c = c.add(0, 1.0, 0); k.r = HALF - 1; k.a0 = (float) speed; k.life = Math.min(room.timer, 14);
+                    for (ServerPlayer p : here) AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+                }
                 for (int b = 0; b < 2; b++) {
                     double a = ang + b * Math.PI / 2;
                     Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(HALF - 1);
                     Vec3 p0 = c.add(0, 1.0, 0).subtract(d), p1 = c.add(0, 1.0, 0).add(d);
-                    if (tick % 2 == 0) FxSend.beam(sl, VOIDP, p0, p1, 0.18f, 3);
                     if (tick % 10 == 0) for (ServerPlayer p : here)
                         if (FxUtil.closestOnSegment(p0, p1, p.position().add(0, 0.6, 0)).distanceTo(p.position().add(0, 0.6, 0)) < 0.8)
                             p.hurt(p.damageSources().magic(), 4 + r.rank);
@@ -766,6 +771,41 @@ public final class Rifts {
             default -> {}
         }
     }
+
+    /** A rift's foes never fall to their deaths: one that drops below the rooms is put back in the middle of its own. */
+    static void rescueFallen(ServerLevel sl, Rift r) {
+        for (Map.Entry<Integer, List<UUID>> en : r.mobs.entrySet()) {
+            if (en.getKey() < 0 || en.getKey() >= r.rooms.size()) continue;
+            for (UUID u : en.getValue()) {
+                Entity e = sl.getEntity(u);
+                if (!(e instanceof LivingEntity le) || !le.isAlive() || le.getY() > Y - 12) continue;
+                Vec3 c = r.centre(r.rooms.get(en.getKey()));
+                le.teleportTo(c.x, Y + 1, c.z);
+                le.setDeltaMovement(Vec3.ZERO);
+                le.resetFallDistance();
+                FxSend.ring(sl, VOIDP, new Vec3(c.x, Y + 0.1, c.z), 0.3f, 2f, 0.08f, 10);
+            }
+        }
+    }
+
+    /** Two or fewer foes left in a room someone is fighting in: a beam of light over each, seen through walls (client/RiftMarkerClient). */
+    public static final int MARK_LEFT = 2;
+    static void markLast(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here) {
+        if (!room.active || here.isEmpty()) return;
+        int idx = r.rooms.indexOf(room);
+        if (alive(sl, r, idx) > MARK_LEFT) return;
+        List<UUID> l = r.mobs.get(idx);
+        if (l == null) return;
+        for (UUID u : l) {
+            Entity e = sl.getEntity(u);
+            if (e == null || !e.isAlive()) continue;
+            FxPacket k = new FxPacket();
+            k.shape = 112; k.id = e.getId(); k.life = 14; k.c = e.position();
+            for (ServerPlayer p : here) AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+            testMarks++;
+        }
+    }
+    public static int testMarks;
 
     static int alive(ServerLevel sl, Rift r, int idx) {
         List<UUID> l = r.mobs.get(idx);
@@ -1122,6 +1162,33 @@ public final class Rifts {
         k.shape = 68;
         if (best != null) { k.sweep = best.rank; k.c = new Vec3(best.x, best.y, best.z); k.life = 14; }
         AddonNetwork.send(PacketDistributor.PLAYER.with(() -> p), k);
+    }
+
+    /** The Rift's (and the story's) own lanterns and chains never lie about as items: if one ever lets go, nothing drops. */
+    @SubscribeEvent
+    public static void onLooseFitting(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity it) || !guarded(e.getLevel().dimension())) return;
+        var s = it.getItem();
+        if (s.is(net.minecraft.world.item.Items.SOUL_LANTERN) || s.is(net.minecraft.world.item.Items.LANTERN) || s.is(net.minecraft.world.item.Items.CHAIN)) {
+            if (it.getOwner() instanceof ServerPlayer) return;   // one a player threw down themselves stays
+            e.setCanceled(true);
+        }
+    }
+
+    /** A foe in a rift that falls into the void is put back in its room instead (bosses too). */
+    @SubscribeEvent
+    public static void onVoid(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        LivingEntity le = e.getEntity();
+        if (le instanceof ServerPlayer || !(le.level() instanceof ServerLevel sl) || !sl.dimension().equals(RIFT) || !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) return;
+        Rift r = riftAt(sl.getServer(), le.position());
+        if (r == null || r.rooms.isEmpty()) return;
+        Room best = r.rooms.get(0);   // its own room, or the nearest one
+        for (Map.Entry<Integer, List<UUID>> en : r.mobs.entrySet()) if (en.getValue().contains(le.getUUID()) && en.getKey() < r.rooms.size()) best = r.rooms.get(en.getKey());
+        Vec3 c = r.centre(best);
+        e.setCanceled(true);
+        le.teleportTo(c.x, Y + 1, c.z);
+        le.setDeltaMovement(Vec3.ZERO);
+        le.resetFallDistance();
     }
 
     /** Dying in a rift throws you back out at its entrance, with everything you carry. */
