@@ -135,6 +135,10 @@ public class AddonItemRegistry {
     /** The twins' masks (and the Twin Wardens) as models only: worn on the face, hung at the hip, drawn in the menus. */
     public static final RegistryObject<Item> TWIN_MASK = ITEMS.register("twin_mask", com.ironspellgrimoire.item.TwinMaskItem::new);
     public static final RegistryObject<Item> HEARTLINE = ITEMS.register("heartline", com.ironspellgrimoire.item.HeartlineItem::new);
+    /** The Wind Grimoire's summoned swords (Stellar Half addon; tools/sky_blades.py). */
+    public static final RegistryObject<Item> ZEPHYR_EDGE = ITEMS.register("zephyr_edge", () -> new com.ironspellgrimoire.item.SkyBladeItem("zephyr_edge", 2, -2.2F));
+    public static final RegistryObject<Item> MERIDIAN_SPIKE = ITEMS.register("meridian_spike", () -> new com.ironspellgrimoire.item.SkyBladeItem("meridian_spike", 5, -2.8F));
+    public static final RegistryObject<Item> TWIN_SKY_BLADE = ITEMS.register("twin_sky_blade", () -> new com.ironspellgrimoire.item.SkyBladeItem("twin_sky_blade", 4, -2.4F));
     /** The Shadow Grimoire's Market wares (server/HunterAscension). */
     public static final RegistryObject<Item> NIGHTFANG = ITEMS.register("nightfang", com.ironspellgrimoire.item.NightfangItem::new);
     public static final RegistryObject<Item> MANA_TONIC = ITEMS.register("mana_tonic", () -> new com.ironspellgrimoire.item.ShadowTonicItem(false));

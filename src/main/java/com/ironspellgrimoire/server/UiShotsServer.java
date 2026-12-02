@@ -332,6 +332,208 @@ public final class UiShotsServer {
     /** The yaw that faces along {@code f}. */
     static float yaw(Vec3 f) { return (float) Math.toDegrees(Math.atan2(-f.x, f.z)); }
 
+    /** The Wind Grimoire's Stellar Half: its wheel, the book with its Stellar side up, and the Star Double with its stars. */
+    public static void stellar(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "wheel", "book" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b == null) return;
+                if (b.getItem() instanceof com.ironspellgrimoire.item.WindGrimoireItem w) w.initializeSpellContainer(b);
+                StellarSide.testOpen(b, true);
+                StellarSide.setSide(b, true);
+                if (what.equals("book")) { faceForward(p); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, b.copy()); }
+            }
+            case "double" -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                Vec3 at = p.position().add(look.scale(6));
+                var m = com.ironspellgrimoire.registry.AddonEntities.STAR_DOUBLE.get().create(sl);
+                if (m == null) return;
+                m.moveTo(at.x, p.getY(), at.z, (float) Math.toDegrees(Math.atan2(look.x, -look.z)), 0);
+                m.setYBodyRot(m.getYRot()); m.setYHeadRot(m.getYRot());
+                m.setOwner(p.getUUID());
+                m.setNoAi(true);
+                m.getPersistentData().putBoolean("isg_ui_story", true);
+                sl.addFreshEntity(m);
+                Vec3 side = new Vec3(-look.z, 0, look.x);
+                Vec3[] pts = {at.add(side.scale(-4)).add(0, 3.2, 0), at.add(side.scale(-1.5)).add(0, 4.4, 0), at.add(side.scale(1.8)).add(0, 3.8, 0), at.add(side.scale(4)).add(0, 2.8, 0)};
+                for (Vec3 v : pts) Stars.place(sl, m.getUUID(), v, 200, false, 8);
+                for (int i = 0; i + 1 < pts.length; i++) Stars.line(sl, pts[i], pts[i + 1], 0.04f, 40);
+            }
+            case "stars" -> {   // Star Seed twice, a Fixed Star, a husk to shoot at
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();
+                Stars.clear(p.getUUID());
+                faceForward(p);
+                p.setXRot(8f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                if (h != null) { Vec3 at = p.position().add(look.scale(11)); h.moveTo(at.x, p.getY(), at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h); }
+                StarPages.starSeed(p, 5f);
+                AstaFx.later(10, () -> { p.setYRot(p.getYRot() + 25); StarPages.starSeed(p, 5f); });
+                AstaFx.later(20, () -> { p.setYRot(p.getYRot() - 25); StarPages.fixedStar(p, 4f); });
+            }
+            case "link" -> StarPages.linkedSky(p, 6f);
+            case "lance" -> StarPages.starLance(p, 5f);
+            case "collapse" -> StarPages.collapsePoint(p, 8f);
+            case "dive" -> {   // Stellar Spirit Dive: up in the air, wings shedding star dust, stars left behind
+                StarPages.testClear(p);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                WindFx.spiritDive(p, 0f);
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(sl, p.getX(), p.getY() + 3, p.getZ(), p.getYRot(), 10f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 4; i++) {   // as if it had flown here: the stars it left behind
+                    final int ii = i;
+                    AstaFx.later(16 + i * 4, () -> Stars.place(sl, p.getUUID(), p.position().add(look.scale(3 + ii * 2.5)).add(new Vec3(-look.z, 0, look.x).scale(ii % 2 == 0 ? 1.5 : -1.5)).add(0, 1 + ii * 0.4, 0), 400, false, 8));
+                }
+            }
+            default -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                StarPages.testClear(p);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
+    /** Twin Sky (batch 3): the joined form, Heaven's Gale, the Twin Sky Blade's swing. */
+    public static void twinSky(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b == null || !StellarSide.isWind(b)) return;
+                StellarSide.testOpen(b, true);
+                b.getOrCreateTag().putBoolean(TwinSky.WON, true);
+                faceForward(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.ZEPHYR_EDGE.get()));
+                WindFx.testDive(p, 1200);
+                TwinSky.start(p, b);
+                p.teleportTo(sl, p.getX(), p.getY() + 1.5, p.getZ(), p.getYRot(), 10f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 4; i++) {
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                    if (h == null) continue;
+                    Vec3 at = p.position().add(look.scale(5 + i * 1.5)).add(new Vec3(-look.z, 0, look.x).scale((i - 1.5) * 3));
+                    h.moveTo(at.x, p.getY() - 1.5, at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h);
+                }
+            }
+            case "gale" -> TwinSky.cast(p, "spirit_dive");
+            case "blade" -> {
+                AstaFx.later(30, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.testReset(p); SkyBlades.airSwing(p); });
+            }
+            default -> {
+                TwinSky.testReset(p);
+                WindFx.testEndDive(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
+    /** Star Form (batch 2): the form, Polar Night, the Meridian Spike's mark and spear. */
+    public static void starForm(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b != null && StellarSide.isWind(b)) { StellarSide.testOpen(b, true); StellarSide.setSide(b, true); }
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                StarForm.testReset(p); StarPages.testClear(p);
+                StarForm.crown(p, 0f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 3; i++) {   // three husks in front, for the ring and the lances
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                    if (h == null) continue;
+                    Vec3 at = p.position().add(look.scale(4 + i * 2)).add(new Vec3(-look.z, 0, look.x).scale((i - 1) * 3));
+                    h.moveTo(at.x, p.getY(), at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h);
+                }
+            }
+            case "polar" -> StarForm.crown(p, 0f);
+            case "meridian" -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.MERIDIAN_SPIKE.get()));
+                p.getCooldowns().removeCooldown(AddonItemRegistry.MERIDIAN_SPIKE.get());
+                faceForward(p);
+                for (var h : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(16), x -> x.getPersistentData().getBoolean("isg_hands"))) SkyBlades.meridianHit(p, h);
+                AstaFx.later(6, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.spear(p); });
+            }
+            default -> {
+                StarForm.testReset(p); StarPages.testClear(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
+    /** Gale Form (batch 1): the form from behind, Skybreaker's tornado, the Zephyr Edge's wind arc. */
+    public static void gale(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b != null && StellarSide.isWind(b)) StellarSide.setSide(b, false);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                WindFx.testDive(p, 1200);
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(sl, p.getX(), p.getY() + 1.5, p.getZ(), p.getYRot(), 10f);
+            }
+            case "sky" -> {   // Skybreaker: a husk ahead, the dive onto it
+                faceForward(p);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                Vec3 at = p.position().add(look.scale(9));
+                if (h != null) { h.moveTo(at.x, p.getY() - 1.5, at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h); }
+                Vec3 land = new Vec3(at.x, p.getY() - 1.5, at.z);
+                GaleForm.skybreaker(p, land);
+                AstaFx.later(14, () -> p.teleportTo(sl, land.x - look.x * 8, land.y + 1, land.z - look.z * 8, p.getYRot(), 20f));
+            }
+            case "arc" -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                faceForward(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.ZEPHYR_EDGE.get()));
+                SkyBlades.testReset(p);
+                AstaFx.later(36, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.airSwing(p); });   // after the tornado has gone
+            }
+            default -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+            }
+        }
+    }
+
+    /** The Wind Grimoire's summoned swords, held (first and third person - the client step picks the camera). */
+    public static void skyBlade(ServerPlayer p, String which) {
+        faceForward(p);
+        p.setXRot(10f);
+        var item = switch (which) {
+            case "zephyr" -> AddonItemRegistry.ZEPHYR_EDGE.get();
+            case "meridian" -> AddonItemRegistry.MERIDIAN_SPIKE.get();
+            case "twin" -> AddonItemRegistry.TWIN_SKY_BLADE.get();
+            default -> null;
+        };
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item == null ? ItemStack.EMPTY : new ItemStack(item));
+    }
+
     public static void hands(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();

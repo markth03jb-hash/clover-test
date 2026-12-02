@@ -75,7 +75,7 @@ public final class BookTreeClient {
         return null;
     }
 
-    public static boolean wheelOpen(int slot) { return book >= 0 && (slot == 0 || rank(BookTree.WHEEL_IDS[book][slot]) > 0); }
+    public static boolean wheelOpen(int slot) { return book >= 0 && slot < BookTree.WHEEL_IDS[book].length && (slot == 0 || rank(BookTree.WHEEL_IDS[book][slot]) > 0); }
 
     public static void send(int action, int arg, String id) { AddonNetwork.CHANNEL.sendToServer(new BookTreePackets.Act(action, arg, id == null ? "" : id)); }
 

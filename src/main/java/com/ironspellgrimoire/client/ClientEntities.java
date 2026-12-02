@@ -50,6 +50,7 @@ public final class ClientEntities {
         e.registerEntityRenderer(AddonEntities.MOTHER_BELOW.get(), c -> new RivalRenderer<>(c, "story_mother", false, 1.9F));
         for (var en : AddonEntities.FOLK.entrySet()) { var k = en.getKey(); e.registerEntityRenderer(en.getValue().get(), c -> new RivalRenderer<>(c, k.skin(), k.slim, k.size)); }
         e.registerEntityRenderer(AddonEntities.REFLECTION.get(), ReflectionRenderer::new);
+        e.registerEntityRenderer(AddonEntities.STAR_DOUBLE.get(), StarDoubleRenderer::new);
         e.registerEntityRenderer(AddonEntities.OMEN_AFTERIMAGE.get(), OmenAfterimageRenderer::new);
         e.registerEntityRenderer(AddonEntities.FORESEEN_DOUBLE.get(), ForeseenDoubleRenderer::new);
         e.registerEntityRenderer(AddonEntities.BROOM.get(), BroomRenderer::new);

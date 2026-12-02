@@ -54,6 +54,16 @@ public class CodexScreen extends Screen {
          "A grimoire that passed the exam and reached mastery 6 may awaken in a real fight, when a boss's blow would leave you nearly dead. Time stops, a new page writes itself and the grimoire gains its awakened spell. Its mastery can then reach 8.",
          "## Ascension",
          "An awakened grimoire at mastery 8 can take the Ascension Trial at the altar and face its Reflection - you, with your own magic. Win, and every spell from it hits harder and burns gold.",
+         "## The Wind Grimoire's sealed pages",
+         "At Wind mastery 6 its back cover turns cold and starry: there are pages behind it, sealed. Tap G twice with the book and they pull you into the Rift, where your Star Double waits - you, made of night and starlight, fighting with stars that shoot, lances from every star, and steps from star to star. Beat it and the book's Stellar Half opens: tap G to turn it over, Gale to Stellar and back (3 s between turns; each side keeps its own cooldowns). Hold G for the tree wheel as before.",
+         "## The Stellar Half",
+         "Stars are its magic: Star Seed and Fixed Star place them, the other pages use them. You can have 6 out (the Gale Road raises it to 8); each shines 20 s (a Fixed Star 30 s), and placing one past the limit puts your oldest out. Star Seed: three stars where you look, each shooting a foe within 8 every 2 s. Fixed Star: a great star above you. Star Lance: a lance from every star at once. Linked Sky: lines join your stars for 8 s, hurting what touches them - and you take 20% less while they shine. Star Step: step to the star you look at, however far. Collapse Point: every star falls to one point and bursts - the more stars, the harder.",
+         "Wind and star work together. A Wind Blade Shower blade that passes a star carries it off and bursts into three star blades. With four stars out, every blade your Mana Zone sends also flies from each star (Gale Constellation). Once the Stellar Half is open, Spirit Dive's wings shed star dust and leave a star behind every 2 s you fly. And cast a Gale page, turn the book, and Star Seed within 2 s: its stars shoot at once, the first shot stronger. The Gale Road's Stellar nodes add stars, longer nights, a faster Star Step, a deeper Collapse, and the Pole Star or Meteor Shower keystone.",
+         "## The forms and the sky blades",
+         "Spirit Dive is now Gale Form: one pair of great wind wings, a mantle of wind and Sylph's shape over your shoulders. It drains 3 mana a second and ends when your mana does. Every third wind page fires twice (the second at 60%). Double-tap a direction to dodge 5 blocks with a push-gust (1.5 s between). Cast Spirit Dive again in it for Skybreaker: you spiral down where you look (25 blocks) and leave a tornado that pulls foes in for 3 s and throws them up (20 s between). Stellar Crown, the seventh Star page, is Star Form: a halo of 6 stars (your stars - when they are all used, the form ends), Star Step free three times in a row, and foes inside your stars' shape 30% slower. Cast it again once for Polar Night: the sky goes dark, 12 stars ring you, lance inward and stand as a wall for 10 s.",
+         "The G wheel's fifth move calls a sky blade: the Zephyr Edge on the Gale side (wind arcs on every swing, every third hit lifts you, and a wind page cast right after a swing hits 25% harder) or the Meridian Spike on the Stellar side (each hit marks the foe with a star; hold right-click to throw a spear of starlight through 20 blocks; the first swing after Star Step hits half again as hard). The blade swaps when the book turns, and fades when it leaves your hand.",
+         "## Twin Sky",
+         "Take the Twin Sky keystone and beat your Star Double once more, then turn the book over while in either form: both skies join for 20 s (180 s between). You fly, six free stars turn round you and fire with every wind page, both sets of pages are on the wheel, and a sky blade becomes the Twin Sky Blade (a wind arc and three star shots each swing). Cast Spirit Dive or Stellar Crown in it once for Heaven's Gale - 30 star-wind blades over 12 blocks. When it ends it takes all your mana.",
          "## Surpassing Limits",
          "Nearly dead in a hard fight, your grimoire can answer: it heals you to half health, and for a minute its ultimate becomes an evolved version.",
          "## The Star Forge",
@@ -229,14 +239,15 @@ public class CodexScreen extends Screen {
             int tk = com.ironspellgrimoire.server.BookTree.kind(pageIcon);
             if (tk >= 0) {   // its own tree and wheel
                 para(out, "## " + com.ironspellgrimoire.server.BookTree.TREE[tk] + " - its own tree", w);
-                para(out, "Grows with: " + com.ironspellgrimoire.server.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.BookTree.TREES.get(tk).size() + " nodes.", w);
+                para(out, "Grows with: " + com.ironspellgrimoire.server.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.BookTree.TREES.get(tk).stream().filter(n -> !com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id()) || tk != com.ironspellgrimoire.server.BookTree.WIND).count() + " nodes.", w);
                 StringBuilder keys = new StringBuilder("Keystones: ");
                 for (var n : com.ironspellgrimoire.server.BookTree.TREES.get(tk))
-                    if (n.kind() == com.ironspellgrimoire.server.BookTree.KEY && n.id().compareTo(n.excl()) < 0)
+                    if (n.kind() == com.ironspellgrimoire.server.BookTree.KEY && n.id().compareTo(n.excl()) < 0
+                            && !(tk == com.ironspellgrimoire.server.BookTree.WIND && com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id())))   // (sealed until the Stellar Half opens)
                         keys.append(n.name()).append(" or ").append(com.ironspellgrimoire.server.BookTree.node(tk, n.excl()).name()).append(";  ");
                 para(out, keys.toString().replaceAll(";  $", "."), w);
                 para(out, "## The G wheel", w);
-                for (int i = 0; i < 4; i++) para(out, com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.BookTree.WHEEL_DESC[tk][i], w);
+                for (int i = 0; i < com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk].length; i++) para(out, com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.BookTree.WHEEL_DESC[tk][i], w);
             }
             if (I18n.exists(key + ".lore")) for (var l : font.split(Component.literal(I18n.get(key + ".lore")).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
         } else pageTitle = "";

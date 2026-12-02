@@ -78,6 +78,17 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   iron_spell_grimoire:rift), fog tinted per room kind (from RiftMap), motes, hum (`tools/sfx_rift.py`). Dying in a
   rift: 30 s lock (`Rifts.LOCK`). PvP: `server/PvpDamage` scales player-on-player magic by `pvp_damage_multiplier`
   (0.35; `/grimoire pvp damage`), not melee or mobs.
+- Stellar Half (Wind Grimoire's second side, not yet released): `server/StellarSide` (book NBT isg_stellar/isg_side, tap G =
+  flip via BookTree action 0, wheel middle = action 5 tree; sealed pages at mastery 6 -> `Rifts.startStellar`, Rift flag
+  "Stellar", Star Double `entity/StarDouble` + `server/StarDoubleAI` + `client/StarDoubleRenderer`). Stars `server/Stars`
+  (FX shape 111, `client/StarFxClient`), pages `server/StarPages` (STELLAR_SPELLS), combos `server/StellarCombos`
+  (hooks in WindFx.volleyBlade/zoneTick, WindSpell.onCast), Gale Road nodes t1-t5, K5/K6. Looks: `tools/stellar_assets.py`,
+  model swap in `client/StellarClient.Models` (JSON overrides alone don't work with separate_transforms), theme STELLAR.
+- Gale Form (Spirit Dive rework, `server/GaleForm`): drain 3/s, 3rd wind page echoes at 60%, dodge (BookTree act 7 from
+  `client/GaleFormClient` double-tap), Skybreaker = recast in form (Spirit Dive's real cd held back via
+  SpellCooldownAddedEvent and restored on `WindFx.endDive`; 60 mana refunded). Sky blades (`server/SkyBlades`): Zephyr Edge on
+  Wind wheel slot 4 (node w4), arcs (air swing = act 6), 3rd hit lift, 1 s empower, reach modifier. Test players aren't
+  ticked: call tick logic (e.g. `GaleForm.drain`) by hand in tests.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 

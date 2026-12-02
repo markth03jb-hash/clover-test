@@ -156,6 +156,11 @@ public final class AddonEntities {
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.Reflection>of(com.ironspellgrimoire.entity.Reflection::new, MobCategory.MONSTER).sized(0.6F, 1.8F)
                     .fireImmune().clientTrackingRange(10).build("reflection"));
 
+    /** The Wind Grimoire's Stellar chapter: you, made of night and starlight (server/StellarSide). */
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.StarDouble>> STAR_DOUBLE = ENTITIES.register("star_double",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.StarDouble>of(com.ironspellgrimoire.entity.StarDouble::new, MobCategory.MONSTER).sized(0.6F, 1.8F)
+                    .fireImmune().clientTrackingRange(10).build("star_double"));
+
     /** The Grimoire of the Foreseen's False Future double (server/ForeseenFx). */
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.ForeseenDouble>> FORESEEN_DOUBLE = ENTITIES.register("foreseen_double",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.ForeseenDouble>of(com.ironspellgrimoire.entity.ForeseenDouble::new, MobCategory.MISC).sized(0.6F, 1.8F)

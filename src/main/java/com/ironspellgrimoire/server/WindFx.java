@@ -171,7 +171,13 @@ public class WindFx {
 
     /** One guided feather blade: a quadratic curve from its perch to the mark, drawn as short slashes joined by a thin streak. */
     private static void volleyBlade(ServerPlayer p, ServerLevel sl, Vec3 from, LivingEntity mark, Vec3 aim, Vec3 rt, int side, float dmg, boolean big) {
+        volleyBlade(p, sl, from, mark, aim, rt, side, dmg, big, true);
+    }
+
+    /** ... {@code starWind}: may it split on one of its caster's stars (StellarCombos)? Blades sent from a star may not. */
+    private static void volleyBlade(ServerPlayer p, ServerLevel sl, Vec3 from, LivingEntity mark, Vec3 aim, Vec3 rt, int side, float dmg, boolean big, boolean starWind) {
         if (!alive(p)) return;
+        final boolean[] split = {!starWind};
         Vec3 target = mark != null && mark.isAlive() ? mid(mark) : clip(sl, p, from, from.add(aim.scale(22)));
         Vec3 chord = target.subtract(from);
         double len = Math.max(1.0, chord.length());
@@ -189,6 +195,7 @@ public class WindFx {
                 if (tan.lengthSqr() < 1.0E-6) return;
                 Vec3 d = tan.normalize();
                 FxSend.trail(sl, W, prev[0], pos, 0.035f * s, 3);   // one thin, short-lived stroke along the curve
+                if (!split[0] && StellarCombos.starBlade(p, sl, pos, d, mark, dmg)) split[0] = true;   // star wind: it carries a star off
                 if (kk == T) FxSend.slash(sl, W, pos, d, rt.cross(d), 0.16f * s, 1.0f * s, 4, 0.0f, 0.2f);   // and the blade itself only where it cuts
                 prev[0] = pos;
                 if (kk == T) {   // the cut: exactly once, clean through the mark
@@ -715,6 +722,20 @@ public class WindFx {
         });
     }
 
+    /** Gale Form (Spirit Dive) closes now: out of time or out of mana. */
+    public static void endDive(ServerPlayer p) {
+        if (DIVE.remove(p.getUUID()) == null) return;
+        sendDive(p, 0);
+        speed(p, false);
+        FxSend.ring(p.serverLevel(), W, p.position().add(0, 0.05, 0), 3f, 0.3f, 0.05f, 8);
+        GaleForm.closed(p);
+        SkyBlades.formChanged(p);
+    }
+
+    /** Test / picture hook: Spirit Dive ends now. */
+    static void testDive(ServerPlayer p, int ticks) { DIVE.put(p.getUUID(), p.serverLevel().getGameTime() + ticks); sendDive(p, ticks); speed(p, true); }
+    static void testEndDive(ServerPlayer p) { DIVE.remove(p.getUUID()); sendDive(p, 0); speed(p, false); }
+
     private static void sendDive(ServerPlayer p, int life) {
         ModeHud.show(p, "spirit_dive", life);
         FxPacket pkt = new FxPacket();
@@ -901,6 +922,10 @@ public class WindFx {
             Vec3 aim = mid(t).subtract(from).normalize();
             final int ii = i;
             AstaFx.later(1 + i * 2, () -> volleyBlade(p, sl, from, t, aim, rightOf(aim), ii % 2 == 0 ? -1 : 1, dmg, dive));
+            if (StellarCombos.galeConstellation(p)) for (Stars.Star st : Stars.of(p.getUUID())) {   // Gale Constellation: from every star too
+                Vec3 sp = st.pos, sa = mid(t).subtract(sp).normalize();
+                AstaFx.later(2 + i * 2, () -> volleyBlade(p, sl, sp, t, sa, rightOf(sa), ii % 2 == 0 ? 1 : -1, dmg, dive, false));
+            }
         }
     }
 
@@ -913,10 +938,7 @@ public class WindFx {
         Long d = DIVE.get(id);
         if (d != null) {
             if (now > d) {
-                DIVE.remove(id);
-                sendDive(p, 0);
-                speed(p, false);
-                FxSend.ring(p.serverLevel(), W, p.position().add(0, 0.05, 0), 3f, 0.3f, 0.05f, 8);
+                endDive(p);
                 p.displayClientMessage(Component.translatable("ui.iron_spell_grimoire.dive.close").withStyle(ChatFormatting.GREEN), true);
             } else {
                 p.fallDistance = 0;

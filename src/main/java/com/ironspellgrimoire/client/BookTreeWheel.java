@@ -65,13 +65,15 @@ public class BookTreeWheel extends Screen {
         double ang = Math.atan2(dx, -dy);
         if (ang < 0) ang += Math.PI * 2;
         centre = dist <= 28;
-        hover = dist > 28 ? (int) Math.floor((ang + Math.PI / 4) / (Math.PI / 2)) % 4 : -1;
+        int N = BookTree.WHEEL_NAMES[b].length;   // four slots (the Wind Grimoire: five)
+        double STEP = Math.PI * 2 / N;
+        hover = dist > 28 ? (int) Math.floor((ang + STEP / 2) / STEP) % N : -1;
         if (forceHover >= 0) { hover = forceHover; centre = false; e = 1; r0 = 30; r1 = R; }
         if (forceHover == -2) { hover = -1; centre = true; e = 1; r0 = 30; r1 = R; }
 
         Shapes.begin(g);
-        for (int i = 0; i < 4; i++) {
-            double mid = i * Math.PI / 2, a0 = mid - Math.PI / 4 + 0.04, a1 = mid + Math.PI / 4 - 0.04;
+        for (int i = 0; i < N; i++) {
+            double mid = i * STEP, a0 = mid - STEP / 2 + 0.04, a1 = mid + STEP / 2 - 0.04;
             boolean ok = BookTreeClient.wheelOpen(i), h = i == hover;
             double out = r1 + (h ? 8 : 0);
             int fill = h && ok ? Shapes.alpha(ACC, 0.55f) : Shapes.alpha(BG, 0.92f);
@@ -137,8 +139,8 @@ public class BookTreeWheel extends Screen {
         }
         Shapes.end();
 
-        for (int i = 0; i < 4; i++) {
-            double mid = i * Math.PI / 2, rr = r0 + (r1 - r0) * 0.62 + (i == hover ? 4 : 0);
+        for (int i = 0; i < N; i++) {
+            double mid = i * STEP, rr = r0 + (r1 - r0) * 0.62 + (i == hover ? 4 : 0);
             int tx = (int) (cx + Math.sin(mid) * rr), ty = (int) (cy - Math.cos(mid) * rr);
             boolean ok = BookTreeClient.wheelOpen(i);
             g.setColor(1f, 1f, 1f, ok ? 1f : 0.35f);
@@ -198,7 +200,8 @@ public class BookTreeWheel extends Screen {
         boolean c = centre;
         onClose();
         if (h >= 0 && BookTreeClient.wheelOpen(h)) BookTreeClient.send(3, h, null);
-        else if (c || ticks < 4) BookTreeClient.send(0, 0, null);
+        else if (c) BookTreeClient.send(5, 0, null);   // let go in the middle: the tree
+        else if (ticks < 4) BookTreeClient.send(0, 0, null);   // a tap: the tree (the Wind Grimoire: its flip)
     }
 
     @Override

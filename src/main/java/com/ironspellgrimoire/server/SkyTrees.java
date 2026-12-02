@@ -46,7 +46,8 @@ public final class SkyTrees {
     private SkyTrees() {}
 
     static final Set<String> WIND_PAGES = Set.of("wind_blade_shower", "sylphs_breath", "gale_white_bow", "tornado_fang", "hushed_dance", "spirit_of_zephyr",
-            "spirit_of_boreas", "spirit_of_euros", "spirit_dive", "spirit_storm");
+            "spirit_of_boreas", "spirit_of_euros", "spirit_dive", "spirit_storm",
+            "star_seed", "fixed_star", "star_lance", "linked_sky", "star_step", "collapse_point", "stellar_crown");   // (the Stellar Half's pages are this book's too)
     static final Set<String> DAY = Set.of("hearth_star", "call_dayreaver", "noonwave", "haughty_flare"), NIGHT = Set.of("lamplight", "warm_hands", "last_coal");
 
     static final UUID TAIL = UUID.fromString("5c7e0000-0000-4000-8000-000000000001"), CUT = UUID.fromString("5c7e0000-0000-4000-8000-000000000002"),
@@ -64,6 +65,25 @@ public final class SkyTrees {
     private static boolean inner;
 
     static int r(ServerPlayer p, String id) { return BookTree.rank(p, id); }
+
+    // ------------------------------------------------------------------ the Stellar branch (StarPages asks)
+    /** More stars out at once. */
+    static int extraStars(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND ? r(p, "t1") + r(p, "t4") : 0; }   // Northern Light, Heavy Sky
+    /** Longer-lived stars (ticks): Long Night. */
+    static int extraHalo(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f3") > 0 ? 1 : 0; }          // Seventh Star
+    static int extraCrownTime(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f4") > 0 ? 200 : 0; }   // Long Crown: +10 s
+    static boolean longTwister(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f1") > 0; }
+    static boolean steadyGale(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f2") > 0; }
+    static boolean twinKey(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "K7") > 0; }
+    static int extraStarLife(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t2") > 0 ? 100 : 0; }
+    /** Collapse Point: more for each star (Deep Collapse). */
+    static float collapseBonus(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t5") > 0 ? 2f : 0f; }
+    /** Swift Step: Star Step's cooldown 2.5 s and its mana 8. */
+    static boolean swiftStep(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t3") > 0; }
+    /** Pole Star: a Fixed Star counts as three stars for Star Lance and Collapse Point. */
+    static boolean poleStar(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "K5") > 0; }
+    /** Meteor Shower: a lance splits in two on its first hit, each at 40%. */
+    static boolean meteorShower(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "K6") > 0; }
 
     // ================================================================== the pages' blows
     public static float mult(ServerPlayer p, LivingEntity t, String id) {
@@ -263,6 +283,7 @@ public final class SkyTrees {
                     sl.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.2f, 0.7f);
                     return true;
                 }
+                case 4 -> { return SkyBlades.call(p); }   // Zephyr Edge
                 default -> {   // Sylph Ward
                     s.shelterUntil = now + 80;
                     fx(sl, 23, p.position(), Vec3.ZERO, 1.6f, 80, p.getId());

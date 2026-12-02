@@ -144,6 +144,21 @@ public class AddonSpellRegistry {
             WIND_BLADE_SHOWER, TORNADO_FANG, SYLPHS_BREATH, GALE_WHITE_BOW, HUSHED_DANCE,
             SPIRIT_OF_ZEPHYR, SPIRIT_OF_BOREAS, SPIRIT_OF_EUROS, MANA_ZONE, SPIRIT_DIVE, SPIRIT_STORM);
 
+    // ------------------------------------------------------------------ the Wind Grimoire's Stellar Half (server/StarPages, server/StellarSide)
+    //   power is the page's base: Star Seed's darts are half of it (2.5), Fixed Star's shots all of it (4), each Star Lance
+    //   all of it (5), Linked Sky's line half of it (3), Collapse Point 8 + 7 a star (8 = power, 7 = power x 0.875)
+    //                                                                                id                cd mana power  animation
+    public static final RegistryObject<AbstractSpell> STAR_SEED = registerSpell(new WindSpell("star_seed", 8, 30, 5, WindSpell.anim("iron_spell_grimoire:wind_blade_shower"), com.ironspellgrimoire.server.StarPages::starSeed));
+    public static final RegistryObject<AbstractSpell> FIXED_STAR = registerSpell(new WindSpell("fixed_star", 25, 40, 4, WindSpell.anim("iron_spell_grimoire:wind_spirit_storm"), com.ironspellgrimoire.server.StarPages::fixedStar));
+    public static final RegistryObject<AbstractSpell> STAR_LANCE = registerSpell(new WindSpell("star_lance", 9, 30, 5, WindSpell.anim("iron_spell_grimoire:wind_gale_bow"), com.ironspellgrimoire.server.StarPages::starLance));
+    public static final RegistryObject<AbstractSpell> LINKED_SKY = registerSpell(new WindSpell("linked_sky", 20, 45, 6, WindSpell.anim("iron_spell_grimoire:wind_hushed_dance"), com.ironspellgrimoire.server.StarPages::linkedSky));
+    public static final RegistryObject<AbstractSpell> STAR_STEP = registerSpell(new WindSpell("star_step", 4, 15, 0, WindSpell.anim("iron_spell_grimoire:wind_zephyr"), com.ironspellgrimoire.server.StarPages::starStep));
+    public static final RegistryObject<AbstractSpell> COLLAPSE_POINT = registerSpell(new WindSpell("collapse_point", 60, 120, 8, WindSpell.anim("iron_spell_grimoire:wind_spirit_storm"), com.ironspellgrimoire.server.StarPages::collapsePoint));
+
+    /** The six Star pages, the order they fill the book's Stellar side. */
+    public static final RegistryObject<AbstractSpell> STELLAR_CROWN = registerSpell(new WindSpell("stellar_crown", 90, 100, 0, WindSpell.anim("iron_spell_grimoire:wind_spirit_dive"), com.ironspellgrimoire.server.StarForm::crown));
+    public static final List<RegistryObject<AbstractSpell>> STELLAR_SPELLS = List.of(STAR_SEED, FIXED_STAR, STAR_LANCE, LINKED_SKY, STAR_STEP, COLLAPSE_POINT, STELLAR_CROWN);
+
     // ------------------------------------------------------------------ Mercury Grimoire (Nozel Silva's Mercury Magic)
     //                                                                                id                          cd mana power  animation
     public static final RegistryObject<AbstractSpell> MERCURY_BULLETS = registerSpell(new MercurySpell("mercury_bullets", 5, 20, 10, MercurySpell.anim("iron_spell_grimoire:mercury_bullets"), MercuryFx::mercuryBullets));

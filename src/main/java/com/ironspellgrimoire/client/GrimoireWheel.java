@@ -85,12 +85,13 @@ public final class GrimoireWheel {
     static final int BLOOD = 20, GRAVITY = 21, SOUND = 22, INK = 23, ERROR = 24, TREASURE = 25,
             CHAIN = 26, HUNTER = 27, VOID = 28, GAMBLER = 29, TAROT = 30, ABYSS = 31, MECH = 32, WEATHER = 33, OVERDRIVE = 34, DREAM = 35, SHADOW = 36,
             PARASITE = 37, HUNGER = 38, ARCHITECT = 39, MERIDIAN = 40, BOUND = 41, VECTOR = 42, FUSE = 43, FORESEEN = 44, OMEN = 45, TWINS = 46,
-            ICE = 100;   // (not a grimoire: the Blood Grimoire's look under the Scarlet Moon)
+            ICE = 100,   // (not a grimoire: the Blood Grimoire's look under the Scarlet Moon)
+            STELLAR = 101, WIND = 2;   // (the Wind Grimoire's Stellar side: client/StellarClient)
 
     /** The theme every menu should wear right now: the equipped grimoire's, or the ice one under the Scarlet Moon. */
     static int themeIndex() { return themeFor(grimoireIndex()); }
 
-    static int themeFor(int book) { return book == BLOOD && BloodHud.moon() ? ICE : book; }
+    static int themeFor(int book) { return book == BLOOD && BloodHud.moon() ? ICE : book == WIND && StellarClient.up() ? STELLAR : book; }
 
     static int grimoireIndex() {
         if (failed) return -1;
@@ -197,6 +198,15 @@ public final class GrimoireWheel {
         double rl = (rIn - 2.0) * 0.78;
         double spin = time * (book == 0 ? -0.25 : 0.25);
         leafLobe = th.leaves >= 5 ? 0.24 : 0.3;
+        if (book == STELLAR) {   // the Stellar side: no clover - an eight-point gold star, slowly turning, a white heart
+            for (int arm = 0; arm < 8; arm++) {
+                double a = time * 0.15 + arm * TAU / 8;
+                double len = rl * (arm % 2 == 0 ? 1.25 : 0.7);
+                line(bb, m, cx, cy, a, 0, len, arm % 2 == 0 ? 3.0 : 2.0, tr[0], tr[1], tr[2], 0.95F * A);
+                line(bb, m, cx, cy, a, 0, len * 0.9, 1.0, 1.0F, 0.97F, 0.85F, 0.97F * A);
+            }
+            ring(bb, m, cx, cy, 0, 2.8, 0, TAU, 1.0F, 1.0F, 1.0F, A, 1.0F, 0.85F, 0.5F, A, 12);
+        } else
         if (book == ICE) {   // the Scarlet Moon: no clover, a snowflake, slowly turning
             for (int arm = 0; arm < 6; arm++) {
                 double a = time * 0.2 + arm * TAU / 6;
@@ -266,7 +276,7 @@ public final class GrimoireWheel {
     }
 
     // ------------------------------------------------------------------ each grimoire's own wheel
-    private static final int O_BLACK_FLAME = 0, O_SMOKE = 1, O_WIND = 2, O_DROPS = 3, O_FIRE = 4, O_BOLTS = 5, O_MANE = 6, O_BONES = 7, O_RIVETS = 8, O_BLOOD = 9, O_FROST = 10;
+    private static final int O_BLACK_FLAME = 0, O_SMOKE = 1, O_WIND = 2, O_DROPS = 3, O_FIRE = 4, O_BOLTS = 5, O_MANE = 6, O_BONES = 7, O_RIVETS = 8, O_BLOOD = 9, O_FROST = 10, O_STARS = 11;
     private static final int M_RUNES = 0, M_DOTS = 1, M_CRESCENTS = 2, M_NOTCHES = 3;
 
     /** pageIn / pageOut = page colour at the centre and the rim; trim = filigree; leaf = clover; title = name colour. */
@@ -374,7 +384,10 @@ public final class GrimoireWheel {
     /** The Scarlet Moon's ice (the Blood Grimoire under its mode): frosted blue pages, white trim, crystals of ice round the ring. */
     private static final Theme ICE_THEME = new Theme(c(0x08142A), c(0x2E5884), c(0xF2F8FF), c(0xBFE6FF), c(0xDDEEFF), 6, O_FROST, M_DOTS, false, 0x0A1828, 0xEAF6FF);
 
-    private static Theme theme(int book) { return book == ICE ? ICE_THEME : THEMES[book >= 0 && book < THEMES.length ? book : 0]; }
+    /** The Wind Grimoire's Stellar side: midnight-blue pages, gold trim stamped with stars, an eight-point star in the middle. */
+    private static final Theme STELLAR_THEME = new Theme(c(0x050A22), c(0x14204E), c(0xE8C068), c(0xFFD87A), c(0x1C2A60), 4, O_STARS, M_DOTS, false, 0x070C24, 0xFFE6A8);
+
+    private static Theme theme(int book) { return book == ICE ? ICE_THEME : book == STELLAR ? STELLAR_THEME : THEMES[book >= 0 && book < THEMES.length ? book : 0]; }
 
     /** {page inside, page edge, trim, accent, panel, title} as RGB ints, for the grimoire book screen and others. */
     static int[] themeColors(int book) {
@@ -872,6 +885,20 @@ public final class GrimoireWheel {
                         double dx = cx + Math.sin(a) * d, dy = cy - Math.cos(a) * d;
                         disc(bb, m, dx, dy, 1.2, 0.6F, 0.03F, 0.08F, (float) (1 - (ph - 0.75) * 4) * 0.9F * A);
                     }
+                }
+            }
+            case O_STARS -> {   // gold stars stamped round the ring, twinkling, a fine band under them
+                ring(bb, m, cx, cy, base, base + 1.4, 0, TAU, 0.91F, 0.75F, 0.4F, 0.55F * A, 0.91F, 0.75F, 0.4F, 0.0F, 72);
+                for (int i = 0; i < 16; i++) {
+                    double a = i * TAU / 16 + time * 0.02;
+                    double r = base + (i % 2 == 0 ? 6.0 : 4.0) * ease;
+                    float tw = (float) (0.65 + 0.35 * Math.sin(time * 1.7 + i * 2.3));
+                    double len = (i % 2 == 0 ? 3.6 : 2.2) * tw;
+                    int x = (int) Math.round(cx + Math.sin(a) * r), y = (int) Math.round(cy - Math.cos(a) * r);
+                    line(bb, m, x, y, 0, -len, len, 0.9, 1.0F, 0.85F, 0.45F, tw * A);
+                    line(bb, m, x, y, Math.PI / 2, -len, len, 0.9, 1.0F, 0.85F, 0.45F, tw * A);
+                    line(bb, m, x, y, Math.PI / 4, -len * 0.45, len * 0.45, 0.6, 1.0F, 1.0F, 0.9F, tw * A);
+                    line(bb, m, x, y, -Math.PI / 4, -len * 0.45, len * 0.45, 0.6, 1.0F, 1.0F, 0.9F, tw * A);
                 }
             }
             case O_FROST -> {   // crystals of ice standing round the ring, glinting, with frost between them

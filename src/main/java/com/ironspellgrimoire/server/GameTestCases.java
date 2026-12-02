@@ -417,6 +417,15 @@ final class GameTestCases {
         queue.add(new GateTest());
         queue.add(new RoomResetTest());
         queue.add(new RiftLockTest());
+        queue.add(new StellarFlipTest());
+        queue.add(new StellarChapterTest());
+        queue.add(new StarRulesTest());
+        queue.add(new StellarCombosTest());
+        queue.add(new GaleFormTest());
+        queue.add(new ZephyrEdgeTest());
+        queue.add(new StarFormTest());
+        queue.add(new MeridianSpikeTest());
+        queue.add(new TwinSkyTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1677,6 +1686,416 @@ final class GameTestCases {
                 if (z != null) z.discard();
             } catch (Throwable x) { bad.add("threw " + x); }
             if (bad.isEmpty()) pass(name, "spell on a player x" + com.ironspellgrimoire.AddonConfig.pvpDamage() + ", on a mob x1, melee x1");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    static ItemStack windBook(ServerPlayer p, boolean mastered) {
+        ItemStack book = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.WIND_GRIMOIRE.get());
+        ((com.ironspellgrimoire.item.WindGrimoireItem) book.getItem()).initializeSpellContainer(book);
+        if (mastered) { net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putInt("xp", 10_000_000); book.getOrCreateTag().put(GrimoireMastery.masteryTag(), mt); book.getOrCreateTag().putBoolean("Ascended", true); }   // (past the exam: mastery 7)
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, book));
+        return io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+    }
+
+    static java.util.Set<String> pages(ItemStack b) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (var sl : io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(b).getAllSpells()) if (sl != null && sl.getSpell() != null) out.add(sl.getSpell().getSpellResource().getPath());
+        return out;
+    }
+
+    /** Gale Form: every third wind page twice, the dodge (and its 1.5 s), the mana drain ending it, Skybreaker's tornado. */
+    static final class GaleFormTest extends Test {
+        GaleFormTest() { super("gale form: echo, dodge, drain, Skybreaker"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{GaleForm.class, WindFx.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob z;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); GaleForm.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                if (t == 1) {
+                    WindFx.testDive(p, 1200);
+                    if (!GaleForm.in(p)) bad.add("not in the form");
+                    boolean a = GaleForm.third(p, "wind_blade_shower"), b = GaleForm.third(p, "wind_blade_shower"), c = GaleForm.third(p, "wind_blade_shower");
+                    if (a || b || !c) bad.add("the echo should come on the third page only (" + a + b + c + ")");
+                    p.setYRot(0f); p.setXRot(0f);
+                    p.setDeltaMovement(Vec3.ZERO);
+                    GaleForm.dodge(p, 0);
+                    if (p.getDeltaMovement().horizontalDistance() < GaleForm.DODGE * 0.9) bad.add("the dodge didn't carry you");
+                    p.setDeltaMovement(Vec3.ZERO);
+                    GaleForm.dodge(p, 0);
+                    if (p.getDeltaMovement().horizontalDistance() > 0.01) bad.add("a second dodge inside 1.5 s");
+                    md.setMana(0);
+                }
+                if (t == 45) {
+                    md.setMana(2);
+                    GaleForm.drain(p);   // (the test player isn't ticked like a real one: one second's drain by hand)
+                    if (GaleForm.in(p)) bad.add("the form outlasted its mana (mana " + md.getMana() + ", creative " + p.isCreative() + ", mode " + p.gameMode.getGameModeForPlayer() + ")");
+                    // Skybreaker: look down just ahead, a zombie by the landing
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 50f);
+                    md.setMana(1000);
+                    WindFx.testDive(p, 1200);
+                    z = EntityType.HUSK.create(sl());
+                    z.moveTo(home.x + 1, home.y, home.z + 3, 0, 0);
+                    z.setNoAi(true);
+                    sl().addFreshEntity(z);
+                    GaleForm.skybreaker(p);
+                }
+                if (t == 130) {
+                    if (z != null && z.isAlive() && z.getHealth() >= z.getMaxHealth()) bad.add("the tornado never hurt the zombie");
+                    if (z != null) z.discard();
+                    WindFx.testEndDive(p);
+                    GaleForm.testReset(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "third page echoes, dodge 1.5 s, out of mana ends it, Skybreaker's tornado hurts");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { WindFx.testEndDive(p); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Zephyr Edge: called by the wheel, the wind arc (ahead only), the 1 s empower, the reach, every third hit lifts you. */
+    static final class ZephyrEdgeTest extends Test {
+        ZephyrEdgeTest() { super("zephyr edge: call, arc, empower, reach"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyBlades.class, com.ironspellgrimoire.item.SkyBladeItem.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob front, back;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); SkyBlades.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                    SkyBlades.call(p);
+                    if (!SkyBlades.zephyr(p)) bad.add("the wheel didn't put the Zephyr Edge in hand");
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);   // facing +z
+                    front = EntityType.HUSK.create(sl()); front.moveTo(home.x, home.y, home.z + 3, 0, 0); front.setNoAi(true); sl().addFreshEntity(front);
+                    back = EntityType.HUSK.create(sl()); back.moveTo(home.x, home.y, home.z - 3, 0, 0); back.setNoAi(true); sl().addFreshEntity(back);
+                    SkyBlades.airSwing(p);
+                    if (SkyBlades.empower(p, "wind_blade_shower") != SkyBlades.EMPOWER) bad.add("a wind page right after a swing wasn't empowered");
+                    if (SkyBlades.empower(p, "wind_blade_shower") != 1f) bad.add("the empower answered twice");
+                }
+                if (t == 8) {
+                    if (front.getHealth() >= front.getMaxHealth()) bad.add("the arc missed the zombie ahead");
+                    if (back.getHealth() < back.getMaxHealth()) bad.add("the arc hit the zombie behind");
+                    var reach = p.getAttribute(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get());
+                    if (reach.getValue() < reach.getBaseValue() + 0.99) bad.add("no +1 reach in hand");
+                    front.setHealth(front.getMaxHealth());
+                    p.setDeltaMovement(Vec3.ZERO);
+                    for (int i = 0; i < 3; i++) { SkyBlades.testReset(p); for (int k = 0; k < i; k++) SkyBlades.st(p).hits++; }
+                    SkyBlades.hit(p, front);
+                    if (p.getDeltaMovement().y < SkyBlades.LIFT * 0.9) {
+                        // (the 3rd-hit lift: the state holds 2 hits, so this one is the third)
+                        bad.add("the third hit didn't lift you");
+                    }
+                    SkyBlades.call(p);
+                    if (SkyBlades.zephyr(p)) bad.add("calling it again didn't let it go");
+                    front.discard(); back.discard();
+                    SkyBlades.testReset(p);
+                    if (bad.isEmpty()) pass(name, "wheel call/dismiss, arc ahead not behind, +25% once in 1 s, +1 reach, third hit lifts");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Star Form: the halo (6 of your stars), the slow's shape, Polar Night (once; the wall holds), the form ends with its halo. */
+    static final class StarFormTest extends Test {
+        StarFormTest() { super("star form: halo, slow, Polar Night, ends with the halo"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StarForm.class, Stars.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); StarForm.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                if (t == 1) {
+                    StarForm.crown(p, 0f);
+                    if (!StarForm.in(p)) bad.add("Stellar Crown didn't open the form");
+                    if (StarForm.halo(p).size() != 6 || Stars.count(p.getUUID()) != 6) bad.add("the halo should be 6 placed stars, was " + StarForm.halo(p).size() + " / " + Stars.count(p.getUUID()));
+                    List<Stars.Star> two = Stars.of(p.getUUID()).subList(0, 2);
+                    if (!StarForm.caught(p, two, p.position().add(3, 0, 0)) || StarForm.caught(p, two, p.position().add(5, 0, 0))) bad.add("with fewer than 3 stars the slow should reach 4 blocks");
+                    List<Stars.Star> all = Stars.of(p.getUUID());
+                    if (!StarForm.caught(p, all, p.position().add(0.5, 0, 0.3)) || StarForm.caught(p, all, p.position().add(6, 0, 0))) bad.add("the slow doesn't follow the stars' shape");
+                    h = EntityType.HUSK.create(sl());
+                    h.moveTo(home.x + 5, home.y, home.z, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    StarForm.crown(p, 0f);   // Polar Night
+                }
+                if (t == 36) {
+                    if (!StarForm.testWall(p)) bad.add("Polar Night's wall didn't stand");
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("Polar Night's lances missed the husk inside");
+                    h.setHealth(h.getMaxHealth());
+                    h.teleportTo(home.x + 10.4, home.y, home.z);
+                    StarForm.testTick(p);
+                    if (h.position().subtract(home).horizontalDistance() > StarForm.POLAR_R - 0.3) bad.add("the wall let the husk out (" + h.position().subtract(home).horizontalDistance() + ")");
+                    long before = Stars.count(p.getUUID());
+                    StarForm.crown(p, 0f);
+                    if (StarForm.testWall(p) && Stars.count(p.getUUID()) != before) bad.add("a second Polar Night in the same form");
+                    Stars.clear(p.getUUID());
+                    StarForm.testTick(p);
+                    if (StarForm.in(p)) bad.add("the form outlived its halo");
+                    h.discard();
+                    StarForm.testReset(p); StarPages.testClear(p);
+                    if (bad.isEmpty()) pass(name, "halo of 6 placed stars, slow in their shape / 4 blocks, Polar Night lances + holds its wall once, ends with the halo");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { StarForm.testReset(p); if (h != null) h.discard(); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Meridian Spike: marks a foe with a star, x1.5 after Star Step, the charged spear, and the swap on a flip. */
+    static final class MeridianSpikeTest extends Test {
+        MeridianSpikeTest() { super("meridian spike: mark, step bonus, spear, flip swap"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyBlades.class, com.ironspellgrimoire.item.SkyBladeItem.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h, far;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); SkyBlades.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    p.getInventory().setItem(p.getInventory().selected, new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_SPIKE.get()));
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 2, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    SkyBlades.meridianHit(p, h);
+                    if (Stars.count(p.getUUID()) != 1 || SkyBlades.testMarks() != 1) bad.add("the hit didn't mark the foe with a star");
+                    h.invulnerableTime = 0;
+                    float a0 = h.getHealth(); h.hurt(p.damageSources().playerAttack(p), 4f); float plain = a0 - h.getHealth();
+                    h.invulnerableTime = 0; h.setHealth(h.getMaxHealth());
+                    SkyBlades.stepped(p);
+                    float b0 = h.getHealth(); h.hurt(p.damageSources().playerAttack(p), 4f); float boosted = b0 - h.getHealth();
+                    if (plain <= 0 || Math.abs(boosted - plain * SkyBlades.STEP_MULT) > 0.3f) bad.add("after Star Step: " + boosted + " vs " + plain + " plain (want x1.5)");
+                    h.invulnerableTime = 0; h.setHealth(h.getMaxHealth());
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    far = EntityType.HUSK.create(sl()); far.moveTo(home.x, home.y, home.z + 12, 0, 0); far.setNoAi(true); sl().addFreshEntity(far);
+                    SkyBlades.spear(p);
+                    if (!p.getCooldowns().isOnCooldown(com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_SPIKE.get())) bad.add("the spear put no 3 s cooldown on");
+                }
+                if (t == 10) {
+                    if (far.getHealth() >= far.getMaxHealth()) bad.add("the spear didn't reach the husk 12 blocks out");
+                    if (h.getHealth() >= h.getMaxHealth()) bad.add("the spear didn't pierce through the near husk");
+                    SkyBlades.flipped(p, false);
+                    if (!SkyBlades.zephyr(p)) bad.add("turning to the Gale side didn't swap it for the Zephyr Edge");
+                    SkyBlades.flipped(p, true);
+                    if (!SkyBlades.meridian(p)) bad.add("turning back didn't bring the Meridian Spike");
+                    p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                    h.discard(); far.discard(); StarPages.testClear(p); SkyBlades.testReset(p);
+                    if (bad.isEmpty()) pass(name, "star mark on hit, x1.5 after Star Step, 20-block piercing spear + 3 s, swaps on a flip");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Twin Sky: the keystone calls the rematch first; then a flip in a form joins the skies (flight, free halo, both page sets, Heaven's Gale once), and the end takes all mana. */
+    static final class TwinSkyTest extends Test {
+        TwinSkyTest() { super("twin sky: rematch, merge, Heaven's Gale, ends with mana drained"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{TwinSky.class, StellarSide.class, StarDoubleAI.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); TwinSky.testReset(p); GaleForm.testReset(p); }
+        @Override boolean tick(int t) {
+            ServerLevel sl = p.serverLevel();
+            try {
+                ItemStack b = windBook(p, false);
+                StellarSide.testOpen(b, true);
+                BookTree.testSet(b, "K7", 1);
+                var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                md.setMana(500);
+                if (TwinSky.tap(p, b)) bad.add("the skies joined outside a form");
+                WindFx.testDive(p, 1200);
+                if (!TwinSky.tap(p, b) || TwinSky.in(p)) bad.add("before the rematch a flip in Gale Form should call the Star Double, not join the skies");
+                var doubles = sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(16), d -> d.getPersistentData().getBoolean(TwinSky.TRIAL));
+                if (doubles.size() != 1 || Math.abs(doubles.get(0).getMaxHealth() - TwinSky.TRIAL_HP) > 0.5f) bad.add("the rematch double wasn't there with 240 health (" + doubles.size() + ")");
+                for (var d : doubles) d.discard();
+                TwinSky.won(p);
+                if (!TwinSky.won(b)) bad.add("winning didn't mark the book");
+                if (!TwinSky.tap(p, b) || !TwinSky.in(p)) bad.add("a flip in Gale Form didn't join the skies");
+                if (GaleForm.in(p)) bad.add("Gale Form is still up inside Twin Sky");
+                if (!p.getAbilities().mayfly) bad.add("no flight in Twin Sky");
+                if (TwinSky.halo(p).size() != TwinSky.HALO || Stars.count(p.getUUID()) != 0) bad.add("the halo should be 6 free stars (" + TwinSky.halo(p).size() + ", own " + Stars.count(p.getUUID()) + ")");
+                java.util.Set<String> pg = pages(b);
+                if (!pg.contains("wind_blade_shower") || !pg.contains("star_seed") || !pg.contains("stellar_crown")) bad.add("both page sets should be on the wheel: " + pg);
+                if (TwinSky.cast(p, "wind_blade_shower")) bad.add("a wind page was taken as Heaven's Gale");
+                if (!TwinSky.cast(p, "spirit_dive") || !TwinSky.galeUsed(p)) bad.add("Spirit Dive in Twin Sky didn't call Heaven's Gale");
+                TwinSky.testEnd(p);
+                if (TwinSky.in(p)) bad.add("it didn't end");
+                if (md.getMana() > 0.01f) bad.add("the end left " + md.getMana() + " mana");
+                if (p.getAbilities().mayfly) bad.add("flight stayed after it ended");
+                java.util.Set<String> after = pages(b);
+                if (after.contains("star_seed")) bad.add("the Stellar pages stayed on the Gale side: " + after);
+            } catch (Throwable x) { bad.add("threw " + x); }
+            TwinSky.testReset(p); WindFx.testEndDive(p); GaleForm.testReset(p); StarPages.testClear(p);
+            if (bad.isEmpty()) pass(name, "rematch first (240, one phase), then flip-in-form merges: flight, 6 free stars, both page sets, Heaven's Gale once, ends at 0 mana");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The Wind Grimoire's flip: a tap turns it Gale <-> Stellar and swaps the pages on the wheel; 3 s between turns. */
+    static final class StellarFlipTest extends Test {
+        StellarFlipTest() { super("stellar: the flip swaps the wheel"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarSide.class, BookTree.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); }
+        @Override boolean tick(int t) {
+            try {
+                ItemStack b = windBook(p, false);
+                StellarSide.testClearCd(p);
+                if (StellarSide.tap(p)) bad.add("a sealed book below mastery 6 took the tap (it should open the tree)");
+                if (BookTree.visible(BookTree.WIND, b).stream().anyMatch(n -> BookTree.STELLAR_NODES.contains(n.id()))) bad.add("the Stellar branch shows on a sealed book");
+                if (BookTree.blocked(b, BookTree.node(BookTree.WIND, "t1")) == null) bad.add("a sealed Stellar node could be learned");
+                StellarSide.testOpen(b, true);
+                if (BookTree.visible(BookTree.WIND, b).stream().noneMatch(n -> n.id().equals("t1"))) bad.add("the Stellar branch is still hidden once open");
+                if (!StellarSide.tap(p)) bad.add("an open book didn't take the tap");
+                if (!StellarSide.stellar(b)) bad.add("the tap didn't turn it to the Stellar side");
+                java.util.Set<String> st = pages(b);
+                if (!st.contains("star_seed") || !st.contains("collapse_point") || st.contains("wind_blade_shower")) bad.add("the Stellar side's wheel is wrong: " + st);
+                StellarSide.tap(p);
+                if (!StellarSide.stellar(b)) bad.add("it turned again inside the 3 s cooldown");
+                StellarSide.testClearCd(p);
+                StellarSide.tap(p);
+                java.util.Set<String> gl = pages(b);
+                if (StellarSide.stellar(b) || !gl.contains("wind_blade_shower") || gl.contains("star_seed")) bad.add("turning back didn't bring the Gale pages: " + gl);
+            } catch (Throwable x) { bad.add("threw " + x); }
+            StellarSide.testClearCd(p);
+            if (bad.isEmpty()) pass(name, "Gale -> Stellar (six Star pages) -> Gale, the cooldown held between");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The star system and three pages: the limit (6, oldest out first), lifetimes, Star Step lands on a star, Collapse Point scales. */
+    static final class StarRulesTest extends Test {
+        StarRulesTest() { super("stellar: stars, Star Step, Collapse Point"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Stars.class, StarPages.class, SkyTrees.class}; }
+        final List<String> bad = new ArrayList<>();
+        Stars.Star brief;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                if (t == 1) {
+                    if (StarPages.max(p) != 6 || StarPages.life(p) != 400) bad.add("limit/life should be 6 / 20 s, were " + StarPages.max(p) + " / " + StarPages.life(p));
+                    Stars.Star first = null;
+                    for (int i = 0; i < 7; i++) { Stars.Star s0 = Stars.place(sl, p.getUUID(), p.position().add(i, 3, 0), 400, false, StarPages.max(p)); if (i == 0) first = s0; }
+                    if (Stars.count(p.getUUID()) != 6) bad.add("7 placed with a limit of 6 left " + Stars.count(p.getUUID()));
+                    if (Stars.of(p.getUUID()).contains(first)) bad.add("the oldest star didn't go out first");
+                    StarPages.testClear(p);
+                    brief = Stars.place(sl, p.getUUID(), p.position().add(0, 3, 0), 10, false, 6);
+                }
+                if (t == 14) {
+                    if (Stars.of(p.getUUID()).contains(brief)) bad.add("a 10-tick star was still out after 13 ticks");
+                    // Star Step: a star 18 blocks east, look that way
+                    Vec3 at = p.position().add(18, 2.5, 0);
+                    Stars.place(sl, p.getUUID(), at, 400, false, 6);
+                    Stars.place(sl, p.getUUID(), p.position().add(-12, 2.5, 0), 400, false, 6);   // a decoy behind
+                    p.setYRot(-90f); p.setXRot(-5f);
+                    StarPages.starStep(p, 0f);
+                    if (Math.abs(p.getX() - at.x) > 1.5 || Math.abs(p.getZ() - at.z) > 1.5) bad.add("Star Step didn't land on the star you looked at (at " + p.position() + ")");
+                    // Collapse Point: 8 + 7 a star at base power, and it takes every star
+                    for (int n : new int[]{0, 1, 6, 8}) if (Math.abs(StarPages.collapseDamage(8f, n, 0f) - (8 + 7 * n)) > 1e-3) bad.add("Collapse Point with " + n + " stars isn't " + (8 + 7 * n));
+                    StarPages.collapsePoint(p, 8f);
+                }
+                if (t == 34) {
+                    if (Stars.count(p.getUUID()) != 0) bad.add("Collapse Point left " + Stars.count(p.getUUID()) + " stars out");
+                    StarPages.testClear(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "6 max (oldest out first), stars go out on time, Star Step lands on the aimed star, Collapse = 8 + 7 a star and takes them all");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); StarPages.testClear(p); fail(name, String.join("; ", bad)); return true; }
+        }
+    }
+
+    /** Wind + Star: the flip combo, star wind, Gale Constellation, and the Gale Road's Stellar nodes. */
+    static final class StellarCombosTest extends Test {
+        StellarCombosTest() { super("stellar: combos and the Stellar branch"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarCombos.class, StarPages.class, SkyTrees.class, BookTree.class, WindFx.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); StellarCombos.testClear(p); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                ItemStack b = windBook(p, false);
+                // the flip combo: Gale page, flip, Star page within 2 s - once
+                StellarCombos.cast(p, "wind_blade_shower");
+                StellarCombos.flipped(p);
+                if (!StellarCombos.flipCombo(p)) bad.add("Gale page -> flip -> Star page didn't make the combo");
+                if (StellarCombos.flipCombo(p)) bad.add("the combo answered twice");
+                StellarCombos.flipped(p);
+                if (StellarCombos.flipCombo(p)) bad.add("a flip with no Gale page before it made the combo");
+                // star wind: a blade passing a star splits; one far from it doesn't
+                Stars.Star s = Stars.place(sl, p.getUUID(), p.position().add(5, 2, 0), 400, false, 6);
+                if (!StellarCombos.starBlade(p, sl, s.pos.add(0.6, 0, 0), new Vec3(1, 0, 0), null, 10f)) bad.add("a blade through a star didn't split");
+                if (StellarCombos.starBlade(p, sl, s.pos.add(4, 0, 0), new Vec3(1, 0, 0), null, 10f)) bad.add("a blade far from any star split");
+                // Gale Constellation: four stars out
+                if (StellarCombos.galeConstellation(p)) bad.add("Gale Constellation with one star");
+                for (int i = 0; i < 3; i++) Stars.place(sl, p.getUUID(), p.position().add(-i - 2, 2, 0), 400, false, 6);
+                if (!StellarCombos.galeConstellation(p)) bad.add("no Gale Constellation with four stars");
+                // the Stellar branch
+                BookTree.testSet(b, "t1", 1); BookTree.testSet(b, "t4", 1); BookTree.testSet(b, "t2", 1);
+                if (StarPages.max(p) != 8) bad.add("Northern Light + Heavy Sky should allow 8 stars, allow " + StarPages.max(p));
+                if (StarPages.life(p) != 500) bad.add("Long Night should make stars last 25 s, make " + StarPages.life(p));
+                BookTree.testSet(b, "t5", 1);
+                if (Math.abs(StarPages.collapseDamage(8f, 4, SkyTrees.collapseBonus(p)) - (8 + 9 * 4)) > 1e-3) bad.add("Deep Collapse isn't +2 a star");
+            } catch (Throwable x) { bad.add("threw " + x); }
+            StarPages.testClear(p); StellarCombos.testClear(p);
+            if (bad.isEmpty()) pass(name, "flip combo once, star wind splits only near a star, Gale Constellation from 4, Stellar nodes: 8 stars, 25 s, +2 a star");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The Stellar chapter: at mastery 6, two taps pull you into the Rift; the Star Double waits; beat it and the side opens. */
+    static final class StellarChapterTest extends Test {
+        StellarChapterTest() { super("stellar: the chapter opens the side"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarSide.class, StarDoubleAI.class, Rifts.class, Stars.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        ItemStack b;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            b = windBook(p, true);
+            StellarSide.testClearCd(p);
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    StellarSide.tap(p);
+                    if (p.level().dimension().equals(Rifts.RIFT)) bad.add("one tap took you in (it should ask for a second)");
+                    StellarSide.tap(p);
+                    r = Rifts.riftOf(p);
+                    if (r == null || !r.stellar) { bad.add("the second tap didn't take you into the Stellar chapter"); return finish(); }
+                }
+                if (t == 3) { Vec3 c = r.centre(r.rooms.get(1)); p.teleportTo(p.serverLevel(), c.x, Rifts.Y, c.z - 4, 0f, 0f); }
+                if (t == 30) {
+                    var ds = p.serverLevel().getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(30));
+                    if (ds.isEmpty()) { bad.add("no Star Double in the hall"); return finish(); }
+                    for (var d : ds) d.kill();
+                }
+                if (t == 130) {
+                    if (!StellarSide.open(io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p))) bad.add("beating it didn't open the Stellar side");
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            StellarSide.testClearCd(p);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "two taps at mastery 6 -> the Rift -> the Star Double -> beaten -> the Stellar side open");
             else fail(name, String.join("; ", bad));
             return true;
         }
