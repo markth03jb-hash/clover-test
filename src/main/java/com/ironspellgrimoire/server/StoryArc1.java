@@ -155,7 +155,7 @@ public final class StoryArc1 {
             StoryStage.enter(p, pt, StoryStage.EMBER, pos(pt, StoryStage.EMBER, EMBER_SPAWN), 180);
             title(p, "ASHFALL", "Chapter 1 - " + TITLES[0]);
         }
-        setTarget(pt, s, pos(pt, StoryStage.EMBER, ILSA), Rifts.RIFT);
+        setTarget(pt, s, pos(pt, StoryStage.EMBER, ILSA), StoryStage.DIM);
         play(s, pt, "wake");
         pt.dirty = true;
     }
@@ -195,7 +195,7 @@ public final class StoryArc1 {
     static void setup(MinecraftServer s, Story.Party pt) {
         pt.stepAt = s.overworld().getGameTime();
         switch (pt.ch) {
-            case 0 -> setTarget(pt, s, pos(pt, StoryStage.EMBER, ILSA), Rifts.RIFT);
+            case 0 -> setTarget(pt, s, pos(pt, StoryStage.EMBER, ILSA), StoryStage.DIM);
             case 3 -> trail(s, pt);
             case 4 -> { if (pt.target) break; trail(s, pt); }
             default -> pt.target = false;
@@ -502,7 +502,16 @@ public final class StoryArc1 {
         switch (pt.step) {
             case 0 -> { pt.step = 1; play(s, pt, "chapel_enter"); }
             case 1 -> { if (far >= 13) { pt.step = 2; spawnWave(sl, pt, StoryStage.CHAPEL, 4 + 2 * (in.size() - 1), false); Story.tellAll(s, pt, Component.literal("The ones in the pews stand up. They were never praying.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)); } }
-            case 2 -> { if (penitents(sl, pt, StoryStage.CHAPEL).isEmpty()) { pt.step = 3; pt.dirty = true; } }
+            case 2 -> {
+                List<Penitent> left = penitents(sl, pt, StoryStage.CHAPEL);
+                if (left.isEmpty()) { pt.step = 3; pt.n.putInt("waveT", 0); pt.dirty = true; }
+                else if (pt.count("waveT") < 40) pt.add("waveT", 1);
+                else for (Penitent m : left) {   // a straggler the party can't reach (behind the altar, up in the vault): brought to them
+                    ServerPlayer near = null;
+                    for (ServerPlayer p : in) if (near == null || p.distanceToSqr(m) < near.distanceToSqr(m)) near = p;
+                    if (near != null && (near.distanceToSqr(m) > 14 * 14 || Math.abs(m.getY() - near.getY()) > 3)) StoryUnstick.bringBack(sl, m, near);
+                }
+            }
             case 3 -> { if (far >= 27) { pt.step = 4; play(s, pt, "sallow_meet"); } }
             case 5 -> {
                 if (sallow(sl, pt).isEmpty()) spawnSallow(s, sl, pt, in.size());
@@ -567,7 +576,7 @@ public final class StoryArc1 {
     static void onTalkDone(MinecraftServer s, Story.Party pt, String id, int choice) {
         switch (id) {
             case "ilsa" -> { if (pt.ch == 0 && pt.step == 1) { pt.step = 2; pt.target = false; } }
-            case "corvin_meet" -> { if (pt.ch == 0 && pt.step == 3) { pt.step = 4; setTarget(pt, s, pos(pt, StoryStage.EMBER, GATE_PAD), Rifts.RIFT); } }
+            case "corvin_meet" -> { if (pt.ch == 0 && pt.step == 3) { pt.step = 4; setTarget(pt, s, pos(pt, StoryStage.EMBER, GATE_PAD), StoryStage.DIM); } }
             case "corvin_lesson" -> { if (pt.ch == 1) toChapter(s, pt, 2); }
             case "brand_wakes" -> {
                 if (pt.ch != 2) return;
@@ -599,7 +608,7 @@ public final class StoryArc1 {
                 pt.step = 8;
                 play(s, pt, "arc1_end");
             }
-            case "arc1_end" -> { if (pt.ch == 4 && pt.step == 8) { pt.step = 9; setTarget(pt, s, pos(pt, StoryStage.CHAPEL, CHAPEL_PAD), Rifts.RIFT); } }
+            case "arc1_end" -> { if (pt.ch == 4 && pt.step == 8) { pt.step = 9; setTarget(pt, s, pos(pt, StoryStage.CHAPEL, CHAPEL_PAD), StoryStage.DIM); } }
             default -> {}
         }
         pt.dirty = true;
@@ -620,7 +629,7 @@ public final class StoryArc1 {
     // ================================================================== what the party does
     static void onKill(MinecraftServer s, Story.Party pt, ServerPlayer p, Mob m) {
         if (pt.ch == 1) {
-            if (m.level().isNight()) pt.add("night", 1);
+            if (m.level().isNight() && m instanceof net.minecraft.world.entity.monster.Enemy) pt.add("night", 1);   // monsters killed after sunset
             if (EliteMobs.elite(m) && !EliteMobs.ghost(m)) pt.add("elite", 1);
         }
     }
@@ -678,7 +687,7 @@ public final class StoryArc1 {
     static String hint(Story.Party pt) {
         return switch (pt.ch) {
             case 0 -> "Out. Through the gate. Don't look back at it.";
-            case 1 -> "Cast until it's in your bones. Hunt at night - the things that come out then are honest about wanting you dead. And find me an elite.";
+            case 1 -> "Cast until it's in your bones - forty spells. Then wait for sunset and kill twelve monsters in the dark; the things that come out at night are honest about wanting you dead. And bring down one elite - a named one, stronger than the rest.";
             case 2 -> pt.step == 0 ? "Sallow's patrols carry their filth written down. Bring me three pages." : "Use it in a fight - X - and keep your head while it burns.";
             case 3 -> "The ash is falling thicker that way. Follow the marker.";
             case 4 -> "I'll hold the door. Go.";
@@ -801,9 +810,9 @@ public final class StoryArc1 {
                 if (pt.step >= 4) g.add(new Object[]{"Leave Emberfall with Corvin: stand in the circle at the gate", 0, 1});
             }
             case 1 -> {
-                g.add(new Object[]{"Cast spells", Math.min(40, pt.count("cast")), 40});
-                g.add(new Object[]{"Hunt by night", Math.min(12, pt.count("night")), 12});
-                g.add(new Object[]{"Bring down an elite", Math.min(1, pt.count("elite")), 1});
+                g.add(new Object[]{"Cast any spells", Math.min(40, pt.count("cast")), 40});
+                g.add(new Object[]{"Kill monsters at night (after sunset)", Math.min(12, pt.count("night")), 12});
+                g.add(new Object[]{"Kill an elite monster (a named, stronger one)", Math.min(1, pt.count("elite")), 1});
                 if (goalsMet(pt)) g.add(new Object[]{"Speak with Corvin", 0, 1});
             }
             case 2 -> {

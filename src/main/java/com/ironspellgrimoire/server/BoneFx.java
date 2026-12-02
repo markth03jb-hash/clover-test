@@ -68,7 +68,7 @@ public class BoneFx {
     private static final Map<UUID, Long> PLATES = new HashMap<>();
     private static final Map<UUID, Long> UNION = new HashMap<>();
     private static final UUID UNION_SPEED = UUID.fromString("f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8");
-    private static final int UNION_TICKS = 25 * 20;
+    private static final int UNION_TICKS = 25 * 20 * ModeTime.LONGER;
 
     // ------------------------------------------------------------------ helpers
 

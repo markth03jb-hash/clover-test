@@ -73,7 +73,7 @@ public class HellfireFx {
     private static final Map<UUID, long[]> HELLFIRE = new HashMap<>();   // {start, end}
     private static final Map<UUID, Long> PUNCH_CD = new HashMap<>();
     private static final double ZONE_R = 12;
-    private static final int HELL_TICKS = 20 * 20;
+    private static final int HELL_TICKS = 20 * 20 * ModeTime.LONGER;
 
     // ------------------------------------------------------------------ helpers
 
@@ -369,8 +369,8 @@ public class HellfireFx {
      */
     public static void manaZone(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        ZONE.put(p.getUUID(), sl.getGameTime() + 400);
-        sendZone(p, 400);
+        ZONE.put(p.getUUID(), sl.getGameTime() + ModeTime.ZONE);
+        sendZone(p, ModeTime.ZONE);
         p.displayClientMessage(Component.translatable("ui.iron_spell_grimoire.lion_zone.open").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.BLAZE_AMBIENT, 1f, 0.6f);
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 0.5f, 1.2f);

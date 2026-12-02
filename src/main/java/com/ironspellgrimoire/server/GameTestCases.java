@@ -352,6 +352,7 @@ final class GameTestCases {
         queue.add(new BossTest("Cinder Sovereign", AddonEntities.CINDER_SOVEREIGN));
         queue.add(new BossTest("Memory Guardian", AddonEntities.MEMORY_GUARDIAN));
         queue.add(new BossTest("Dante", AddonEntities.DANTE));
+        queue.add(new BossTest("Rift Lord", AddonEntities.RIFT_LORD));
         queue.add(new RivalTest());
         queue.add(new BookMovesTest("meridian", com.ironspellgrimoire.registry.AddonItemRegistry.MERIDIAN_GRIMOIRE::get, MeridianFx.class,
                 "hearth star", (java.util.function.BiConsumer<ServerPlayer, Float>) (pl, pw) -> { pl.serverLevel().setDayTime(6000); MeridianFx.hearthStar(pl, pw); }, "",
@@ -414,6 +415,28 @@ final class GameTestCases {
         queue.add(new BossFightTest());
         queue.add(new LairTest());
         queue.add(new GateTest());
+        queue.add(new RoomResetTest());
+        queue.add(check("party: allies can't hurt each other", () -> {
+            ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
+            List<String> bad = new ArrayList<>();
+            if (GrimoireParty.allies(p, o)) bad.add("allies before joining a party");
+            GrimoireParty.testJoin(p, o);
+            if (!GrimoireParty.allies(p, o)) bad.add("not allies in one party");
+            if (com.ironspellgrimoire.AddonConfig.mayHurt(p, o)) bad.add("a spell may still hurt a party member");
+            if (OmenFx.hostile(p, o) || OmenFx.pursues(o, p)) bad.add("Ill Omen still marks a party member");
+            GrimoireParty.testClear(p); GrimoireParty.testClear(o);
+            if (GrimoireParty.allies(p, o)) bad.add("still allies after leaving");
+            if (bad.isEmpty()) pass("party: allies can't hurt each other", "allies only in a party; spells and marks pass them by");
+            else fail("party: allies can't hurt each other", String.join("; ", bad));
+        }, GrimoireParty.class));
+        queue.add(check("modes last twice as long", () -> {
+            List<String> bad = new ArrayList<>();
+            if (ModeTime.ZONE != 800) bad.add("a Mana Zone lasts " + ModeTime.ZONE + " ticks");
+            if (TwinsFx.ECLIPSE != 800) bad.add("Eclipse Union lasts " + TwinsFx.ECLIPSE);
+            if (!ModeTime.MODES.contains("devil_union") || !ModeTime.MODES.contains("mana_zone")) bad.add("a mode is missing from the longer cooldown");
+            if (bad.isEmpty()) pass("modes last twice as long", "zones 40 s, the modes doubled, their cooldowns x1.5");
+            else fail("modes last twice as long", String.join("; ", bad));
+        }, ModeTime.class));
         queue.add(new MobProgressTest());
         queue.add(new RelicTest());
         queue.add(new FolkTest());
@@ -1571,6 +1594,48 @@ final class GameTestCases {
             BossLadder.testReset(p);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             if (bad.isEmpty()) pass(name, "the lair opened at the sighting, the Curse Witch rose inside under the ladder's rules, and its fall completed the bounty");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** A sealed room that everyone has left starts over: foes gone, doors open, not cleared. */
+    static final class RoomResetTest extends Test {
+        RoomResetTest() { super("rift: an emptied room resets"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class, RiftBuilder.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r; Rifts.Room room; int idx = -1;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            r = Rifts.open(p, home.add(40, 0, 0), 1);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 3) {
+                    if (Rifts.riftOf(p) != r) { bad.add("not inside the rift"); return finish(); }
+                    for (int i = 1; i < r.rooms.size() && idx < 0; i++) if (r.rooms.get(i).type == Rifts.COMBAT || r.rooms.get(i).type == Rifts.TRAP) idx = i;
+                    if (idx < 0) return finish();   // (no combat or trap room in this layout)
+                    room = r.rooms.get(idx);
+                    Vec3 c = r.centre(room);
+                    p.teleportTo(p.serverLevel(), c.x, Rifts.Y, c.z, 0f, 0f);
+                }
+                if (t == 20 && !room.active) { bad.add("the room didn't seal when stepped into"); return finish(); }
+                if (t == 22) { Vec3 s0 = r.centre(r.rooms.get(0)); p.teleportTo(p.serverLevel(), s0.x, Rifts.Y, s0.z, 0f, 0f); }   // everyone gone (as if they fell)
+                if (t == 90) {
+                    if (room.active) bad.add("the room stayed sealed with nobody in it");
+                    if (room.cleared) bad.add("the room counted as cleared (a free pass)");
+                    if (Rifts.alive(p.serverLevel(), r, idx) > 0) bad.add("its foes stayed");
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "nobody left inside: its foes went, its doors opened, and it waits to start again");
             else fail(name, String.join("; ", bad));
             return true;
         }
@@ -3542,6 +3607,7 @@ final class GameTestCases {
             boss = m;
             boss.moveTo(home.x, home.y, home.z + 12, 180f, 0f);
             if (boss instanceof com.ironspellgrimoire.entity.MemoryGuardian g) g.setup(0, p.getUUID());
+            if (boss instanceof com.ironspellgrimoire.entity.RiftLord g) g.setup(2, 3, 1);   // the Sovereign: every move it has
             sl().addFreshEntity(boss);
             boss.setTarget(p);
             maxHp = boss.getMaxHealth(); lowHp = boss.getHealth();
@@ -3630,7 +3696,7 @@ final class GameTestCases {
             @Override void start() { clearArea(); resetPlayer(false); Rifts.startExam(p); }
             @Override boolean tick(int t) {
                 if (t == 60) {
-                    boolean in = p.level().dimension().equals(Rifts.RIFT);
+                    boolean in = p.level().dimension().equals(Rifts.RIFT);   // (the exam is a real rift, not a story place)
                     Rifts.Rift r = Rifts.riftOf(p);
                     if (in && r != null) pass(name, "inside, " + r.rooms.size() + " rooms"); else fail(name, "not inside the rift after 3 s (" + p.level().dimension().location() + ")");
                     Rifts.leave(p);

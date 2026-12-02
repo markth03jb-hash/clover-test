@@ -83,6 +83,11 @@ public final class AddonEntities {
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.MemoryGuardian>of(com.ironspellgrimoire.entity.MemoryGuardian::new, MobCategory.MONSTER).sized(0.6F, 1.8F)
                     .fireImmune().clientTrackingRange(10).build("memory_guardian"));
 
+    /** The Rift's own bosses (entity/RiftLord, server/RiftLordAI): the Hollow Warden, the Prism Weaver, the Rift Sovereign. */
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.RiftLord>> RIFT_LORD = ENTITIES.register("rift_lord",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.RiftLord>of(com.ironspellgrimoire.entity.RiftLord::new, MobCategory.MONSTER).sized(0.8F, 2.4F)
+                    .fireImmune().clientTrackingRange(10).build("rift_lord"));
+
     /** A mana familiar (entity/FamiliarEntity, server/Familiars). */
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.FamiliarEntity>> FAMILIAR = ENTITIES.register("familiar",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.FamiliarEntity>of(com.ironspellgrimoire.entity.FamiliarEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)

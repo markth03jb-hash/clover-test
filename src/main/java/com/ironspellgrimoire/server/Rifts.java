@@ -84,6 +84,9 @@ public final class Rifts {
     private Rifts() {}
 
     public static final ResourceKey<Level> RIFT = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(IronSpellGrimoire.MODID, "rift"));
+
+    /** The Rift and the story's sunlit places: nothing breaks there, and a fall throws you back out. */
+    public static boolean guarded(ResourceKey<Level> d) { return d.equals(RIFT) || d.equals(StoryStage.DIM); }
     public static final int MANA_BURN = 1, LOW_GRAVITY = 2, ECHO = 4, HUNTED = 8;
     public static final String[] RULE_NAMES = {"Mana Burn", "Low Gravity", "Echo", "Hunted"};
     static final String[] RULE_TEXT = {"Spells cost health instead of mana.", "You fall slowly and jump high.",
@@ -93,7 +96,7 @@ public final class Rifts {
     /** The exam's rooms in order and the law each floor is under. */
     static final int[] EXAM_ROOMS = {START, COMBAT, COMBAT, TRAP, COMBAT, ELITE, EXAM};
     static final int[] FLOOR_LAWS = {0, MANA_BURN, LOW_GRAVITY, ECHO, HUNTED, MANA_BURN | ECHO, 0};
-    static final int CELL = 24, HALF = 8, H = 11, Y = 80, SPACING = 1024;
+    static final int CELL = 40, HALF = 16, H = 18, Y = 80, SPACING = 1024;   // (1.134.0: rooms twice as wide - was 24 / 8 / 11)
     static final UUID GRAV = UUID.fromString("a1f70000-0000-4000-8000-0000000000d1");
     static final String RETURN = "isg_rift_return";
     static final int VOIDP = Fx.VOID;
@@ -103,6 +106,7 @@ public final class Rifts {
         int gx, gz, type;
         boolean cleared, active;
         int wave, timer;
+        int empty;   // runtime: ticks it has been sealed with no-one inside
         final Set<Integer> doors = new HashSet<>();   // 0 +x, 1 -x, 2 +z, 3 -z
         Room(int gx, int gz, int type) { this.gx = gx; this.gz = gz; this.type = type; }
     }
@@ -139,6 +143,7 @@ public final class Rifts {
             d.next = t.getInt("Next");
             for (Tag e : t.getList("Rifts", Tag.TAG_COMPOUND)) {
                 CompoundTag c = (CompoundTag) e;
+                if (!c.getBoolean("Big")) continue;   // built before the rooms grew: forgotten (anyone left inside is sent home)
                 Rift r = new Rift();
                 r.id = c.getInt("Id"); r.rank = c.getInt("Rank"); r.rules = c.getInt("Rules"); r.dim = c.getString("Dim");
                 r.x = c.getDouble("X"); r.y = c.getDouble("Y"); r.z = c.getDouble("Z"); r.until = c.getLong("Until");
@@ -164,6 +169,7 @@ public final class Rifts {
             for (Rift r : rifts) {
                 if (r.closed) continue;   // closed rifts are forgotten
                 CompoundTag c = new CompoundTag();
+                c.putBoolean("Big", true);
                 c.putInt("Id", r.id); c.putInt("Rank", r.rank); c.putInt("Rules", r.rules); c.putString("Dim", r.dim);
                 c.putDouble("X", r.x); c.putDouble("Y", r.y); c.putDouble("Z", r.z); c.putLong("Until", r.until);
                 c.putBoolean("Built", r.built); c.putBoolean("Closed", r.closed); c.putBoolean("Relic", r.relicTaken);
@@ -441,7 +447,7 @@ public final class Rifts {
         p.sendSystemMessage(Component.literal(stars(r.rank) + "  RIFT").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
         for (int i = 0; i < 4; i++) if ((r.rules & (1 << i)) != 0)
             p.sendSystemMessage(Component.literal("  " + RULE_NAMES[i] + ": ").withStyle(ChatFormatting.RED).append(Component.literal(RULE_TEXT[i]).withStyle(ChatFormatting.GRAY)));
-        p.sendSystemMessage(Component.literal("  Reach the relic chamber. The rest room's circle takes you out early.").withStyle(ChatFormatting.DARK_GRAY));
+        p.sendSystemMessage(Component.literal("  Reach the relic chamber. The circle in this room (and the rest room's) takes you out.").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** Back out to where you came in. */
@@ -552,8 +558,11 @@ public final class Rifts {
             Room room = r.rooms.get(i);
             List<ServerPlayer> here = in.getOrDefault(room, List.of());
             if (!room.cleared && !room.active && !here.isEmpty()) activate(sl, r, i, room, inside.size());
+            if (room.active && here.isEmpty()) { if (++room.empty >= 40) reset(sl, r, i, room); }   // everyone in it fell (or left): it starts over
+            else room.empty = 0;
             if (room.active) tickRoom(sl, r, i, room, here, inside.size(), tick, rnd);
-            if (room.type == REST || ((room.type == RELIC || room.type == EXAM || room.type == MIRROR || room.type == LAIR || room.type == GATE) && room.cleared)) pad(sl, r, room, here, tick);
+            if (room.type == START) pad(sl, r, room, here, tick, exitSpot(r, room));   // the entrance's way out
+            if (room.type == REST || ((room.type == RELIC || room.type == EXAM || room.type == MIRROR || room.type == LAIR || room.type == GATE) && room.cleared)) pad(sl, r, room, here, tick, r.centre(room));
         }
         if (tick % 20 == 0) for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); objective(p, r, at); map(p, r, at); }
         if (tick % 15 == 0) for (Room room : in.keySet()) ambience(sl, r, room, rnd);
@@ -564,20 +573,36 @@ public final class Rifts {
         int pal = (r.rules & MANA_BURN) != 0 ? 18 : (r.rules & HUNTED) != 0 ? Fx.DARK : (r.rules & ECHO) != 0 ? Fx.MIRROR : VOIDP;
         Vec3 c = r.centre(room);
         for (int i = 0; i < 3; i++)
-            Kit.orb(sl, i == 0 ? VOIDP : pal, c.add(rnd.nextDouble(-6.5, 6.5), rnd.nextDouble(0, 2), rnd.nextDouble(-6.5, 6.5)), new Vec3(rnd.nextDouble(-0.01, 0.01), 0.03, rnd.nextDouble(-0.01, 0.01)), 0.1f, 40);
+            Kit.orb(sl, i == 0 ? VOIDP : pal, c.add(rnd.nextDouble(-(HALF - 2), HALF - 2), rnd.nextDouble(0, 3), rnd.nextDouble(-(HALF - 2), HALF - 2)), new Vec3(rnd.nextDouble(-0.01, 0.01), 0.03, rnd.nextDouble(-0.01, 0.01)), 0.1f, 40);
     }
 
     static void activate(ServerLevel sl, Rift r, int idx, Room room, int players) {
         switch (room.type) {
             case COMBAT -> { room.active = true; room.wave = 0; seal(sl, r, room, true); wave(sl, r, idx, room, players); }
             case TRAP -> { room.active = true; room.timer = 20 * (18 + r.rank * 2); seal(sl, r, room, true); }
-            case ELITE, RELIC -> { room.active = true; seal(sl, r, room, true); guardian(sl, r, idx, room); }
+            case ELITE, RELIC -> { room.active = true; seal(sl, r, room, true); guardian(sl, r, idx, room, players); }
             case EXAM -> { room.active = true; room.wave = 0; seal(sl, r, room, true); examShade(sl, r, idx, room, 0); }
             case MIRROR -> { room.active = true; seal(sl, r, room, true); reflection(sl, r, idx, room); }
             case LAIR -> { room.active = true; room.timer = 30; seal(sl, r, room, true); }   // the boss comes after a breath (and checks it isn't already here)
             case GATE -> { room.active = true; room.wave = 0; seal(sl, r, room, true); gatekeeper(sl, r, idx, room, 0); }
             default -> room.cleared = true;
         }
+    }
+
+    /**
+     * A sealed room nobody is in any more (they all fell, or left by the circle): its foes go, its doors open and it is
+     * as it was - come back and it starts again from the first wave (traps from the full time), so dying is no free pass
+     * and a sealed door never blocks the way.
+     */
+    static void reset(ServerLevel sl, Rift r, int idx, Room room) {
+        room.active = false;
+        room.empty = 0;
+        room.wave = 0;
+        room.timer = 0;
+        List<UUID> l = r.mobs.remove(idx);
+        if (l != null) for (UUID u : l) { Entity e = sl.getEntity(u); if (e != null) e.discard(); }
+        seal(sl, r, room, false);
+        data(sl.getServer()).setDirty();
     }
 
     static void clear(ServerLevel sl, Rift r, int idx, Room room) {
@@ -612,8 +637,8 @@ public final class Rifts {
                         if (FxUtil.closestOnSegment(p0, p1, p.position().add(0, 0.6, 0)).distanceTo(p.position().add(0, 0.6, 0)) < 0.8)
                             p.hurt(p.damageSources().magic(), 4 + r.rank);
                 }
-                if (tick % 30 == 0) for (int k = 0; k < 2 + r.rank / 2; k++) {   // bursting floor: shown, then it goes off
-                    Vec3 at = c.add(rnd.nextDouble(-6, 6), 0.05, rnd.nextDouble(-6, 6));
+                if (tick % 30 == 0) for (int k = 0; k < 4 + r.rank; k++) {   // bursting floor: shown, then it goes off
+                    Vec3 at = c.add(rnd.nextDouble(-(HALF - 3), HALF - 3), 0.05, rnd.nextDouble(-(HALF - 3), HALF - 3));
                     ZenonAI.warnCircle(sl, at, 1.6f, 16);
                     AstaFx.later(16, () -> {
                         FxSend.spike(sl, VOIDP, at, new Vec3(0, 1, 0), 2.2f, 0.25f, 10, 2, FxPacket.GROUND);
@@ -650,7 +675,7 @@ public final class Rifts {
                     return;
                 }
                 if (op == null || here.isEmpty()) return;   // (the poster's owner must be on the server for it to rise)
-                Mob m = Bounties.spawnBoss(sl, cc.add(0, 0, 3), r.lairBounty, owner);
+                Mob m = Bounties.spawnBoss(sl, cc.add(0, 0, 6), r.lairBounty, owner);
                 if (m == null) return;
                 r.mobs.computeIfAbsent(idx, k -> new ArrayList<>()).add(m.getUUID());
                 for (Mob g : Bounties.lastEscort) r.mobs.get(idx).add(g.getUUID());
@@ -712,7 +737,7 @@ public final class Rifts {
             };
             Mob m = t.create(sl);
             if (m == null) continue;
-            double a = rnd.nextDouble(Math.PI * 2), d = rnd.nextDouble(3, 6);
+            double a = rnd.nextDouble(Math.PI * 2), d = rnd.nextDouble(4, HALF - 4);
             m.moveTo(c.x + Math.cos(a) * d, Y, c.z + Math.sin(a) * d, rnd.nextFloat() * 360, 0);
             m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null, null);
             m.setPersistenceRequired();
@@ -730,7 +755,7 @@ public final class Rifts {
         Vec3 c = r.centre(room);
         var m = AddonEntities.REFLECTION.get().create(sl);
         if (m == null) return;
-        m.moveTo(c.x, Y, c.z + 3, 180, 0);
+        m.moveTo(c.x, Y, c.z + 6, 180, 0);
         try {
             UUID o = UUID.fromString(r.owner);
             m.setOwner(o);
@@ -828,22 +853,25 @@ public final class Rifts {
         return false;
     }
 
-    /** A shade of one of the bosses, at a fraction of its strength. */
-    static void guardian(ServerLevel sl, Rift r, int idx, Room room) {
-        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+    /**
+     * The room's guardian: one of the Rift's own bosses (1.134.0 - the bosses from outside were never made for these
+     * rooms). Elite rooms: the Hollow Warden (the Prism Weaver in deep rifts). Relic chambers: the Prism Weaver (the
+     * Rift Sovereign from rank 3).
+     */
+    static void guardian(ServerLevel sl, Rift r, int idx, Room room, int players) {
         Vec3 c = r.centre(room);
-        EntityType<? extends Mob> t = room.type == RELIC ? switch (rnd.nextInt(4)) {   // the big ones guard relics; the lesser ones, the elite rooms
-            case 0 -> AddonEntities.ZENON.get();
-            case 1 -> AddonEntities.BEAST_OF_DESPAIR.get();
-            case 2 -> AddonEntities.RHYA.get();
-            default -> AddonEntities.LICHT.get();
-        } : switch (rnd.nextInt(4)) {
-            case 0 -> AddonEntities.REVENANT.get();
-            case 1 -> AddonEntities.CURSE_WITCH.get();
-            case 2 -> AddonEntities.BEAST_OF_DESPAIR.get();
-            default -> AddonEntities.RHYA.get();
-        };
-        shade(sl, r, idx, room, t, room.type == RELIC ? 0.3f + r.rank * 0.06f : 0.18f + r.rank * 0.03f, "Shade");
+        int kind = room.type == RELIC ? (r.rank >= 3 ? 2 : 1) : (r.rank >= 4 ? 1 : 0);
+        com.ironspellgrimoire.entity.RiftLord m = AddonEntities.RIFT_LORD.get().create(sl);
+        if (m == null) return;
+        m.moveTo(c.x, Y, c.z + 6, 180, 0);
+        m.setup(kind, r.rank, players);
+        m.home = new Vec3(c.x, Y, c.z);
+        m.getPersistentData().putBoolean(SHADE_TAG, true);   // it leaves nothing of its own: the room's reward is the loot
+        sl.addFreshEntity(m);
+        r.mobs.computeIfAbsent(idx, k -> new ArrayList<>()).add(m.getUUID());
+        RiftFx.cut(sl, m.position().add(0, 1.6, 0), new Vec3(0, 1, 0), new Vec3(1, 0, 0), 2.4f, 24);
+        FxSend.impactFrame(sl, m.position().add(0, 1.5, 0), 4, FxSend.FRAME_FINRAL, 28);
+        sl.playSound(null, BlockPos.containing(c), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.7f, 1.2f);
     }
 
     public static final String SHADE_TAG = "isg_rift_shade";
@@ -865,7 +893,7 @@ public final class Rifts {
         Vec3 c = r.centre(room);
         Mob m = t.create(sl);
         if (m == null) return;
-        m.moveTo(c.x, Y, c.z + 3, 180, 0);
+        m.moveTo(c.x, Y, c.z + 6, 180, 0);
         m.finalizeSpawn(sl, sl.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null, null);
         m.getPersistentData().putBoolean(SHADE_TAG, true);   // a shade: it leaves nothing behind (no boss drops)
         sl.addFreshEntity(m);
@@ -916,9 +944,8 @@ public final class Rifts {
         }
     }
 
-    /** The way out: a circle in the rest room (and in the relic chamber once it's won). Stand on it for three seconds. */
-    static void pad(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here, long tick) {
-        Vec3 c = r.centre(room);
+    /** The way out: a circle in the entrance, in the rest room (and in the relic chamber once it's won). Stand on it for three seconds. */
+    static void pad(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here, long tick, Vec3 c) {
         if (tick % 20 == 0 && !here.isEmpty()) FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 1.3f, 1.4f, 0.06f, 22);
         for (ServerPlayer p : here) {
             if (room.type == REST && tick % 20 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1f);   // the rest room mends
@@ -959,6 +986,7 @@ public final class Rifts {
             case COMBAT -> room.cleared ? "Combat - cleared" : room.active ? "Combat - wave " + (room.wave + 1) + "/" + (2 + r.rank / 2) + ", " + r.mobs.getOrDefault(r.rooms.indexOf(room), List.of()).size() + " left" : "Combat";
             case TRAP -> room.cleared ? "Traps - cleared" : "Survive the traps: " + Math.max(0, room.timer / 20) + " s";
             case REST -> "Rest - stand on the circle to leave the rift";
+            case START -> r.exam ? "The Magic Knight Exam - go on through the floors (the circle by the wall leaves)" : "Entrance - find the relic chamber (the circle by the wall leaves the rift)";
             case ELITE -> room.cleared ? "Elite - cleared" : "Elite - defeat the shade";
             case RELIC -> room.cleared ? "Relic Chamber - stand on the circle to leave" : "Relic Chamber - defeat the guardian";
             case EXAM -> room.cleared ? "Exam passed - stand on the circle to leave" : "Exam Hall - shade " + (room.wave + 1) + "/3";
@@ -1001,6 +1029,10 @@ public final class Rifts {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        if (p.tickCount % 40 == 21 && p.level().dimension().equals(RIFT) && riftOf(p) == null && !p.isCreative() && !p.isSpectator()) {   // a rift that's gone (or from before the rooms grew)
+            leave(p);
+            p.sendSystemMessage(Component.literal("The rift around you closed - you were sent back.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        }
         if (p.tickCount % 10 == 0 && (p.getMainHandItem().is(AddonItemRegistry.RIFT_COMPASS.get()) || p.getOffhandItem().is(AddonItemRegistry.RIFT_COMPASS.get()))) compass(p);
         if (p.tickCount % 6000 != 3000 || !p.level().dimension().equals(Level.OVERWORLD) || p.isSpectator()) return;
         if (!com.ironspellgrimoire.AddonConfig.rifts() || ThreadLocalRandom.current().nextDouble() >= com.ironspellgrimoire.AddonConfig.riftChance()) return;
@@ -1042,7 +1074,7 @@ public final class Rifts {
     /** Dying in a rift throws you back out at its entrance, with everything you carry. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onDeath(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !p.level().dimension().equals(RIFT)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || !guarded(p.level().dimension())) return;
         if (e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) return;
         e.setCanceled(true);
         p.setHealth(Math.max(2f, p.getMaxHealth() * 0.3f));
@@ -1062,17 +1094,17 @@ public final class Rifts {
     // ================================================================== the rift can't be broken
     @SubscribeEvent
     public static void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
-        if (e.getLevel() instanceof Level l && l.dimension().equals(RIFT) && !(e.getPlayer() != null && e.getPlayer().isCreative() && e.getPlayer().hasPermissions(2))) e.setCanceled(true);
+        if (e.getLevel() instanceof Level l && guarded(l.dimension()) && !(e.getPlayer() != null && e.getPlayer().isCreative() && e.getPlayer().hasPermissions(2))) e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onPlace(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent e) {
-        if (e.getLevel() instanceof Level l && l.dimension().equals(RIFT) && !(e.getEntity() instanceof ServerPlayer p && p.isCreative() && p.hasPermissions(2))) e.setCanceled(true);
+        if (e.getLevel() instanceof Level l && guarded(l.dimension()) && !(e.getEntity() instanceof ServerPlayer p && p.isCreative() && p.hasPermissions(2))) e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onExplode(net.minecraftforge.event.level.ExplosionEvent.Detonate e) {
-        if (e.getLevel().dimension().equals(RIFT)) e.getAffectedBlocks().clear();
+        if (guarded(e.getLevel().dimension())) e.getAffectedBlocks().clear();
     }
 
     // ================================================================== /rift
@@ -1085,7 +1117,7 @@ public final class Rifts {
                             open(p, p.position().add(p.getLookAngle().multiply(4, 0, 4)), IntegerArgumentType.getInteger(c, "rank"));
                             return 1;
                         })))
-                .then(Commands.literal("leave").executes(c -> { ServerPlayer p = c.getSource().getPlayerOrException(); if (p.level().dimension().equals(RIFT)) leave(p); return 1; }))
+                .then(Commands.literal("leave").executes(c -> { ServerPlayer p = c.getSource().getPlayerOrException(); if (guarded(p.level().dimension())) leave(p); return 1; }))
                 .then(Commands.literal("closeall").executes(c -> { for (Rift r : data(c.getSource().getServer()).rifts) r.until = 0; return 1; })));
     }
 }

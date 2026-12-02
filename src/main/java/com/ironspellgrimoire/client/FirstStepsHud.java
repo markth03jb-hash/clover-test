@@ -56,7 +56,7 @@ public final class FirstStepsHud {
             TrackerMode.line(g, f, y, HEAD, "FIRST STEPS", t, dx, dz, arrow && codex, now, yaw);
             return;
         }
-        int w = 168, x = g.guiWidth() - w - 4;
+        int w = StoryClient.TW, x = g.guiWidth() - w - 4;
         g.fill(x, y, x + w, y + H, 0xA0081020);
         g.renderOutline(x, y, w, H, 0xC04A70B0);
         g.fill(x, y, x + 3, y + H, HEAD);
@@ -78,7 +78,7 @@ public final class FirstStepsHud {
     }
 
     private static void row(GuiGraphics g, Font f, int x, int y, boolean done, String text) {
-        int room = 168 - 22 - 16;
+        int room = StoryClient.TW - 22 - 16;
         String t = f.width(text) > room ? f.plainSubstrByWidth(text, room - 6) + ".." : text;
         if (done) {   // a tick
             g.fill(x + 9, y + 4, x + 10, y + 6, 0xFF60D080); g.fill(x + 10, y + 5, x + 11, y + 7, 0xFF60D080);

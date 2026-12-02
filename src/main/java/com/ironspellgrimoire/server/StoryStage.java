@@ -45,7 +45,7 @@ public final class StoryStage {
 
     /** Where a player stands: {party, place}, or null outside every story place. */
     public static int[] where(ServerPlayer p) {
-        if (!p.level().dimension().equals(Rifts.RIFT) || p.getX() > -BASE + STRIDE / 2.0) return null;
+        if (!p.level().dimension().equals(DIM) || p.getX() > -BASE + STRIDE / 2.0) return null;
         int party = (int) Math.round((-p.getX() - BASE) / STRIDE), place = (int) Math.round(p.getZ() / 1024);
         if (place < 0 || place > DEEP || Math.abs(p.getX() - ox(party)) > 200 || Math.abs(p.getZ() - oz(place)) > 200) return null;
         return new int[]{party, place};
@@ -59,13 +59,17 @@ public final class StoryStage {
         return out;
     }
 
-    static ServerLevel rift(MinecraftServer s) { return s.getLevel(Rifts.RIFT); }
+    /** The story's own dimension (1.134.0): a real sky and sunlight, where the places used to sit in the Rift's dark. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> DIM = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+            new net.minecraft.resources.ResourceLocation(com.ironspellgrimoire.IronSpellGrimoire.MODID, "ashfall"));
+
+    static ServerLevel rift(MinecraftServer s) { return s.getLevel(DIM); }
 
     /** Takes p in (building the place the first time), remembering where they stood. */
     static boolean enter(ServerPlayer p, Story.Party pt, int place, Vec3 spot, float yaw) {
         ServerLevel rift = rift(p.server);
         if (rift == null) { p.displayClientMessage(net.minecraft.network.chat.Component.literal("The way won't open (the Rift dimension is missing)."), true); return false; }
-        if (!pt.flag("built" + place)) { build(rift, pt.id, place); pt.set("built" + place); }
+        if (!pt.flag("sun" + place)) { build(rift, pt.id, place); pt.set("sun" + place); }   // ("sun": built in the sunlit dimension)
         if (!inStage(p) && Rifts.riftOf(p) == null) {
             CompoundTag ret = new CompoundTag();
             ret.putString("Dim", p.level().dimension().location().toString());
