@@ -179,7 +179,13 @@ public final class GaleForm {
     /** 3 mana a second; out of mana, out of the form. */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0 || !in(p) || p.isCreative()) return;
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
+        drain(p);
+    }
+
+    /** One second of the form: 3 mana. */
+    static void drain(ServerPlayer p) {
+        if (!in(p) || p.isCreative()) return;
         try {
             var md = MagicData.getPlayerMagicData(p);
             float left = md.getMana() - DRAIN;
