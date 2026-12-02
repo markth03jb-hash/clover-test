@@ -1659,7 +1659,7 @@ final class GameTestCases {
             try {
                 if (t == 3) {
                     if (Rifts.riftOf(p) != r) { bad.add("not inside the rift"); return finish(); }
-                    p.hurt(p.damageSources().fellOutOfWorld(), 10000f);   // falls
+                    Rifts.onDeath(new net.minecraftforge.event.entity.living.LivingDeathEvent(p, p.damageSources().fellOutOfWorld()));   // falls
                 }
                 if (t == 6) {
                     if (p.level().dimension().equals(Rifts.RIFT)) { bad.add("falling didn't throw them out"); return finish(); }
