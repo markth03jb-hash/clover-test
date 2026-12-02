@@ -434,7 +434,7 @@ public final class UiShotsServer {
                 faceForward(p);
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.ZEPHYR_EDGE.get()));
                 SkyBlades.testReset(p);
-                AstaFx.later(4, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.airSwing(p); });
+                AstaFx.later(36, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.airSwing(p); });   // after the tornado has gone
             }
             default -> {
                 WindFx.testEndDive(p);

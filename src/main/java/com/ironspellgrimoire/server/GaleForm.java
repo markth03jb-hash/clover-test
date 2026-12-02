@@ -186,15 +186,13 @@ public final class GaleForm {
     /** One second of the form: 3 mana. */
     static void drain(ServerPlayer p) {
         if (!in(p) || p.isCreative()) return;
-        try {
-            var md = MagicData.getPlayerMagicData(p);
-            float left = md.getMana() - DRAIN;
-            md.setMana(Math.max(0, left));
-            if (left <= 0) {
-                WindFx.endDive(p);
-                p.displayClientMessage(Component.literal("Your mana ran out - the wind lets you go.").withStyle(ChatFormatting.GREEN), true);
-            }
-        } catch (Throwable ignored) {}
+        var md = MagicData.getPlayerMagicData(p);
+        float left = md.getMana() - DRAIN;
+        md.setMana(Math.max(0, left));
+        if (left <= 0) {
+            WindFx.endDive(p);
+            p.displayClientMessage(Component.literal("Your mana ran out - the wind lets you go.").withStyle(ChatFormatting.GREEN), true);
+        }
     }
 
     /** Test hooks. */

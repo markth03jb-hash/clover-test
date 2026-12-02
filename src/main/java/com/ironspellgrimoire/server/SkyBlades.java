@@ -128,7 +128,8 @@ public final class SkyBlades {
         Vec3 eye = p.getEyePosition();
         Vec3 c = eye.add(f.scale(0.8)).add(0, -0.3, 0);
         Vec3 up = new Vec3(0, 1, 0).add(rightOf(f).scale(0.35)).normalize();
-        FxSend.crescent(sl, Fx.WIND, c, f, up, (float) r * 0.55f, (float) r, 7, 0.55f);
+        FxSend.crescent(sl, Fx.WIND, c, f, up, (float) r * 0.55f, (float) r, 10, 0.55f);
+        FxSend.crescent(sl, Fx.SILVER, c.add(0, 0.15, 0), f, up, (float) r * 0.6f, (float) r * 0.95f, 8, 0.6f);
         sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.5f);
         for (LivingEntity t : enemies(sl, p, p.getBoundingBox().inflate(r, 2, r))) {
             if (t == skip) continue;

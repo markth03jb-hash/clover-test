@@ -1729,7 +1729,7 @@ final class GameTestCases {
                 if (t == 45) {
                     md.setMana(2);
                     GaleForm.drain(p);   // (the test player isn't ticked like a real one: one second's drain by hand)
-                    if (GaleForm.in(p)) bad.add("the form outlasted its mana");
+                    if (GaleForm.in(p)) bad.add("the form outlasted its mana (mana " + md.getMana() + ", creative " + p.isCreative() + ", mode " + p.gameMode.getGameModeForPlayer() + ")");
                     // Skybreaker: look down just ahead, a zombie by the landing
                     p.teleportTo(sl(), home.x, home.y, home.z, 0f, 50f);
                     md.setMana(1000);
