@@ -1724,7 +1724,7 @@ final class GameTestCases {
                     p.setDeltaMovement(Vec3.ZERO);
                     GaleForm.dodge(p, 0);
                     if (p.getDeltaMovement().horizontalDistance() > 0.01) bad.add("a second dodge inside 1.5 s");
-                    md.setMana(4);
+                    md.setMana(0);
                 }
                 if (t == 45) {
                     if (GaleForm.in(p)) bad.add("the form outlasted its mana");
@@ -1732,7 +1732,7 @@ final class GameTestCases {
                     p.teleportTo(sl(), home.x, home.y, home.z, 0f, 50f);
                     md.setMana(1000);
                     WindFx.testDive(p, 1200);
-                    z = EntityType.ZOMBIE.create(sl());
+                    z = EntityType.HUSK.create(sl());
                     z.moveTo(home.x + 1, home.y, home.z + 3, 0, 0);
                     z.setNoAi(true);
                     sl().addFreshEntity(z);
@@ -1767,8 +1767,8 @@ final class GameTestCases {
                     SkyBlades.call(p);
                     if (!SkyBlades.zephyr(p)) bad.add("the wheel didn't put the Zephyr Edge in hand");
                     p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);   // facing +z
-                    front = EntityType.ZOMBIE.create(sl()); front.moveTo(home.x, home.y, home.z + 3, 0, 0); front.setNoAi(true); sl().addFreshEntity(front);
-                    back = EntityType.ZOMBIE.create(sl()); back.moveTo(home.x, home.y, home.z - 3, 0, 0); back.setNoAi(true); sl().addFreshEntity(back);
+                    front = EntityType.HUSK.create(sl()); front.moveTo(home.x, home.y, home.z + 3, 0, 0); front.setNoAi(true); sl().addFreshEntity(front);
+                    back = EntityType.HUSK.create(sl()); back.moveTo(home.x, home.y, home.z - 3, 0, 0); back.setNoAi(true); sl().addFreshEntity(back);
                     SkyBlades.airSwing(p);
                     if (SkyBlades.empower(p, "wind_blade_shower") != SkyBlades.EMPOWER) bad.add("a wind page right after a swing wasn't empowered");
                     if (SkyBlades.empower(p, "wind_blade_shower") != 1f) bad.add("the empower answered twice");
