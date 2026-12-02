@@ -219,6 +219,53 @@ public final class UiShotsServer {
                 var at = StoryStage.at(pt.id, StoryStage.ASHWICK, 0, 1, 19);
                 p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 4);
             }
+            case "fallen" -> {   // Arc IV begins: Lanternmere
+                story(p, "clear");
+                Story.testClear(p.server);
+                Story.Party pt = Story.ensure(p);
+                StoryArc1.toChapter(p.server, pt, 5);
+                Story.begin(p);
+                StoryArc2.toChapter(p.server, pt, 7);
+                Story.begin(p);
+                StoryArc3.toChapter(p.server, pt, 7);
+                pt.set("hold");
+                Story.setBrand(p, 2); pt.brand = 2;
+                Story.begin(p);
+            }
+            case "lantern_look" -> {   // over the green to the scorches
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 6, 26);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 22);
+            }
+            case "crater" -> {
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StoryArc4.toChapter(p.server, pt, 1);
+                pt.step = 1;
+                var at = StoryStage.at(pt.id, StoryStage.CRATER, 0, 8, 32);
+                StoryStage.enter(p, pt, StoryStage.CRATER, at, 180);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 24);
+            }
+            case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StoryArc4.toChapter(p.server, pt, 2);
+                pt.step = 9;   // no waves of its own while the picture is taken
+                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 0, 12);
+                StoryStage.enter(p, pt, StoryStage.LANTERN, at, 180);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 6);
+                var kinds = new com.ironspellgrimoire.entity.WildFolk.Kind[]{com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_VEILER, com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_PRECENTOR, com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_CANTOR};
+                for (int i = 0; i < 3; i++) {
+                    var m = WildFolkAI.type(kinds[i]).create(StoryStage.rift(p.server));
+                    if (m == null) continue;
+                    var mt = StoryStage.at(pt.id, StoryStage.LANTERN, (i - 1) * 2.2, 0, 7);
+                    m.moveTo(mt.x, mt.y, mt.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0);
+                    m.setNoAi(true); m.getPersistentData().putBoolean("isg_folk_band", true);
+                    StoryArc1.tag(m, pt, StoryStage.LANTERN);
+                    StoryStage.rift(p.server).addFreshEntity(m);
+                }
+            }
             case "tunnels" -> {   // a hive, before it's burnt
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;

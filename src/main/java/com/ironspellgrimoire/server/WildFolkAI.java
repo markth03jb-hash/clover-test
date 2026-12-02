@@ -52,7 +52,7 @@ public final class WildFolkAI {
     private WildFolkAI() {}
 
     static final UUID RALLY_DMG = UUID.fromString("f01c0000-0000-4000-8000-000000000001"), RALLY_SPD = UUID.fromString("f01c0000-0000-4000-8000-000000000002");
-    static final int[] PAL = {Fx.WIND, Fx.STEEL, Fx.GOLD, Fx.DARK, Fx.ICE, Fx.VOID};
+    static final int[] PAL = {Fx.WIND, Fx.STEEL, Fx.GOLD, Fx.DARK, Fx.ICE, Fx.VOID, Fx.SILVER};
     static final UUID CHILL = UUID.fromString("f01c0000-0000-4000-8000-000000000003");
     public static int testCasts, testRallies, testBlinks;
 
@@ -83,6 +83,7 @@ public final class WildFolkAI {
                 case HOLLOW -> { Kit.orb(sl, Fx.VOID, at.add(0, 1, 0), Vec3.ZERO, 0.9f, 10); FxSend.ring(sl, Fx.VOID, at.add(0, 0.1, 0), 1.9f, 0.3f, 0.1f, 10); }
                 case MIRE -> { Kit.orb(sl, Fx.WIND, at.add(0, 0.6, 0), new Vec3(0, 0.05, 0), 0.8f, 14); FxSend.ring(sl, Fx.WIND, at.add(0, 0.1, 0), 0.3f, 1.9f, 0.1f, 12); }
                 case STONE -> FxSend.spike(sl, Fx.STEEL, at, new Vec3(0, 1, 0), 2.2f, 0.45f, 12, 2, com.ironspellgrimoire.network.FxPacket.GROUND);
+                case CHOIR -> { FxSend.beam(sl, Fx.SILVER, m.position().add(0, 1.6, 0), at.add(0, 1, 0), 0.25f, 8); FxSend.ring(sl, Fx.SILVER, at.add(0, 0.1, 0), 1.9f, 0.2f, 0.1f, 12); }   // a thread of light pulled out of you
                 default -> FxSend.beam(sl, Fx.GOLD, at.add(0, 6, 0), at, 0.4f, 8);
             }
             for (LivingEntity v : sl.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.8, 2.2, 1.8), v -> v instanceof ServerPlayer p && !p.isSpectator() && !p.isCreative())) {
@@ -243,7 +244,7 @@ public final class WildFolkAI {
             if (r.nextFloat() < 0.25f + 0.05f * looting)
                 m.spawnAtLocation(new ItemStack((k.family == Family.MIRE ? AddonItemRegistry.SWIFT_BOOKMARK : k.family == Family.STONE ? AddonItemRegistry.SILVER_CLASP
                         : k.family == Family.SAND ? AddonItemRegistry.WIND_FEATHER : k.family == Family.FROST ? AddonItemRegistry.SILVER_CLASP : AddonItemRegistry.SWIFT_BOOKMARK).get()));
-            if (r.nextFloat() < 0.08f + 0.02f * looting) m.spawnAtLocation(FolkCharms.charm(k.family));   // its charm: rare
+            if (k.family != Family.CHOIR && r.nextFloat() < 0.08f + 0.02f * looting) m.spawnAtLocation(FolkCharms.charm(k.family));   // its charm: rare
         }
         if (k.role == Role.HUNTER) {
             m.spawnAtLocation(new ItemStack(Items.EMERALD, 4 + r.nextInt(4)));

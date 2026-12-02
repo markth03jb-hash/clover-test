@@ -31,13 +31,17 @@ import net.minecraftforge.fml.common.Mod;
  *       at most twice a second) - but it takes 1 health every second it burns (never your last). Held (Arc III:
  *       three fights won with it burning, never under half health), it takes 1 every two seconds.</li>
  * </ul>
+ * <ul>
+ *   <li><b>Brand III - Star Spark</b> (Arc IV ch2): 35%; every spell hit leaves a star mark that bursts 2 s later
+ *       (StarBrand). From ch3, sneak and press X while it burns for Flare Step (an 8-block blink, 6 s).</li>
+ * </ul>
  * The later stages (and what they cost) come with the later arcs.
  */
 @Mod.EventBusSubscriber(modid = IronSpellGrimoire.MODID)
 public final class Brand {
     private Brand() {}
 
-    public static final String[] NAMES = {"", "Ember Surge", "Cinderheart", "Cinderheart", "Cinderheart"};
+    public static final String[] NAMES = {"", "Ember Surge", "Cinderheart", "Star Spark", "Star Spark", "Starborn"};
     public static final int LASTS = 240, SLEEPS = 1800;
     static final UUID POWER = UUID.fromString("b4a2d000-0000-4000-8000-000000000001"), SPEED = UUID.fromString("b4a2d000-0000-4000-8000-000000000002");
     /** Each mage's Brand: [burns until, sleeps until (game time), kills while it burned, 0 held / 1 fell under half / 2 counted]. */
@@ -58,9 +62,10 @@ public final class Brand {
         if (stage <= 0) { p.displayClientMessage(Component.literal("Your arm aches where the brand is. It isn't awake yet.").withStyle(ChatFormatting.GRAY), true); return; }
         long now = p.serverLevel().getGameTime();
         long[] s = st(p);
+        if (stage >= 3 && burning(p) && p.isShiftKeyDown()) { StarBrand.flareStep(p); return; }   // Brand III: Flare Step
         if (now < s[1]) { p.displayClientMessage(Component.literal("The Brand is spent. " + (s[1] - now + 19) / 20 + " s.").withStyle(ChatFormatting.GRAY), true); return; }
         s[0] = now + LASTS; s[1] = now + SLEEPS; s[2] = 0; s[3] = 0;
-        double power = 0.2 + 0.1 * (stage - 1);
+        double power = stage >= 3 ? 0.35 + 0.05 * (Math.min(stage, 5) - 3) : 0.2 + 0.1 * (stage - 1);   // III +35%, IV +40%, V +45%
         TimedModifiers.apply(p, AttributeRegistry.SPELL_POWER.get(), POWER, "Ember Surge", power, AttributeModifier.Operation.MULTIPLY_BASE, LASTS);
         TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, SPEED, "Ember Surge", stage >= 2 ? 0.15 : 0.1, AttributeModifier.Operation.MULTIPLY_TOTAL, LASTS);
         var sl = p.serverLevel();
@@ -75,7 +80,7 @@ public final class Brand {
         Story.sync(p, null);
     }
 
-    public static String roman(int n) { return new String[]{"0", "I", "II", "III", "IV"}[Math.max(0, Math.min(4, n))]; }
+    public static String roman(int n) { return new String[]{"0", "I", "II", "III", "IV", "V"}[Math.max(0, Math.min(5, n))]; }
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {

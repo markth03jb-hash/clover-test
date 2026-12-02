@@ -252,6 +252,10 @@ public final class UiShots {
         steps.add(new Step("story3_ashwick_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "ashwick_look")); }, 40, true));
         steps.add(new Step("story3_tunnels", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "tunnels")); }, 50, true));
         steps.add(new Step("story3_deep", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "deep")); }, 60, true));
+        steps.add(new Step("story4_lantern", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "fallen")); }, 60, true));
+        steps.add(new Step("story4_lantern_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "lantern_look")); }, 40, true));
+        steps.add(new Step("story4_crater", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "crater")); }, 60, true));
+        steps.add(new Step("story4_choir", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "choir")); }, 50, true));
         steps.add(new Step("story_clear", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "clear")); }, 30, true));
         steps.add(new Step("el_mobs", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.elites(p, "mobs")); }, 16, true));
         steps.add(new Step("el_codex", () -> mc.setScreen(new CodexScreen(CodexScreen.chapter("Elite Mobs"))), 10, false));

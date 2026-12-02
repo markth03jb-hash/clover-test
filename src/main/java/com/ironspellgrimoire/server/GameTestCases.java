@@ -462,6 +462,9 @@ final class GameTestCases {
         queue.add(new ProvingTest(true));
         queue.add(new HollowWarTest(true));
         queue.add(new HollowWarTest(false));
+        queue.add(new FallenStarTest(true));
+        queue.add(new FallenStarTest(false));
+        queue.add(new StarBrandTest());
         queue.add(new MultiplayerTest());
         queue.add(new StressTest());
         queue.add(new BossTest("Seren Vale", AddonEntities.SEREN_VALE));
@@ -4823,6 +4826,155 @@ final class GameTestCases {
             resetPlayer(true); clearArea();
             if (bad.isEmpty()) pass(name, "played through: " + String.join(", ", seen));
             else fail(name, String.join("; ", bad));
+        }
+    }
+
+    /** ASHFALL Arc IV, batch 1: chapters 1-3, the Arc III choice's allies, Brand III. */
+    static final class FallenStarTest extends Test {
+        final boolean down;
+        FallenStarTest(boolean down) { super(down ? "ASHFALL Arc IV: Lanternmere, the crater (Sedge guides), the Choir" : "ASHFALL Arc IV: the Choir with Maren's militia"); this.down = down; }
+        @Override Class<?>[] roots() { return new Class<?>[]{Story.class, StoryArc1.class, StoryArc4.class, StoryStage.class, StoryStage4.class, Brand.class, StarBrand.class, VeiledChoir.class, WildFolkAI.class,
+                com.ironspellgrimoire.entity.WildFolk.class, com.ironspellgrimoire.entity.Militia.class}; }
+        final List<String> bad = new ArrayList<>(), seen = new ArrayList<>();
+        Story.Party pt;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            Story.testClear(p.server);
+            Brand.testReset(p);
+            pt = Story.testParty(p);
+            StoryArc1.toChapter(p.server, pt, 5);
+            Story.begin(p);
+            StoryArc2.toChapter(p.server, pt, 7);
+            Story.begin(p);
+            StoryArc3.toChapter(p.server, pt, 7);
+            pt.set(down ? "down" : "hold");
+            Story.setBrand(p, 2); pt.brand = 2;
+            if (!Story.nextArc(pt)) bad.add("Arc III done didn't offer Arc IV");
+            Story.begin(p);
+            if (!down) { StoryArc4.toChapter(p.server, pt, 2); go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN); }
+        }
+        void go(int place, double x, double y, double z) { var at = StoryStage.at(pt.id, place, x, y, z); p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 0, 0); }
+        void go(int place, double[] a) { go(place, a[0], a[1], a[2]); }
+        void mark(String m) { if (!seen.contains(m)) seen.add(m); }
+        void clearFoes(net.minecraft.server.level.ServerLevel rift) {
+            for (var m : StoryArc4.foes(rift, pt)) {
+                mark(m instanceof com.ironspellgrimoire.entity.WildFolk w ? (w.kind.family == com.ironspellgrimoire.entity.WildFolk.Family.CHOIR ? (w.kind == com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_PRECENTOR ? "precentor" : "choir") : "hollowfolk") : "foe");
+                m.discard();
+            }
+        }
+        @Override boolean tick(int t) {
+            try {
+                var s = p.server;
+                var rift = StoryStage.rift(s);
+                if (t == 1) {
+                    if (pt.arc != 4) bad.add("Arc IV didn't begin (arc " + pt.arc + ", ch " + pt.ch + ")");
+                    if (down && !StoryStage.inside(p, pt, StoryStage.LANTERN)) bad.add("Arc IV didn't begin in Lanternmere");
+                    if (down != pt.flag("arc3down") || down == pt.flag("arc3hold")) bad.add("Arc III's choice wasn't carried over");
+                    return false;
+                }
+                if (t > 2400) { bad.add("stuck at chapter " + pt.ch + " step " + pt.step + " (seen: " + String.join(", ", seen) + ")"); finish(); return true; }
+                if (t % 5 != 0) return false;
+                p.setHealth(p.getMaxHealth());
+                if (pt.talk != null) { mark(pt.talk.id); Story.resolve(s, pt); return false; }
+                if (pt.ch >= 3) { finish(); return true; }
+                switch (pt.ch) {
+                    case 0 -> {
+                        if (!StoryStage.inStage(p)) go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN);
+                        if (pt.step >= 1 && pt.step <= 3) {
+                            for (int i = 0; i < 3; i++) if (!pt.n.getBoolean("seen" + i)) { go(StoryStage.LANTERN, StoryStage4.SCORCHES[i][0], 0, StoryStage4.SCORCHES[i][1]); break; }
+                        }
+                        if (pt.step == 4) clearFoes(rift);
+                    }
+                    case 1 -> {
+                        if (!StoryStage.inside(p, pt, StoryStage.CRATER)) { bad.add("the crater chapter isn't in the crater"); go(StoryStage.CRATER, StoryStage4.CRATER_SPAWN); }
+                        if (pt.flag("arc3down") && !StoryArc1.npcs(rift, pt, com.ironspellgrimoire.registry.AddonEntities.STORY_SEDGE.get()).isEmpty()) mark("sedge guides");
+                        if (pt.step == 1) clearFoes(rift);
+                        if (pt.step == 2) { go(StoryStage.CRATER, 0, -6, 0); if (!Brand.burning(p)) { Brand.testReset(p); Brand.use(p); } }
+                    }
+                    case 2 -> {
+                        if (!StoryStage.inside(p, pt, StoryStage.LANTERN)) go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN);
+                        if (pt.flag("arc3hold") && !rift.getEntitiesOfClass(com.ironspellgrimoire.entity.Militia.class, p.getBoundingBox().inflate(60), m -> m.isAlive()).isEmpty()) mark("militia");
+                        if (pt.step == 1 || pt.step == 3) clearFoes(rift);
+                    }
+                    default -> {}
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); try { storyHome(); } catch (Throwable ignored) {} clearArea(); return true; }
+        }
+        void finish() {
+            String[] want = down ? new String[]{"lantern_arrive", "scorch_1", "scorch_2", "scorch_3", "hollowfolk", "ilsa_found", "crater_arrive", "sedge guides", "crater_clear", "vision",
+                    "vision_after", "hunters_begin", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"}
+                    : new String[]{"hunters_begin", "militia", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"};
+            for (String w : want) if (!seen.contains(w)) bad.add("never saw " + w);
+            if (pt.ch != 3) bad.add("batch 1 should stop at chapter 4 (ch " + pt.ch + ")");
+            if (Story.brand(p) < 3) bad.add("no Brand III after the crater (" + Story.brand(p) + ")");
+            if (!pt.flag("flareStep")) bad.add("no Flare Step after the hunters");
+            Brand.testReset(p);
+            p.getInventory().clearContent();
+            try { storyHome(); } catch (Throwable ignored) {}
+            resetPlayer(true); clearArea();
+            if (bad.isEmpty()) pass(name, "played through: " + String.join(", ", seen));
+            else fail(name, String.join("; ", bad));
+        }
+    }
+
+    /** Brand III with any grimoire: spell hits leave star marks that burst 2 s later; Flare Step blinks; the Choir drink mana; the spell list is untouched. */
+    static final class StarBrandTest extends Test {
+        StarBrandTest() { super("Brand III: Star Spark marks, Flare Step, the Choir's drain"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Brand.class, StarBrand.class, VeiledChoir.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        float before;
+        java.util.Set<String> pagesBefore;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            Story.testClear(p.server);
+            Brand.testReset(p); StarBrand.testReset(p);
+            Story.Party pt = Story.testParty(p);
+            Story.setBrand(p, 3); pt.brand = 3; pt.set("flareStep");
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    ItemStack b = windBook(p, false);
+                    pagesBefore = pages(b);
+                    Brand.use(p);
+                    if (!Brand.burning(p)) bad.add("Brand III didn't light");
+                    h = EntityType.HUSK.create(sl()); h.moveTo(home.x, home.y, home.z + 4, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                    var spell = com.ironspellgrimoire.registry.AddonSpellRegistry.SPIRIT_OF_ZEPHYR.get();
+                    io.redspace.ironsspellbooks.damage.DamageSources.applyDamage(h, 2f, spell.getDamageSource(p));
+                    if (!StarBrand.testMarked(h)) bad.add("a spell hit left no star mark");
+                    before = h.getHealth();
+                    // the Choir drink light
+                    var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                    md.setMana(100);
+                    var c = WildFolkAI.type(com.ironspellgrimoire.entity.WildFolk.Kind.CHOIR_VEILER).create(sl());
+                    c.getPersistentData().putBoolean("isg_folk_band", true);
+                    c.moveTo(home.x + 3, home.y, home.z, 0, 0); c.setNoAi(true); sl().addFreshEntity(c);
+                    p.invulnerableTime = 0;
+                    p.hurt(c.damageSources().mobAttack(c), 1f);
+                    if (md.getMana() > 100 - VeiledChoir.DRAIN + 0.01f) bad.add("a Choir blow took no mana (" + md.getMana() + ")");
+                    c.discard();
+                    // Flare Step: sneak + the Brand key while it burns
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    p.setShiftKeyDown(true);
+                    Brand.use(p);
+                    p.setShiftKeyDown(false);
+                    if (p.position().distanceTo(home) < 4) bad.add("Flare Step didn't carry you (" + p.position().distanceTo(home) + ")");
+                }
+                if (t == 50) {
+                    if (h.getHealth() >= before) bad.add("the star mark didn't burst");
+                    if (!pages(windBook(p, false)).equals(pagesBefore)) bad.add("the Brand touched the spell list");
+                    h.discard();
+                    Brand.testReset(p); StarBrand.testReset(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "spell hit -> star mark -> burst at 2 s, Flare Step 8 blocks, Choir drain 5 mana, pages untouched");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { Brand.testReset(p); fail(name, "threw " + x + " at tick " + t); return true; }
         }
     }
 

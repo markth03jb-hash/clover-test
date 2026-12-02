@@ -581,10 +581,64 @@ def militia():
 STORY3 = (mother_below, reeve_maren, old_sedge, militia)
 
 
+# ---- ASHFALL, Arc IV ("The Fallen Star"): the Veiled Choir, who buy and hunt the star-marked
+CHOIR_WHITE, CHOIR_GREY, CHOIR_GOLD, CHOIR_VEIL = (218, 214, 204), (150, 146, 140), (196, 160, 78), (34, 32, 38)
+
+def choir_robe(s, robe, trim, hem):
+    s.fill("body", robe, 6, grain="v"); s.fill("jacket", robe, 8, grain="v")
+    for f in ("front", "back"):
+        for j in range(12): s.px("jacket", f, 3, j, trim, 4); s.px("jacket", f, 4, j, trim, 4)
+        s.rows("jacket", f, 10, 12, hem, 6)
+    for a, sl in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+        s.fill(a, (176, 172, 168), 4); s.fill(sl, robe, 8); s.ring(sl, 9, 10, trim, 4); cut(s, sl, 10, 12)
+    for l, pp in (("rleg", "rpants"), ("lleg", "lpants")):
+        s.fill(l, robe, 6); s.fill(pp, robe, 8, grain="v"); s.ring(pp, 10, 12, hem, 6); s.ring(l, 11, 12, (40, 38, 42), 4)
+
+def veil(s, cloth, band=None, slit=None):
+    """A veil hung over the whole face from a hood; a band across the brow; an optional slit of dim light."""
+    s.fill("head", (176, 172, 168), 4)
+    s.fill("hat", cloth, 6)
+    if band:
+        for f in ("front", "left", "right", "back"): s.rows("hat", f, 1, 2, band, 4)
+    if slit:
+        for i in range(2, 6): s.px("hat", "front", i, 4, slit, 4)
+
+def choir_veiler():
+    """Veiler (grunt): a plain grey-white robe, a gauze veil over the face, pale drained hands that drink the light they touch."""
+    s = Skin(401, True)
+    veil(s, (196, 192, 186), band=CHOIR_GREY)
+    for i in range(1, 7): s.px("hat", "front", i, 6, shade((196, 192, 186), 0.8), 4)   # the gauze's fold
+    choir_robe(s, (190, 186, 178), CHOIR_GREY, (120, 116, 110))
+    s.save("family_choir_veiler")
+
+def choir_cantor():
+    """Cantor (caster): long white robes, a black veil, a thin gold band - and a slit of drained, grey light where the eyes are."""
+    s = Skin(402, True)
+    veil(s, CHOIR_VEIL, band=CHOIR_GOLD, slit=(150, 156, 170))
+    choir_robe(s, CHOIR_WHITE, CHOIR_GOLD, (170, 164, 150))
+    for j in (2, 5, 8): s.px("jacket", "front", 3, j, (240, 230, 200), 4); s.px("jacket", "front", 4, j, (240, 230, 200), 4)   # little sealed lights
+    s.save("family_choir_cantor")
+
+def choir_precentor():
+    """Precentor (leader): gold-and-white vestments, a black veil under a crown of ash (grey thorns), one dark slit."""
+    s = Skin(403, False)
+    veil(s, CHOIR_VEIL, slit=(70, 70, 80))
+    for f in ("front", "left", "right", "back"):
+        s.rows("hat", f, 0, 2, (110, 106, 102), 10)   # the crown of ash
+        for i in range(0, 8, 2): s.px("hat", f, i, 0, T, 0)
+    choir_robe(s, CHOIR_WHITE, CHOIR_GOLD, CHOIR_GOLD)
+    for f in ("front", "back"):
+        for j in range(12):
+            for i in (0, 7): s.px("jacket", f, i, j, CHOIR_GOLD, 6)   # the gold-edged vestment
+    s.save("family_choir_precentor")
+
+STORY4 = (choir_veiler, choir_cantor, choir_precentor)
+
+
 ALL = (rime_brute, frost_chanter, hoarfrost_jarl, hollow_crawler, hollow_singer, deepwarden, twin_haldric, twin_oswin,
        bog_crawler, mire_hexer, fen_matron, scree_brute, stonecaller, peak_warden, dune_stalker, sandwraith, sun_herald, gloamstalker)
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in ALL + STORY + STORY2 + STORY3: f()
+    for f in ALL + STORY + STORY2 + STORY3 + STORY4: f()
     print("family skins written to", OUT)
