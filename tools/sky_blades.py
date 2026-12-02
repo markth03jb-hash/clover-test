@@ -35,41 +35,64 @@ def blade_faces(u0, u1, y0, y1, B0, B1):
             "south": face(u1 - 0.5, vv(y0), u1, vv(y1)), "up": face(u0, 0, u1, 0.5), "down": face(u0, 0, u1, 0.5)}
 
 # ------------------------------------------------------------------ textures (32x32; the model's UVs are in 16ths)
-def tex_zephyr():
-    a = np.zeros((32, 32, 4), np.uint8)
-    for y in range(32):   # the blade (u 0-4 = px 0-8): green-white wind, brighter streaks running to the tip, see-through
-        t = y / 31
-        for x in range(8):
-            streak = 1.0 if (x + int(y * 0.35)) % 4 == 0 else 0.0
-            base = np.array([95, 215, 150]) * (1 - t) + np.array([190, 248, 220]) * t
-            a[y, x, :3] = np.clip(base + streak * 30, 0, 255)
-            a[y, x, 3] = 150 + int(70 * streak)
-    a[:, 8:10] = (240, 255, 248, 230)              # u 4-5: the wind lines (bright, a little see-through)
-    for y in range(32):                            # u 5-8 (px 10-16): the grip, pale wood wrapped in green cord
-        for x in range(10, 16):
-            a[y, x] = (205, 180, 135, 255) if (y // 2) % 3 else (60, 150, 95, 255)
-    a[0:8, 16:20] = (175, 245, 210, 200)           # u 8-10, v 0-4: the vortex guard
-    a[8:16, 16:20] = (225, 235, 225, 255)          # u 8-10, v 4-8: the pommel (pale)
-    return Image.fromarray(a, "RGBA")
+FRAMES = 8
 
-def tex_meridian():
-    a = np.zeros((32, 32, 4), np.uint8)
+def tex_zephyr_frames():
+    """Wind streaming up the blade toward the tip, the wind lines and the vortex shimmering."""
+    frames = []
+    for f in range(FRAMES):
+        a = np.zeros((32, 32, 4), np.uint8)
+        for y in range(32):   # the blade (u 0-4): green-white, see-through, bright streaks drifting up a little each frame
+            t = y / 31
+            for x in range(8):
+                streak = 1.0 if (x + int(y * 0.35) + (FRAMES - f)) % 4 == 0 else 0.0
+                base = np.array([95, 215, 150]) * (1 - t) + np.array([190, 248, 220]) * t
+                a[y, x, :3] = np.clip(base + streak * 40, 0, 255)
+                a[y, x, 3] = 150 + int(75 * streak)
+        for y in range(32):   # u 4-5: the wind lines, a pulse running up them
+            k = 0.75 + 0.25 * math.sin((y / 32 + f / FRAMES) * 2 * math.pi * 2)
+            a[y, 8:10] = (int(240 * k), 255, int(248 * k), 230)
+        for y in range(32):   # the grip stuff (u 5-8)
+            for x in range(10, 16):
+                a[y, x] = (205, 180, 135, 255) if (y // 2) % 3 else (60, 150, 95, 255)
+        k = 0.8 + 0.2 * math.sin(f / FRAMES * 2 * math.pi)
+        a[0:8, 16:20] = (int(175 * k), int(245 * k), int(210 * k), 210)   # the vortex, breathing
+        a[8:16, 16:20] = (225, 235, 225, 255)
+        frames.append(a)
+    return np.concatenate(frames, axis=0)
+
+def tex_zephyr(): return Image.fromarray(tex_zephyr_frames()[:32], "RGBA")
+
+def tex_meridian_frames():
+    """The stars in the glass twinkle, a glint runs up the gold edges, the tip star pulses."""
     r = np.random.default_rng(7)
-    for y in range(32):   # the blade: midnight-blue glass, darker at the spine, tiny stars inside
-        for x in range(8):
-            ridge = 1 - abs(x - 3.5) / 4
-            c = np.array([18, 26, 78]) * (1 - 0.35 * ridge) + np.array([40, 60, 150]) * 0.35 * ridge
-            a[y, x, :3] = c; a[y, x, 3] = 225
-    for _ in range(26):
-        x, y = r.integers(0, 8), r.integers(0, 32)
-        a[y, x] = (255, 236, 170, 255) if r.random() < 0.6 else (200, 215, 255, 255)
-    a[:, 8:10] = (240, 196, 92, 255)               # u 4-5: gold edge lines
-    for y in range(32):                            # the grip: navy leather with a gold wrap
-        for x in range(10, 16):
-            a[y, x] = (240, 196, 92, 255) if y % 5 == 0 else (22, 28, 60, 255)
-    a[0:8, 16:20] = (255, 246, 210, 255)           # u 8-10, v 0-4: the tip star and the guard's stars (white-gold)
-    a[8:16, 16:20] = (232, 186, 80, 255)           # u 8-10, v 4-8: gold
-    return Image.fromarray(a, "RGBA")
+    stars = [(r.integers(0, 8), r.integers(0, 32), r.random() * 6.28, r.random() < 0.6) for _ in range(26)]
+    frames = []
+    for f in range(FRAMES):
+        a = np.zeros((32, 32, 4), np.uint8)
+        for y in range(32):
+            for x in range(8):
+                ridge = 1 - abs(x - 3.5) / 4
+                c = np.array([18, 26, 78]) * (1 - 0.35 * ridge) + np.array([40, 60, 150]) * 0.35 * ridge
+                a[y, x, :3] = c; a[y, x, 3] = 225
+        for (x, y, ph, gold) in stars:
+            k = 0.5 + 0.5 * math.sin(ph + f * 2 * math.pi / FRAMES)
+            c = (np.array((255, 236, 170)) if gold else np.array((200, 215, 255))) * (0.3 + 0.7 * k)
+            a[y, x] = (*c.astype(np.uint8), 255)
+        glint = int((f / FRAMES) * 40) - 4
+        for y in range(32):   # gold edges with a glint running up them
+            g = max(0.0, 1 - abs((31 - y) - glint) / 3)
+            a[y, 8:10] = (int(240 + 15 * g), int(196 + 59 * g), int(92 + 150 * g), 255)
+        for y in range(32):
+            for x in range(10, 16):
+                a[y, x] = (240, 196, 92, 255) if y % 5 == 0 else (22, 28, 60, 255)
+        k = 0.7 + 0.3 * math.sin(f / FRAMES * 2 * math.pi)
+        a[0:8, 16:20] = (255, int(246 * k + 9), int(210 * k), 255)   # the stars (tip, guard, grip, drifting): pulsing
+        a[8:16, 16:20] = (232, 186, 80, 255)
+        frames.append(a)
+    return np.concatenate(frames, axis=0)
+
+def tex_meridian(): return Image.fromarray(tex_meridian_frames()[:32], "RGBA")
 
 def tex_twin():
     z, m = np.asarray(tex_zephyr()).copy(), np.asarray(tex_meridian())
@@ -159,14 +182,15 @@ def meridian():
     for i, (dx, dz) in enumerate(((0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45))):   # four gold lines running down it
         els.append(el([8 + dx - 0.07, 5.2, 8 + dz - 0.07], [8 + dx + 0.07, 11.0, 8 + dz + 0.07], box((4, 0, 5, 16)), name=f"gripline{i}", glow=True))
     els += star(8, 4.4, 8, 0.6, (8, 0, 10, 4), "pommel")
-    for i in range(10):   # the guard: a thin gold ring floating round the blade's foot, four stars on it
+    els.append(el([7.45, 11.0, 7.1], [8.55, 12.0, 8.9], box((8, 4, 10, 8)), name="collar"))   # a gold collar: grip, guard and blade meet on it
+    for i in range(10):   # the guard: a thin gold ring round the blade's foot, four stars on it
         a = i * 2 * math.pi / 10
         cx, cz = 8 + math.cos(a) * 1.5, 8 + math.sin(a) * 1.5
         els.append(el([cx - 0.12, 11.35, cz - 0.12], [cx + 0.12, 11.45, cz + 0.12], box((8, 4, 10, 8)), name=f"ring{i}", glow=True))
     for i, (dx, dz) in enumerate(((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))):
         els += star(8 + dx, 11.4, 8 + dz, 0.36, (8, 0, 10, 4), f"gs{i}")
     # the blade: shards of night-blue glass floating one above another with thin gaps, gold at their edges
-    shards = [(11.8, 15.3), (15.3, 18.9), (18.9, 22.3), (22.3, 25.7), (25.7, 29.5)]
+    shards = [(11.9, 15.3), (15.3, 18.9), (18.9, 22.3), (22.3, 25.7), (25.7, 29.5)]
     for i, (y0, y1) in enumerate(shards):
         w0 = 0.9 - 0.06 * i
         cuts = [y0 + (y1 - y0) * j / 4 for j in range(5)]
@@ -257,7 +281,8 @@ def tex_twin_frames():
         a[:, 12:14] = (240, 196, 92, 255)    # gold
         a[:, 14:16] = (18, 22, 52, 255)      # midnight wrap
         a[:, 16:18] = (90, 210, 150, 255)    # green cord
-        a[:, 18:20] = (255, 244, 200, 255)   # gold-white star light
+        k = 0.7 + 0.3 * math.sin(f / TW_FRAMES * 2 * math.pi)
+        a[:, 18:20] = (255, int(200 + 44 * k), int(150 + 50 * k), 255)   # gold-white star light, pulsing
         frames.append(a)
     return np.concatenate(frames, axis=0)
 
@@ -303,11 +328,9 @@ def icon(name):
 
 def write():
     for name, (geo, tex) in SWORDS.items():
-        if name == "twin_sky_blade":   # animated: twinkling stars, drifting wind
-            Image.fromarray(tex_twin_frames(), "RGBA").save(os.path.join(TEX, name + ".png"))
-            json.dump({"animation": {"frametime": 3, "interpolate": True}}, open(os.path.join(TEX, name + ".png.mcmeta"), "w"))
-        else:
-            tex().save(os.path.join(TEX, name + ".png"))
+        frames = {"zephyr_edge": tex_zephyr_frames, "meridian_spike": tex_meridian_frames, "twin_sky_blade": tex_twin_frames}[name]()   # all animated
+        Image.fromarray(frames, "RGBA").save(os.path.join(TEX, name + ".png"))
+        json.dump({"animation": {"frametime": 3, "interpolate": True}}, open(os.path.join(TEX, name + ".png.mcmeta"), "w"))
         model = {"credit": "Iron Spell Grimoire - " + name + " (tools/sky_blades.py)", "render_type": "minecraft:translucent",
                  "textures": {"0": "iron_spell_grimoire:item/" + name, "particle": "iron_spell_grimoire:item/" + name},
                  "elements": geo(), "display": display(BIGGER[name])}
