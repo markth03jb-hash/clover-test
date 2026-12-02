@@ -258,21 +258,6 @@ def align_like_yami(obj_path):
 
 
 
-def edge_forward(obj_path):
-    """Half a turn about the blade (Y, through the grip at 8, 8): in the hand its edge faces forward, not back at you
-    (1.134.0). A rotation, so the faces keep their winding. Plain Python, run after align_like_yami."""
-    out = []
-    for line in open(obj_path):
-        if line.startswith("v ") or line.startswith("vn "):
-            tag, x, y, z = line.split()[:4]
-            x, y, z = float(x), float(y), float(z)
-            if tag == "v": x, z = 1.0 - x, 1.0 - z
-            else: x, z = -x, -z
-            out.append("%s %.6f %.6f %.6f\n" % (tag, x, y, z))
-        else: out.append(line)
-    open(obj_path, "w").writelines(out)
-
-
 def recolor_wing_black(obj_path):
     """The first wing in the Last Seraph's true colour: black (the anime's), its glowing finest tips left salt-white.
     Moves the UVs of the wing's plain faces from the atlas's "white" cell to its "ink" cell (rivals.png, 32 px cells:
@@ -308,7 +293,6 @@ def to_game(out):
           "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.6] * 3}}
     export("demon_katana", katana, GRIP, kd, out)
     align_like_yami(os.path.join(out, "demon_katana.obj"))
-    edge_forward(os.path.join(out, "demon_katana.obj"))
     wd = {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
           "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.35] * 3}}
     export("bound_wing", wing, 0.0, wd, out)

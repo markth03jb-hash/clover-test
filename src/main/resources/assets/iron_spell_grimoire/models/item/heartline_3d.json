@@ -3167,8 +3167,8 @@
     "firstperson_righthand": {
       "rotation": [
         0,
-        180,
-        20
+        0,
+        -20
       ],
       "translation": [
         1.13,
@@ -3184,8 +3184,8 @@
     "firstperson_lefthand": {
       "rotation": [
         0,
-        180,
-        -20
+        0,
+        20
       ],
       "translation": [
         1.13,
