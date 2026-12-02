@@ -339,6 +339,13 @@ def write():
                 assert -16 <= v <= 32, (name, e.get("name"), v)   # Minecraft rejects item models outside -16..32
         json.dump(model, open(os.path.join(MD, name + "_3d.json"), "w"), indent=1)
         json.dump({"parent": "iron_spell_grimoire:item/" + name + "_3d"}, open(os.path.join(MD, name + ".json"), "w"), indent=1)
+    # the G wheel's sword pictures: each sword itself, drawn from its model, on the diagonal
+    for name, icon_name in (("zephyr_edge", "wind_zephyr_edge"), ("meridian_spike", "star_meridian_spike"), ("twin_sky_blade", "sky_twin_blade")):
+        geo, tex = SWORDS[name]
+        big = render(geo(), tex(), 256, 90, 0, bg=(0, 0, 0), zoom=1.45).rotate(-45, resample=Image.BICUBIC, fillcolor=(0, 0, 0))
+        a = np.asarray(big.convert("RGB")).astype(int)
+        rgba = np.dstack([a, np.where(a.sum(axis=2) > 12, 255, 0)]).astype(np.uint8)
+        Image.fromarray(rgba, "RGBA").resize((64, 64), Image.LANCZOS).save(os.path.join(ROOT, "textures", "gui", "spell_icons", icon_name + ".png"))
 
 # ------------------------------------------------------------------ a preview of the 3D models (no game needed)
 NORM = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}

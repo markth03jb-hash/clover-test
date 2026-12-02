@@ -87,7 +87,13 @@ public class WindSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); com.ironspellgrimoire.server.StellarCombos.cast(sp, spellId.getPath()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); com.ironspellgrimoire.server.StellarCombos.cast(sp, spellId.getPath());
+            String id = spellId.getPath();
+            float pw = getSpellPower(spellLevel, caster) * com.ironspellgrimoire.server.SkyBlades.empower(sp, id);
+            if (id.equals("spirit_dive") && com.ironspellgrimoire.server.GaleForm.in(sp)) com.ironspellgrimoire.server.GaleForm.skybreaker(sp);
+            else effect.perform(sp, pw);
+            if (com.ironspellgrimoire.server.GaleForm.third(sp, id)) { final float echo = pw * com.ironspellgrimoire.server.GaleForm.ECHO;
+                com.ironspellgrimoire.server.AstaFx.later(8, () -> { if (sp.isAlive()) effect.perform(sp, echo); }); } }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

@@ -221,6 +221,10 @@ public final class UiShots {
         steps.add(new Step("sky_meridian_tp", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT), 12, true));
         steps.add(new Step("sky_twin_fp", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.skyBlade(p, "twin")); }, 20, true));
         steps.add(new Step("sky_twin_tp", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT), 12, true));
+        steps.add(new Step("gale_form", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.gale(p, "form")); }, 40, true));
+        steps.add(new Step("gale_sky", () -> onServer(p -> UiShotsServer.gale(p, "sky")), 34, true));
+        steps.add(new Step("gale_arc", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.gale(p, "arc")); }, 7, true));
+        steps.add(new Step("gale_done", () -> onServer(p -> UiShotsServer.gale(p, "done")), 4, true));
         steps.add(new Step("sky_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.skyBlade(p, "none")); }, 4, true));
         steps.add(new Step("gw_done", () -> { GrimoireWheel.forceOpen = false; io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); }, 4, true));
         steps.add(new Step("rift_crack", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); riftCrack(6); }, 40, true));

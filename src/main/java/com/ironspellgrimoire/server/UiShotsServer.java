@@ -404,6 +404,47 @@ public final class UiShotsServer {
         }
     }
 
+    /** Gale Form (batch 1): the form from behind, Skybreaker's tornado, the Zephyr Edge's wind arc. */
+    public static void gale(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b != null && StellarSide.isWind(b)) StellarSide.setSide(b, false);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                WindFx.testDive(p, 1200);
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(sl, p.getX(), p.getY() + 1.5, p.getZ(), p.getYRot(), 10f);
+            }
+            case "sky" -> {   // Skybreaker: a husk ahead, the dive onto it
+                faceForward(p);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                Vec3 at = p.position().add(look.scale(9));
+                if (h != null) { h.moveTo(at.x, p.getY() - 1.5, at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h); }
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+                GaleForm.skybreaker(p);
+                AstaFx.later(14, () -> { p.teleportTo(sl, at.x - look.x * 7, at.y + 1, at.z - look.z * 7, p.getYRot(), 15f); });
+            }
+            case "arc" -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                faceForward(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.ZEPHYR_EDGE.get()));
+                SkyBlades.testReset(p);
+                AstaFx.later(4, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.airSwing(p); });
+            }
+            default -> {
+                WindFx.testEndDive(p);
+                if (!p.isCreative()) { p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+            }
+        }
+    }
+
     /** The Wind Grimoire's summoned swords, held (first and third person - the client step picks the camera). */
     public static void skyBlade(ServerPlayer p, String which) {
         faceForward(p);

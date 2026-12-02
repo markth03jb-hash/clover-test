@@ -278,6 +278,7 @@ public final class SkyTrees {
                     sl.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.2f, 0.7f);
                     return true;
                 }
+                case 4 -> { return SkyBlades.call(p); }   // Zephyr Edge
                 default -> {   // Sylph Ward
                     s.shelterUntil = now + 80;
                     fx(sl, 23, p.position(), Vec3.ZERO, 1.6f, 80, p.getId());

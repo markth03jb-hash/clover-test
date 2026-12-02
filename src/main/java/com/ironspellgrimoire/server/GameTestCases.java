@@ -421,6 +421,8 @@ final class GameTestCases {
         queue.add(new StellarChapterTest());
         queue.add(new StarRulesTest());
         queue.add(new StellarCombosTest());
+        queue.add(new GaleFormTest());
+        queue.add(new ZephyrEdgeTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1698,6 +1700,103 @@ final class GameTestCases {
         java.util.Set<String> out = new java.util.HashSet<>();
         for (var sl : io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(b).getAllSpells()) if (sl != null && sl.getSpell() != null) out.add(sl.getSpell().getSpellResource().getPath());
         return out;
+    }
+
+    /** Gale Form: every third wind page twice, the dodge (and its 1.5 s), the mana drain ending it, Skybreaker's tornado. */
+    static final class GaleFormTest extends Test {
+        GaleFormTest() { super("gale form: echo, dodge, drain, Skybreaker"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{GaleForm.class, WindFx.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob z;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); GaleForm.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                if (t == 1) {
+                    WindFx.testDive(p, 1200);
+                    if (!GaleForm.in(p)) bad.add("not in the form");
+                    boolean a = GaleForm.third(p, "wind_blade_shower"), b = GaleForm.third(p, "wind_blade_shower"), c = GaleForm.third(p, "wind_blade_shower");
+                    if (a || b || !c) bad.add("the echo should come on the third page only (" + a + b + c + ")");
+                    p.setYRot(0f); p.setXRot(0f);
+                    p.setDeltaMovement(Vec3.ZERO);
+                    GaleForm.dodge(p, 0);
+                    if (p.getDeltaMovement().horizontalDistance() < GaleForm.DODGE * 0.9) bad.add("the dodge didn't carry you");
+                    p.setDeltaMovement(Vec3.ZERO);
+                    GaleForm.dodge(p, 0);
+                    if (p.getDeltaMovement().horizontalDistance() > 0.01) bad.add("a second dodge inside 1.5 s");
+                    md.setMana(4);
+                }
+                if (t == 45) {
+                    if (GaleForm.in(p)) bad.add("the form outlasted its mana");
+                    // Skybreaker: look down just ahead, a zombie by the landing
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 50f);
+                    md.setMana(1000);
+                    WindFx.testDive(p, 1200);
+                    z = EntityType.ZOMBIE.create(sl());
+                    z.moveTo(home.x + 1, home.y, home.z + 3, 0, 0);
+                    z.setNoAi(true);
+                    sl().addFreshEntity(z);
+                    GaleForm.skybreaker(p);
+                }
+                if (t == 130) {
+                    if (z != null && z.isAlive() && z.getHealth() >= z.getMaxHealth()) bad.add("the tornado never hurt the zombie");
+                    if (z != null) z.discard();
+                    WindFx.testEndDive(p);
+                    GaleForm.testReset(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "third page echoes, dodge 1.5 s, out of mana ends it, Skybreaker's tornado hurts");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { WindFx.testEndDive(p); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Zephyr Edge: called by the wheel, the wind arc (ahead only), the 1 s empower, the reach, every third hit lifts you. */
+    static final class ZephyrEdgeTest extends Test {
+        ZephyrEdgeTest() { super("zephyr edge: call, arc, empower, reach"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{SkyBlades.class, com.ironspellgrimoire.item.SkyBladeItem.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob front, back;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); SkyBlades.testReset(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                    SkyBlades.call(p);
+                    if (!SkyBlades.zephyr(p)) bad.add("the wheel didn't put the Zephyr Edge in hand");
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);   // facing +z
+                    front = EntityType.ZOMBIE.create(sl()); front.moveTo(home.x, home.y, home.z + 3, 0, 0); front.setNoAi(true); sl().addFreshEntity(front);
+                    back = EntityType.ZOMBIE.create(sl()); back.moveTo(home.x, home.y, home.z - 3, 0, 0); back.setNoAi(true); sl().addFreshEntity(back);
+                    SkyBlades.airSwing(p);
+                    if (SkyBlades.empower(p, "wind_blade_shower") != SkyBlades.EMPOWER) bad.add("a wind page right after a swing wasn't empowered");
+                    if (SkyBlades.empower(p, "wind_blade_shower") != 1f) bad.add("the empower answered twice");
+                }
+                if (t == 8) {
+                    if (front.getHealth() >= front.getMaxHealth()) bad.add("the arc missed the zombie ahead");
+                    if (back.getHealth() < back.getMaxHealth()) bad.add("the arc hit the zombie behind");
+                    var reach = p.getAttribute(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get());
+                    if (reach.getValue() < reach.getBaseValue() + 0.99) bad.add("no +1 reach in hand");
+                    front.setHealth(front.getMaxHealth());
+                    p.setDeltaMovement(Vec3.ZERO);
+                    for (int i = 0; i < 3; i++) { SkyBlades.testReset(p); for (int k = 0; k < i; k++) SkyBlades.st(p).hits++; }
+                    SkyBlades.hit(p, front);
+                    if (p.getDeltaMovement().y < SkyBlades.LIFT * 0.9) {
+                        // (the 3rd-hit lift: the state holds 2 hits, so this one is the third)
+                        bad.add("the third hit didn't lift you");
+                    }
+                    SkyBlades.call(p);
+                    if (SkyBlades.zephyr(p)) bad.add("calling it again didn't let it go");
+                    front.discard(); back.discard();
+                    SkyBlades.testReset(p);
+                    if (bad.isEmpty()) pass(name, "wheel call/dismiss, arc ahead not behind, +25% once in 1 s, +1 reach, third hit lifts");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); return true; }
+        }
     }
 
     /** The Wind Grimoire's flip: a tap turns it Gale <-> Stellar and swaps the pages on the wheel; 3 s between turns. */

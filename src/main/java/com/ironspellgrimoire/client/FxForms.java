@@ -226,7 +226,8 @@ final class FxForms extends FxBase {
    }
 
    /**
-    * Spirit Dive (Yuno merged with Sylph): four wings of wind on the back - two large upper wings and two smaller
+    * Gale Form (the reworked Spirit Dive): one pair of great energy wings, a mantle of streaming wind, and the wind spirit's
+    * faint shape over your shoulders. (Old note: four wings of wind on the back - two large upper wings and two smaller
     * lower ones - made of long, glowing, half-transparent feathers of air that flutter, plus two rings of wind turning
     * around the body.
     */
@@ -247,7 +248,8 @@ final class FxForms extends FxBase {
       Vec3 back = base.add(0.0, h * 0.74, 0.0).subtract(fw.scale(0.22));
       Vec3 up = new Vec3(0, 1, 0);
       // {root height offset, base angle up from horizontal (deg), length, feathers}
-      double[][] wings = {{0.08, 38, 1.9, 6}, {-0.35, -22, 1.1, 4}};
+      // Gale Form: one pair of great energy wings (seven long feathers each)
+      double[][] wings = {{0.06, 34, 2.3, 7}};
       for (double[] wg : wings) {
          for (int side = -1; side <= 1; side += 2) {
             Vec3 root = back.add(0, wg[0], 0).add(lf.scale(0.12 * side));
@@ -265,6 +267,40 @@ final class FxForms extends FxBase {
             }
          }
       }
+      // the wind mantle: ribbons of air falling from the shoulders and streaming back, rippling as you move
+      double spd = Math.min(1.0, p.getDeltaMovement().horizontalDistance() * 4.0);
+      for (int r = -3; r <= 3; r++) {
+         Vec3 top = base.add(0, h * 0.8, 0).add(lf.scale(r * 0.085)).subtract(fw.scale(0.16 + Math.abs(r) * 0.01));
+         Vec3 prev = top;
+         for (int k = 1; k <= 7; k++) {
+            double t = k / 7.0;
+            double wave = Math.sin(now * 0.32 - k * 0.9 + r * 0.7) * 0.07 * t;
+            Vec3 q = top.add(0, -h * 0.72 * t + spd * 0.25 * t * t, 0)
+                  .subtract(fw.scale(0.06 + t * t * (0.35 + spd * 0.7)))
+                  .add(lf.scale(r * 0.03 * t + wave));
+            gline(m, cam, prev, q, 0.035F - (float)t * 0.02F, WIND, a * 0.38F * (float)(1.0 - t * 0.7));
+            prev = q;
+         }
+      }
+      // the wind spirit itself, faint over your shoulders: a head and shoulders of moving air just behind you
+      Vec3 sp = base.add(0, h + 0.05 + Math.sin(now * 0.07) * 0.04, 0).subtract(fw.scale(0.42));
+      Vec3 prevS = null;
+      for (int k = 0; k <= 18; k++) {   // the head
+         double t = Math.PI * 2 * k / 18 + now * 0.02;
+         Vec3 q = sp.add(0, 0.34 + Math.sin(t) * 0.24, 0).add(lf.scale(Math.cos(t) * 0.19));
+         if (prevS != null) gline(m, cam, prevS, q, 0.02F, WIND, a * 0.22F);
+         prevS = q;
+      }
+      for (int side = -1; side <= 1; side += 2) {   // shoulders sweeping down into the wings
+         Vec3 prev = sp.add(0, 0.1, 0).add(lf.scale(side * 0.12));
+         for (int k = 1; k <= 6; k++) {
+            double t = k / 6.0;
+            Vec3 q = sp.add(lf.scale(side * (0.12 + t * 0.55))).add(0, 0.1 - t * t * 0.45 + Math.sin(now * 0.2 + k) * 0.02, 0).subtract(fw.scale(t * 0.1));
+            gline(m, cam, prev, q, 0.022F, WIND, a * 0.2F * (float)(1.0 - t * 0.5));
+            prev = q;
+         }
+      }
+      halo(m, cam, sp.add(0, 0.38, 0).add(fw.scale(0.15)), 0.22, white, a * 0.12F);
       // the crown of wind: a thin circlet of light around the brow with five tall feathers of air rising from it,
       // the middle one tallest, all swaying slightly
       double hyr = Math.toRadians(Mth.rotLerp(pt, p.yHeadRotO, p.yHeadRot));

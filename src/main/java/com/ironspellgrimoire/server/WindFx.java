@@ -722,7 +722,18 @@ public class WindFx {
         });
     }
 
+    /** Gale Form (Spirit Dive) closes now: out of time or out of mana. */
+    public static void endDive(ServerPlayer p) {
+        if (DIVE.remove(p.getUUID()) == null) return;
+        sendDive(p, 0);
+        speed(p, false);
+        FxSend.ring(p.serverLevel(), W, p.position().add(0, 0.05, 0), 3f, 0.3f, 0.05f, 8);
+        GaleForm.closed(p);
+        SkyBlades.formChanged(p);
+    }
+
     /** Test / picture hook: Spirit Dive ends now. */
+    static void testDive(ServerPlayer p, int ticks) { DIVE.put(p.getUUID(), p.serverLevel().getGameTime() + ticks); sendDive(p, ticks); speed(p, true); }
     static void testEndDive(ServerPlayer p) { DIVE.remove(p.getUUID()); sendDive(p, 0); speed(p, false); }
 
     private static void sendDive(ServerPlayer p, int life) {
@@ -927,10 +938,7 @@ public class WindFx {
         Long d = DIVE.get(id);
         if (d != null) {
             if (now > d) {
-                DIVE.remove(id);
-                sendDive(p, 0);
-                speed(p, false);
-                FxSend.ring(p.serverLevel(), W, p.position().add(0, 0.05, 0), 3f, 0.3f, 0.05f, 8);
+                endDive(p);
                 p.displayClientMessage(Component.translatable("ui.iron_spell_grimoire.dive.close").withStyle(ChatFormatting.GREEN), true);
             } else {
                 p.fallDistance = 0;

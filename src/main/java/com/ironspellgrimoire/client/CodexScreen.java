@@ -242,7 +242,7 @@ public class CodexScreen extends Screen {
                         keys.append(n.name()).append(" or ").append(com.ironspellgrimoire.server.BookTree.node(tk, n.excl()).name()).append(";  ");
                 para(out, keys.toString().replaceAll(";  $", "."), w);
                 para(out, "## The G wheel", w);
-                for (int i = 0; i < 4; i++) para(out, com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.BookTree.WHEEL_DESC[tk][i], w);
+                for (int i = 0; i < com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk].length; i++) para(out, com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.BookTree.WHEEL_DESC[tk][i], w);
             }
             if (I18n.exists(key + ".lore")) for (var l : font.split(Component.literal(I18n.get(key + ".lore")).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
         } else pageTitle = "";

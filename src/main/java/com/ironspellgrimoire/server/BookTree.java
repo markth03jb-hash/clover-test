@@ -434,6 +434,7 @@ public final class BookTree {
         // the G wheel: ways to move and to keep clear - none of them strikes
         l.add(n("w1", 1, 5, "g4", 1, 2, WHEEL, "Updraft", "G wheel: the wind lifts you high into the air, and you drift down light as a leaf.", "wind_updraft"));
         l.add(n("w2", 4, 5, "s4", 1, 2, WHEEL, "Crosswind", "G wheel: a gust that blows every foe within 8 blocks away from you.", "wind_crosswind"));
+        l.add(n("w4", 0, 5, "g5|w1", 1, 2, WHEEL, "Zephyr Edge", "G wheel: call the Zephyr Edge - a long blade of pressed wind - into your hand (on the Stellar side, the Meridian Spike).", "wind_zephyr_edge"));
         l.add(n("w3", 7, 5, "a4", 1, 2, WHEEL, "Sylph Ward", "G wheel: 4 s of wind round you - projectiles that reach you are torn apart, and whoever strikes you up close is thrown back.", "wind_shelter"));
         // keystones
         l.add(k("K1", 1, 6, "g5|w1", "K2", "Gale Force", "Your pages strike 15% harder - but you take 10% more from everything."));
@@ -776,20 +777,20 @@ public final class BookTree {
 
     // ------------------------------------------------------------------ the G wheel
     private static final Map<UUID, long[]> WHEEL_CD = new HashMap<>();
-    /** The wheel's four abilities: slot 0 is always there, 1-3 need their wheel node. */
-    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
+    /** The wheel's abilities (four; the Wind Grimoire's five - its sword): slot 0 is always there, the rest need their wheel node. */
+    public static final String[][] WHEEL_IDS = {{"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w2", "w1", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3", "w4"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}, {"", "w1", "w2", "w3"}};
     public static final String[][] WHEEL_NAMES = {{"Stance Shift", "Hover Vector", "Reverse Charge", "Air Lance"},
             {"Detonate All", "Fuse Mode", "Primed Coin", "Defuse"}, {"Glimpse", "Borrowed Second", "Foretold Strike", "Fate Thread"},
             {"Restrain / Release", "Call to Family", "Salt Wall", "Wing Dash"}, {"Read the Signs", "Cross My Path", "Bad Penny", "Final Notice"},
             {"Sword Call", "Black Divergence", "Null Ward", "Black Leap"}, {"Dark Cloak", "Shadow Step", "Void Grip", "Night Fall"},
-            {"Gust Step", "Updraft", "Crosswind", "Sylph Ward"}, {"Turn the Page", "Solar Step", "Morning Light", "Sun Gift"},
+            {"Gust Step", "Updraft", "Crosswind", "Sylph Ward", "Zephyr Edge"}, {"Turn the Page", "Solar Step", "Morning Light", "Sun Gift"},
             {"Quickdraw", "Sheathe", "Breathe", "Pulse Sense"}, {"Change Forecast", "Tailwind Hop", "Umbrella", "Clear Skies"},
             {"Vault Step", "Chain Grapple", "Ripple Ward", "Gold Lift"}, {"Sheathe", "Blur Step", "Mark Prey", "Sidestep"}};
     public static final String[][] WHEEL_ICONS = {{"vec_stance", "vec_hover", "vec_reverse", "vec_lance"},
             {"detonate", "fuse_mode", "fuse_coin", "fuse_defuse"}, {"fore_glimpse", "fore_second", "fore_strike", "fore_thread"},
             {"bd_restrain", "bd_family", "bd_saltwall", "bd_wingdash"}, {"omen_signs", "omen_cross", "omen_penny", "omen_notice"},
             {"sword_call", "black_divergence", "null_ward", "falling_cleave"}, {"dark_cloak", "dark_step", "void_grip", "night_fall"},
-            {"wind_gust_step", "wind_updraft", "wind_crosswind", "wind_shelter"}, {"sun_page", "sun_step", "sun_morning", "sun_glow"},
+            {"wind_gust_step", "wind_updraft", "wind_crosswind", "wind_shelter", "wind_zephyr_edge"}, {"sun_page", "sun_step", "sun_morning", "sun_glow"},
             {"od_quickdraw", "od_sheathe", "od_breathe", "od_sense"}, {"wx_forecast", "wx_hop", "wx_umbrella", "wx_clear"},
             {"tr_step", "tr_grapple", "tr_ward", "tr_lift"}, {"sl_sheathe", "sl_blur", "sl_mark", "sl_side"}};
     public static final String[][] WHEEL_DESC = {
@@ -800,23 +801,23 @@ public final class BookTree {
             {"Every enemy within 16 blocks: +15 Misfortune.", "A line of five footprints ahead of you, at once.", "A Laden Token at your feet, waiting.", "Every enemy within 16 whose bar is half full or more meets its calamity now."},
             {"Call the swords out of the grimoire: the greatsword into an empty hand, the second into the other - or swap them over.", "A straight dash of 8 blocks, straight through foes.", "3 s: every projectile that reaches you crumbles, and spells hit you half as hard.", "Leap high and land without a scratch; foes within 4 of where you land are thrown back."},
             {"Cloak your blade in darkness for 10 s: your weapon blows deal 3 more and shroud what they hit.", "Step through the dark - up to 6 blocks ahead, at once.", "Drag every foe within 8 in toward you, and shroud them.", "Night falls round you for 4 s: foes within 6 are shrouded and slowed 40%."},
-            {"A gust carries you 6 blocks wherever you look - up, too.", "The wind lifts you high, and you drift down light as a leaf.", "A gust blows every foe within 8 away from you.", "4 s of wind round you: projectiles are torn apart, and strikers up close are thrown back."},
+            {"A gust carries you 6 blocks wherever you look - up, too.", "The wind lifts you high, and you drift down light as a leaf.", "A gust blows every foe within 8 away from you.", "4 s of wind round you: projectiles are torn apart, and strikers up close are thrown back.", "Call the Zephyr Edge into your hand (the Meridian Spike on the Stellar side) - or let it go."},
             {"Turn the book to its other pages - day or night - for 30 s, whatever the sun says.", "A dash of 6 blocks on a trail of light.", "Soft light mends you: 4 health over 4 s, and +20% speed while it lasts.", "Your sun meter is 30% higher for 20 s."},
             {"Draw the Heartline into your hand - no beat added.", "Sheathe the blade and spring 5 blocks back.", "One long breath: your heart drops 30 bpm at once.", "6 s: every foe's heartbeat shows over it, and you move 10% quicker."},
             {"Turn your sky to the next forecast: Sun, Rain, Storm, Hail, Wind, Fog.", "A long leap forward on the wind, landing soft.", "5 s: projectiles that reach you break on your cloud.", "Your sky clears to Sun; fire goes out and harmful effects lift."},
             {"Step into a ripple and out of another, up to 8 blocks where you look.", "A chain pulls you to where you look, up to 24 blocks.", "4 s: projectiles that reach you fall into a portal.", "A blade carries you up 8 blocks; you land soft."},
             {"Put the edge away: out of the fight, you move 20% faster for 5 s.", "A blur of 7 blocks wherever you look.", "6 s: every foe within 20 shows a scar, and you move 10% faster.", "Step aside - the next blow on you in 2 s misses."}};
-    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}, {40, 300, 200, 400}, {900, 120, 400, 900}, {40, 100, 400, 400}, {60, 160, 300, 600}, {60, 160, 400, 400}, {200, 60, 400, 200}};
+    public static final int[][] WHEEL_COOLDOWN = {{20, 300, 240, 160}, {40, 10, 120, 200}, {400, 200, 160, 300}, {10, 600, 300, 160}, {300, 400, 300, 900}, {30, 160, 400, 240}, {600, 120, 300, 600}, {40, 300, 200, 400, 20}, {900, 120, 400, 900}, {40, 100, 400, 400}, {60, 160, 300, 600}, {60, 160, 400, 400}, {200, 60, 400, 200}};
 
     public static boolean wheelOpen(Player p, int slot) {
         int k = kind(p);
-        if (k < 0 || slot < 0 || slot > 3) return false;
+        if (k < 0 || slot < 0 || slot >= WHEEL_IDS[k].length) return false;
         return slot == 0 || has(p, WHEEL_IDS[k][slot]);
     }
 
     public static int wheelCd(Player p, int slot) {
         long[] cd = WHEEL_CD.get(p.getUUID());
-        return cd == null ? 0 : (int) Math.max(0, cd[slot] - p.level().getGameTime());
+        return cd == null || slot >= cd.length ? 0 : (int) Math.max(0, cd[slot] - p.level().getGameTime());
     }
 
     public static void useWheel(ServerPlayer p, int slot) {
@@ -834,7 +835,7 @@ public final class BookTree {
             case TREASURE, SLASH -> BladeTrees.wheel(p, k, slot);
             default -> ForeseenFx.wheel(p, slot);
         };
-        if (done) WHEEL_CD.computeIfAbsent(p.getUUID(), u -> new long[4])[slot] = p.level().getGameTime() + WHEEL_COOLDOWN[k][slot];
+        if (done) WHEEL_CD.computeIfAbsent(p.getUUID(), u -> new long[5])[slot] = p.level().getGameTime() + WHEEL_COOLDOWN[k][slot];
         sync(p, false);
     }
 
@@ -843,11 +844,11 @@ public final class BookTree {
         ItemStack b = book(p);
         int k = kind(b);
         StringBuilder s = new StringBuilder();
-        int[] cd = new int[4];
+        int[] cd = new int[k >= 0 ? WHEEL_IDS[k].length : 4];
         int[] extra = new int[0];
         if (k >= 0) {
             for (Node x : TREES.get(k)) { int r = rank(b, x.id()); if (r > 0 && x.kind() != ROOT) s.append(x.id()).append(':').append(r).append(','); }
-            for (int i = 0; i < 4; i++) cd[i] = wheelCd(p, i);
+            for (int i = 0; i < cd.length; i++) cd[i] = wheelCd(p, i);
             extra = switch (k) { case VECTOR -> VectorFx.extra(p); case FUSE -> FuseFx.extra(p); case BOUND -> BoundFx.extra(p); case OMEN -> OmenFx.extra(p); case BLACK, DARK -> EdgeTrees.extra(p, k); case WIND, MERIDIAN -> SkyTrees.extra(p, k); case OVERDRIVE, WEATHER -> DriveTrees.extra(p, k); case TREASURE, SLASH -> BladeTrees.extra(p, k); default -> ForeseenFx.extra(p); };
         }
         long until = RESPEC.getOrDefault(p.getUUID(), 0L);
@@ -857,6 +858,8 @@ public final class BookTree {
 
     /** Client asks: 0 open the tree, 1 learn (id), 2 unlearn all, 3 use wheel slot (arg). */
     public static void act(ServerPlayer p, int action, int arg, String id) {
+        if (action == 6) { SkyBlades.airSwing(p); return; }   // a full swing at the air with a sky blade
+        if (action == 7) { GaleForm.dodge(p, arg); return; }  // Gale Form's dodge (a double-tapped direction)
         if (kind(p) < 0) return;
         switch (action) {
             case 0 -> { if (!StellarSide.tap(p)) sync(p, true); }   // a tap: the Wind Grimoire's flip (or its sealed pages), else the tree
