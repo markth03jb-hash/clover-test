@@ -65,6 +65,7 @@ public final class ClientEntities {
         e.registerEntityRenderer(AddonEntities.INFECTED_BRUTE.get(), InfectedBruteRenderer::new);
         e.registerEntityRenderer(AddonEntities.FAMILIAR.get(), FamiliarRenderer::new);
         e.registerEntityRenderer(AddonEntities.MEMORY_GUARDIAN.get(), MemoryGuardianRenderer::new);
+        e.registerEntityRenderer(AddonEntities.RIFT_LORD.get(), RiftLordRenderer::new);
         e.registerEntityRenderer(AddonEntities.CINDER_SOVEREIGN.get(), CinderSovereignRenderer::new);
         e.registerEntityRenderer(AddonEntities.SHADOW_SOLDIER.get(), ShadowSoldierRenderer::new);
         e.registerEntityRenderer(AddonEntities.OATHBOUND_KNIGHT.get(), OathboundKnightRenderer::new);

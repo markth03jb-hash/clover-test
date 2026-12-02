@@ -10,6 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -33,8 +35,14 @@ public final class BroomFlight {
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
-        if (p.tickCount % 100 == 13 && !p.getPersistentData().getBoolean("isg_broom_given") && holdsGrimoire(p)) give(p);
+        if (p.tickCount % 100 == 13 && !given(p) && holdsGrimoire(p)) give(p);
         if (!(p.getVehicle() instanceof BroomEntity b)) return;
+        if (p.tickCount % 10 == 0 && grounded(p)) {   // no flying over a boss fight, the Rift or the story's places
+            p.stopRiding();
+            b.discard();
+            p.displayClientMessage(Component.literal(noFlyReason(p)).withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         double sp = b.getDeltaMovement().length();
         if (p.tickCount % 20 == 0) {   // its bands in the rider's grimoire colours
             GrimoireMastery.Book bk0 = GrimoireMastery.bookOf(Utils.getPlayerSpellbookStack(p));
@@ -61,6 +69,18 @@ public final class BroomFlight {
         }
     }
 
+    /** Where a broom won't fly: in the Rift and the story's places (fights are on foot there), and near a boss. */
+    public static boolean grounded(Player p) {
+        if (Rifts.guarded(p.level().dimension())) return true;
+        for (net.minecraft.world.entity.LivingEntity e : p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(40),
+                x -> x.isAlive() && !(x instanceof Player) && x instanceof net.minecraft.world.entity.Mob && IceFx.boss(x))) return true;
+        return false;
+    }
+
+    public static String noFlyReason(Player p) {
+        return Rifts.guarded(p.level().dimension()) ? "Your broom won't fly here - this fight is on foot." : "Your broom won't fly with a boss this close.";
+    }
+
     private static boolean holdsGrimoire(ServerPlayer p) {
         ItemStack s = Utils.getPlayerSpellbookStack(p);
         if (s != null && !s.isEmpty() && IronSpellGrimoire.MODID.equals(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace())) return true;
@@ -68,8 +88,16 @@ public final class BroomFlight {
         return false;
     }
 
+    /** Kept across deaths (the player's persisted tag - plain persistent data is lost on respawn, which gave a second broom). */
+    static boolean given(Player p) {
+        return p.getPersistentData().getBoolean("isg_broom_given") || p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean("isg_broom_given");
+    }
+
     private static void give(ServerPlayer p) {
         p.getPersistentData().putBoolean("isg_broom_given", true);
+        CompoundTag per = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        per.putBoolean("isg_broom_given", true);
+        p.getPersistentData().put(Player.PERSISTED_NBT_TAG, per);
         ItemStack broom = new ItemStack(AddonItemRegistry.MAGIC_BROOM.get());
         if (!p.getInventory().add(broom)) p.drop(broom, false);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.4f);

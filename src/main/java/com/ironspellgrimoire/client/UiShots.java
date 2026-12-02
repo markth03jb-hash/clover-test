@@ -212,6 +212,9 @@ public final class UiShots {
         steps.add(new Step("hands_ours", () -> { mc.setScreen(null); RiftCrackClient.clear(); onServer(p -> UiShotsServer.hands(p, "ours")); }, 30, true));
         steps.add(new Step("hands_irons", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "irons")); }, 30, true));
         steps.add(new Step("hands_clear", () -> onServer(p -> UiShotsServer.hands(p, "clear")), 5, true));
+        steps.add(new Step("rift_room", () -> { mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.rift(p, "enter")); }, 60, true));
+        steps.add(new Step("rift_lords", () -> onServer(p -> UiShotsServer.rift(p, "lords")), 40, true));
+        steps.add(new Step("rift_done", () -> onServer(p -> UiShotsServer.rift(p, "done")), 20, true));
         steps.add(new Step("story3_cast", () -> { mc.setScreen(null); onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "cast3"); }); }, 20, true));
         steps.add(new Step("story3_mother", () -> onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "mother"); }), 20, true));
         steps.add(new Step("story3_ashwick", () -> onServer(p -> UiShotsServer.story(p, "ashwick")), 60, true));

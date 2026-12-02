@@ -210,6 +210,8 @@ public class ShadowSoldier extends PathfinderMob {
         UUID o = ownerUUID();
         if (o == null) return false;
         if (e.getUUID().equals(o)) return true;
+        Player m = owner();
+        if (m != null && !level().isClientSide && com.ironspellgrimoire.server.GrimoireParty.allies(m, e)) return true;   // its master's party
         return e instanceof ShadowSoldier s && o.equals(s.ownerUUID());
     }
 

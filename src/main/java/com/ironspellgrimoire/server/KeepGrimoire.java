@@ -24,7 +24,7 @@ import top.theillusivec4.curios.api.CuriosApi;
  * A grimoire stays with its mage through death. When a player dies (and keepInventory is off), every grimoire of this
  * addon they carry - in the spellbook slot or anywhere in their inventory - is taken out before the drops are made, and
  * put back when they respawn: the one that was worn goes back into the spellbook slot, the rest into the inventory.
- * The Grimoire Codex is kept the same way. Nothing else is kept: Iron's own spellbooks, other mods' books, scrolls, armour and everything else drop as usual.
+ * The Grimoire Codex, the Magic Broom and the story journal are kept the same way. Nothing else is kept: Iron's own spellbooks, other mods' books, scrolls, armour and everything else drop as usual.
  * The kept books wait in the player's persisted data (copied across the respawn by Forge), so a logout on the death
  * screen loses nothing; and as they never reach the ground, they can't be duplicated.
  */
@@ -67,11 +67,17 @@ public final class KeepGrimoire {
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (!ours(s) && !s.is(com.ironspellgrimoire.registry.AddonItemRegistry.GRIMOIRE_CODEX.get())) continue;   // (the Codex stays with you too)
+            if (!ours(s) && !keptToo(s)) continue;   // (the Codex, the broom and the story journal stay with you too)
             kept.add(s.save(new CompoundTag()));
             inv.setItem(i, ItemStack.EMPTY);
         }
         if (!kept.isEmpty()) persisted(p).put(KEY, kept);
+    }
+
+    /** Kept alongside the grimoires: the Codex, the Magic Broom and the story journal. */
+    static boolean keptToo(ItemStack s) {
+        return s.is(com.ironspellgrimoire.registry.AddonItemRegistry.GRIMOIRE_CODEX.get()) || s.is(com.ironspellgrimoire.registry.AddonItemRegistry.MAGIC_BROOM.get())
+                || s.is(com.ironspellgrimoire.registry.AddonItemRegistry.STORY_JOURNAL.get());
     }
 
     /** Back on their feet: the books come home. */

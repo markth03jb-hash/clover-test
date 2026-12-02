@@ -73,8 +73,34 @@ public final class StoryClient {
         if (!state.contains("target") || mc.level == null) return false;
         return state.getCompound("target").getString("dim").equals(mc.level.dimension().location().toString());
     }
+    /** The tracker's width. Goals that don't fit wrap onto more lines (they used to be cut off). */
+    static final int TW = 190;
+
+    static java.util.List<String> wrap(Font f, String t, int room) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (var l : f.getSplitter().splitLines(t, room, net.minecraft.network.chat.Style.EMPTY)) out.add(l.getString());
+        if (out.isEmpty()) out.add("");
+        return out;
+    }
+
+    static String prog(CompoundTag gl) { int n = gl.getInt("n"); return n > 1 ? gl.getInt("h") + "/" + n : ""; }
+
+    /** Lines the goals take (at most three goals; each wraps as needed). */
+    static int goalLines(Font f) {
+        java.util.List<CompoundTag> open = open();
+        if (open.isEmpty()) return wrap(f, state.getString("chTitle"), TW - 14).size();
+        int n = 0, shown = 0;
+        for (CompoundTag gl : open) {
+            if (shown++ >= 3) break;
+            String pr = prog(gl);
+            n += wrap(f, gl.getString("t"), TW - 14 - (pr.isEmpty() ? 0 : f.width(pr) + 6)).size();
+        }
+        return n;
+    }
+
     public static int trackerH() {
-        int lines = begun() ? Math.min(3, Math.max(1, open().size())) : 0;
+        Font f = Minecraft.getInstance().font;
+        int lines = begun() ? goalLines(f) : 0;
         return 16 + lines * 10 + (begun() && targetHere() ? 11 : 0) + (state.getInt("brand") > 0 ? 11 : 0) + 2;
     }
 
@@ -108,7 +134,7 @@ public final class StoryClient {
             TrackerMode.line(g, f, y, EMBER, "STORY", t, dx, dz, arrow, now, yaw);
             return;
         }
-        int w = 168, x = g.guiWidth() - w - 4, h = trackerH();
+        int w = TW, x = g.guiWidth() - w - 4, h = trackerH();
         g.fill(x, y, x + w, y + h, 0xA0100806);
         g.renderOutline(x, y, w, h, 0xC0B0602A);
         g.fill(x, y, x + 3, y + h, EMBER);
@@ -122,16 +148,17 @@ public final class StoryClient {
             int shown = 0;
             for (CompoundTag gl : open) {
                 if (shown++ >= 3) break;
-                String t = gl.getString("t");
-                int n = gl.getInt("n");
-                String prog = n > 1 ? "  " + gl.getInt("h") + "/" + n : "";
-                int room = w - 14 - f.width(prog);
-                if (f.width(t) > room) t = f.plainSubstrByWidth(t, room - 6) + "..";
-                g.drawString(f, t, x + 8, ty, 0xFFE8D8C8, false);
-                if (!prog.isEmpty()) g.drawString(f, prog.trim(), x + w - 6 - f.width(prog.trim()), ty, 0xFFFFFFFF, false);
-                ty += 10;
+                String prog = prog(gl);
+                int room = w - 14 - (prog.isEmpty() ? 0 : f.width(prog) + 6);
+                boolean first = true;
+                for (String line : wrap(f, gl.getString("t"), room)) {
+                    g.drawString(f, line, x + 8 + (first ? 0 : 4), ty, 0xFFE8D8C8, false);
+                    if (first && !prog.isEmpty()) g.drawString(f, prog, x + w - 6 - f.width(prog), ty, 0xFFFFFFFF, false);
+                    first = false;
+                    ty += 10;
+                }
             }
-            if (open.isEmpty()) { g.drawString(f, state.getString("chTitle"), x + 8, ty, 0xFFE8D8C8, false); ty += 10; }
+            if (open.isEmpty()) for (String line : wrap(f, state.getString("chTitle"), w - 14)) { g.drawString(f, line, x + 8, ty, 0xFFE8D8C8, false); ty += 10; }
             if (arrow) {
                 String d = (int) Math.sqrt(dx * dx + dz * dz) + " m " + com.ironspellgrimoire.server.Bounties.direction(dx, dz);
                 g.drawString(f, d, x + 22, ty + 1, 0xFFFFFFFF, false);

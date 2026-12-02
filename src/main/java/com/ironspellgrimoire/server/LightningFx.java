@@ -69,7 +69,7 @@ public class LightningFx {
     private static final Map<UUID, Long> DISCHARGE_CD = new HashMap<>();
     private static final UUID MODE_SPEED = UUID.fromString("d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6");
     private static final UUID MANIAC_SPEED = UUID.fromString("e2f3a4b5-c6d7-4e8f-90a1-b2c3d4e5f6a7");
-    private static final int MODE_TICKS = 25 * 20;
+    private static final int MODE_TICKS = 25 * 20 * ModeTime.LONGER;
 
     // ------------------------------------------------------------------ helpers
 

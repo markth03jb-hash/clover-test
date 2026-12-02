@@ -78,7 +78,7 @@ public class DarkFx {
     // ------------------------------------------------------------------ helpers
 
     private static List<LivingEntity> enemies(ServerLevel sl, ServerPlayer p, AABB box) {
-        return sl.getEntitiesOfClass(LivingEntity.class, com.ironspellgrimoire.AddonConfig.reach(box), x -> x != p && x.isAlive() && !x.isAlliedTo(p));
+        return sl.getEntitiesOfClass(LivingEntity.class, com.ironspellgrimoire.AddonConfig.reach(box), x -> x != p && x.isAlive() && !x.isAlliedTo(p) && !GrimoireParty.allies(p, x));
     }
 
     private static boolean wearsDarkGrimoire(ServerPlayer p) {
@@ -770,9 +770,9 @@ public class DarkFx {
      */
     public static void manaZone(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
-        ZONE.put(p.getUUID(), sl.getGameTime() + 400);
+        ZONE.put(p.getUUID(), sl.getGameTime() + ModeTime.ZONE);
         ZONE_POWER.put(p.getUUID(), power);
-        sendZone(p, 400);   // the dark mana pours out of you and fills the zone (drawn by the client: FxRenderer zone field)
+        sendZone(p, ModeTime.ZONE);   // the dark mana pours out of you and fills the zone (drawn by the client: FxRenderer zone field)
         p.displayClientMessage(Component.translatable("ui.iron_spell_grimoire.zone.open").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), true);
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.5f);
         sound(sl, p.position(), net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT, 0.8f, 0.6f);

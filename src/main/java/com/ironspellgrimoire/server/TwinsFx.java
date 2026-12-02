@@ -121,7 +121,7 @@ public final class TwinsFx {
     public static final String[] TITLES = {"Dawnchild", "Nightborn", "the Balanced", "Eclipse-Touched"};
     public static final String[] TITLE_HOW = {"Sol reaches level 25", "Nyx reaches level 25", "Both twins reach level 20", "Beat the Twin Wardens"};
     public static final String[] TITLE_GIVES = {"+3% attack damage", "+3% speed", "+25 max mana", "+2 armour"};
-    public static final int SWAP_CD = 60, RUSH = 80, ECLIPSE = 400, TRIAL = 4800;
+    public static final int SWAP_CD = 60, RUSH = 80, ECLIPSE = 400 * ModeTime.LONGER, TRIAL = 4800;
     static final int PAL_SOL = Fx.GOLD, PAL_SOL2 = Fx.FIRE, PAL_NYX = Fx.SILVER, PAL_NYX2 = Fx.ICE;
 
     // ------------------------------------------------------------------ the synced values (TwinsPackets.Sync, client/TwinsClient)

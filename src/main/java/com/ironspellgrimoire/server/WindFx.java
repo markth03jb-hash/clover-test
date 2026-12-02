@@ -70,7 +70,7 @@ public class WindFx {
     private static final Map<UUID, Dance> DANCE = new HashMap<>();
     private static final class Dance { long until; int charges; boolean counter; }
     private static final UUID DIVE_SPEED = UUID.fromString("7c2d4b63-ae1f-4a8b-b2d5-3a4c9f8eaa21");
-    private static final int DIVE_TICKS = 30 * 20;
+    private static final int DIVE_TICKS = 30 * 20 * ModeTime.LONGER;
 
     // ------------------------------------------------------------------ helpers
 
@@ -848,8 +848,8 @@ public class WindFx {
     public static void manaZone(ServerPlayer p, float power) {
         ServerLevel sl = p.serverLevel();
         boolean dive = diving(p);
-        ZONEW.put(p.getUUID(), new long[]{sl.getGameTime() + 400, (long) (power * 100)});
-        ModeHud.show(p, "mana_zone", 400);
+        ZONEW.put(p.getUUID(), new long[]{sl.getGameTime() + ModeTime.ZONE, (long) (power * 100)});
+        ModeHud.show(p, "mana_zone", ModeTime.ZONE);
         if (dive) diveMsg(p, "mana_zone");
         // the mana spreads out: a ring racing to the edge of the zone, then streams curling back in
         FxSend.ring(sl, W, p.position().add(0, 0.05, 0), 0.5f, (float) ZONE_R, 0.08f, 14);

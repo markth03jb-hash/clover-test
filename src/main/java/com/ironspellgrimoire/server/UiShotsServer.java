@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import top.theillusivec4.curios.api.CuriosApi;
 
 /**
@@ -271,6 +272,45 @@ public final class UiShotsServer {
     }
 
     /** A row of humanoid mobs seen side-on, empty-handed - to check their arms hang loose when they hold nothing. */
+    /** The rift's rooms (bigger since 1.134.0), the entrance's way out, and the Rift Lords. */
+    static Rifts.Rift shotRift;
+    public static void rift(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "enter" -> {
+                shotRift = Rifts.open(p, p.position().add(30, 0, 0), 3);
+                Rifts.enter(p, shotRift);
+                Vec3 c = shotRift.centre(shotRift.rooms.get(0)), e = RiftBuilder.exitSpot(shotRift, shotRift.rooms.get(0));
+                Vec3 d = c.subtract(e).normalize();
+                Vec3 at = c.add(d.scale(Rifts.HALF - 3));
+                p.teleportTo(p.serverLevel(), at.x, Rifts.Y, at.z, (float) Math.toDegrees(Math.atan2(d.x, -d.z)), 15f);   // from the far wall, looking at the way out
+            }
+            case "lords" -> {
+                if (shotRift == null) return;
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                Vec3 c = shotRift.centre(shotRift.rooms.get(0));
+                p.teleportTo(rl, c.x, Rifts.Y, c.z - 7, 0f, 5f);
+                for (int k = 0; k < 3; k++) {
+                    com.ironspellgrimoire.entity.RiftLord m = com.ironspellgrimoire.registry.AddonEntities.RIFT_LORD.get().create(rl);
+                    if (m == null) continue;
+                    m.moveTo(c.x - 3.5 + k * 3.5, Rifts.Y, c.z, 180, 0);
+                    m.setYBodyRot(180); m.setYHeadRot(180);
+                    m.setup(k, 3, 1);
+                    m.setNoAi(true);
+                    m.getPersistentData().putBoolean("isg_ui_story", true);
+                    rl.addFreshEntity(m);
+                }
+            }
+            default -> {
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                if (rl != null) for (var e : rl.getEntitiesOfClass(com.ironspellgrimoire.entity.RiftLord.class, p.getBoundingBox().inflate(40))) e.discard();
+                if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+                if (shotRift != null) Rifts.close(p.server, shotRift);
+                shotRift = null;
+            }
+        }
+    }
+
     public static void hands(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();

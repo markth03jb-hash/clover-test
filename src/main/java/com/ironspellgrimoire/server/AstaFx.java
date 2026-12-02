@@ -70,7 +70,7 @@ public class AstaFx {
     private static final int GUARD_TICKS = 40;               // Instinct Guard: a 2 s counter stance
     private static final int COUNTER_GAP = 10;               // at most one counter every 0.5 s (also stops two guards countering forever)
     private static final double COUNTER_RANGE = 6.0;
-    private static final int UNION_TICKS = 50 * 20;          // Devil Union: 50 s, like the manga
+    private static final int UNION_TICKS = 50 * 20 * ModeTime.LONGER;          // Devil Union: 50 s, like the manga
     private static final float SWORD_SPELL_RESIST = 0.35f;   // holding a sword: 35% less spell damage
     private static final float UNION_SPELL_RESIST = 0.70f;   // Devil Union: 70% less spell damage
     private static final float UNION_DAMAGE_RESIST = 0.35f;  // Devil Union: 35% less of every other kind of damage

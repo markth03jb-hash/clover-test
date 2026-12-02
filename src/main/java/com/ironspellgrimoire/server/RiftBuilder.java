@@ -108,245 +108,251 @@ public final class RiftBuilder {
     // ------------------------------------------------------------------ the shape of a room
     static BlockState st(net.minecraft.world.level.block.Block b) { return b.defaultBlockState(); }
 
+    /** The room's scale against the first, smaller rifts (HALF was 8): every distance in a room is drawn times this. */
+    static final double K = HALF / 8.0;
+    static int k(double v) { return (int) Math.round(v * K); }
+
     /**
      * A room is an octagon, not a box: its corners are walled off on the diagonal, the ceiling steps up into a vault
      * (low at the walls, high in the middle), ribs of basalt run up the walls, and the floor is laid in rings and
-     * spokes. Under it hangs a jagged spur of rock, so each room is a broken island floating in the rift.
+     * spokes. Under it hangs a jagged spur of rock, so each room is a broken island floating in the rift. (1.134.0: the
+     * rooms are twice as wide and much taller - room to fight.)
      */
     static void shell(ServerLevel sl, Room room, int cx, int cz, ThreadLocalRandom rnd) {
         BlockState wall = st(Blocks.POLISHED_BLACKSTONE_BRICKS), crack = st(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), air = st(Blocks.AIR);
         BlockState light = st(Blocks.SHROOMLIGHT), basalt = st(Blocks.POLISHED_BASALT);
         for (int dx = -HALF; dx <= HALF; dx++) for (int dz = -HALF; dz <= HALF; dz++) {
             int ax = Math.abs(dx), az = Math.abs(dz);
-            double rr = Math.sqrt(dx * dx + dz * dz);
-            boolean outer = ax == HALF || az == HALF, corner = ax + az >= 13;
-            int ceil = rr > 7 ? H - 4 : rr > 5.5 ? H - 2 : rr > 3.5 ? H - 1 : H;   // the stepped vault
+            double rr = Math.sqrt(dx * dx + dz * dz) / K;   // in the old room's units
+            boolean outer = ax == HALF || az == HALF, corner = ax + az >= k(13);
+            int ceil = rr > 7 ? H - 6 : rr > 5.5 ? H - 3 : rr > 3.5 ? H - 1 : H;   // the stepped vault
             int along = ax == HALF ? dz : dx;   // position along an outer wall
             for (int dy = -1; dy <= H; dy++) {
                 BlockState s;
                 if (dy == -1) {   // the floor: a centre stone, rings and spokes
                     if (corner) s = wall;
                     else if (rr <= 1.5) s = st(Blocks.CHISELED_DEEPSLATE);
-                    else if (rr > 6.2 && rr <= 7.2) s = st(Blocks.POLISHED_BLACKSTONE);
-                    else if (rr > 2.5 && rr <= 3.3) s = st(Blocks.DEEPSLATE_BRICKS);
+                    else if (rr > 6.2 && rr <= 6.8) s = st(Blocks.POLISHED_BLACKSTONE);
+                    else if (rr > 2.5 && rr <= 2.9) s = st(Blocks.DEEPSLATE_BRICKS);
                     else if (dx == 0 || dz == 0 || ax == az) s = st(Blocks.POLISHED_DEEPSLATE);
                     else s = (ax + az) % 5 == 0 ? st(Blocks.CRACKED_DEEPSLATE_TILES) : st(Blocks.DEEPSLATE_TILES);
                 } else if (outer || corner) {
                     s = outer && Math.abs(along) % 4 == 0 && Math.abs(along) != HALF ? basalt : rnd.nextInt(6) == 0 ? crack : wall;
                 } else if (dy > ceil) s = wall;
                 else if (dy == ceil) s = (dx % 4 == 0 && dz % 4 == 0) ? light : rr <= 1.5 ? st(Blocks.CHISELED_POLISHED_BLACKSTONE) : wall;
-                else if ((ax == HALF - 1 || az == HALF - 1) && !corner && Math.abs(ax == HALF - 1 ? dz : dx) == 4) s = basalt;   // ribs standing off the walls
+                else if ((ax == HALF - 1 || az == HALF - 1) && !corner && Math.abs(ax == HALF - 1 ? dz : dx) % 8 == 4) s = basalt;   // ribs standing off the walls
                 else s = air;
                 set(sl, cx + dx, Y + dy, cz + dz, s);
             }
             // the rock spur hanging under the room
-            double spur = (HALF + 0.5) - rr * 0.9;
-            int depth = (int) Math.max(0, spur + rnd.nextInt(3));
+            double spur = (HALF + 0.5) - rr * K * 0.9;
+            int depth = (int) Math.min(14, Math.max(0, spur + rnd.nextInt(3)));
             if (!corner || rnd.nextBoolean()) for (int d = 2; d <= 1 + depth; d++)
-                set(sl, cx + dx, Y - d, cz + dz, d > depth - 1 && rnd.nextInt(3) == 0 ? st(Blocks.AMETHYST_BLOCK)
+                set(sl, cx + dx, Y - d, cz + dz, d > depth - 1 && rnd.nextInt(3) == 0 ? st(Blocks.BASALT)
                         : rnd.nextInt(4) == 0 ? st(Blocks.BASALT) : d % 3 == 0 ? st(Blocks.DEEPSLATE) : st(Blocks.BLACKSTONE));
         }
-        for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {   // corner pillars up into the vault
-            for (int dy = 0; dy < 3; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.AMETHYST_BLOCK));
+        int pc = k(6);
+        for (int[] p : new int[][]{{-pc, -pc}, {pc, -pc}, {-pc, pc}, {pc, pc}}) {   // corner pillars up into the vault
+            for (int dy = 0; dy < 3; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.POLISHED_BLACKSTONE));
             set(sl, cx + p[0], Y + 3, cz + p[1], light);
-            for (int dy = 4; dy < H - 4; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.POLISHED_BLACKSTONE));
+            for (int dy = 4; dy < H - 6; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.POLISHED_BLACKSTONE));
         }
-        for (int[] p : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {   // soul lanterns on chains from the vault
-            for (int dy = H - 2; dy >= H - 4; dy--) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.CHAIN));
-            set(sl, cx + p[0], Y + H - 5, cz + p[1], st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+        int lc = k(3);
+        for (int[] p : new int[][]{{-lc, -lc}, {lc, -lc}, {-lc, lc}, {lc, lc}}) {   // soul lanterns on chains from the vault
+            for (int dy = H - 1; dy >= H - 5; dy--) set(sl, cx + p[0], Y + dy, cz + p[1], st(Blocks.CHAIN));
+            set(sl, cx + p[0], Y + H - 6, cz + p[1], st(Blocks.SOUL_LANTERN).setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
         }
     }
 
-    /** The side of the room with no door (for a throne, an arch, a pool), or -1. */
+    /** The side of the room with no door (for a throne, a pool, the way out), or -1. */
     static int freeSide(Room room) {
         for (int side : new int[]{2, 0, 3, 1}) if (!room.doors.contains(side)) return side;
         return -1;
     }
 
+    /** The entrance's way out: a circle on the floor by its free wall (the centre is where you arrive). */
+    static Vec3 exitSpot(Rift r, Room room) {
+        int side = freeSide(room);
+        if (side < 0) side = 3;
+        int ax = side == 0 ? 1 : side == 1 ? -1 : 0, az = side == 2 ? 1 : side == 3 ? -1 : 0;
+        Vec3 c = r.centre(room);
+        return c.add(ax * (HALF - 4), 0, az * (HALF - 4));
+    }
+
     /**
      * What each kind of room has in it - kept to the edges, so the middle stays clear to fight in: broken columns in
      * combat rooms, a striped warning ring and floor vents in trap rooms, a pool, moss and benches in the rest room, a
-     * stepped throne at the back of elite rooms and relic chambers (gold for relics), and an arch of crying obsidian in
-     * the entrance.
+     * stepped throne at the back of elite rooms and relic chambers, and in the entrance the way out: a ring of pale
+     * light on the floor (stand on it to leave).
      */
     static void features(ServerLevel sl, Rift r, Room room, int cx, int cz, ThreadLocalRandom rnd) {
         int side = freeSide(room);
         int ax = side == 0 ? 1 : side == 1 ? -1 : 0, az = side == 2 ? 1 : side == 3 ? -1 : 0, sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;
+        int back = HALF - 1, step = HALF - 2;
         switch (room.type == Rifts.LAIR ? Rifts.RELIC : room.type == Rifts.GATE ? Rifts.EXAM : room.type) {   // a lair dressed like a relic chamber, the Gate like the Exam Hall
             case COMBAT -> {
-                for (int i = 0; i < 6; i++) {   // broken columns round the edge
+                for (int i = 0; i < 12; i++) {   // broken columns round the edge
                     double a = rnd.nextDouble(Math.PI * 2);
-                    int x = (int) Math.round(Math.cos(a) * 6.6), z = (int) Math.round(Math.sin(a) * 6.6);
-                    if (Math.abs(x) <= 2 || Math.abs(z) <= 2 || Math.abs(x) + Math.abs(z) >= 12 || x * x + z * z < 6.5 * 6.5) continue;   // clear of where foes appear
-                    int hgt = 1 + rnd.nextInt(3);
+                    int x = (int) Math.round(Math.cos(a) * 6.6 * K), z = (int) Math.round(Math.sin(a) * 6.6 * K);
+                    if (Math.abs(x) <= k(2) || Math.abs(z) <= k(2) || Math.abs(x) + Math.abs(z) >= k(12)) continue;   // clear of where foes appear
+                    int hgt = 1 + rnd.nextInt(4);
                     for (int dy = 0; dy < hgt; dy++) set(sl, cx + x, Y + dy, cz + z, dy == hgt - 1 ? st(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : st(Blocks.POLISHED_BLACKSTONE));
                     if (rnd.nextBoolean()) set(sl, cx + x, Y + hgt, cz + z, st(Blocks.POLISHED_BLACKSTONE_SLAB));
                 }
             }
             case TRAP -> {
-                for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {   // a black and yellow warning ring, vents in the floor
-                    double rr = Math.sqrt(dx * dx + dz * dz);
-                    if (Math.abs(dx) + Math.abs(dz) >= 13) continue;
-                    if (rr > 6.2 && rr <= 7.2) set(sl, cx + dx, Y - 1, cz + dz, ((dx + dz) & 2) == 0 ? st(Blocks.YELLOW_TERRACOTTA) : st(Blocks.BLACK_TERRACOTTA));
-                    else if (rr > 1.5 && rr < 6 && rnd.nextInt(14) == 0) set(sl, cx + dx, Y - 1, cz + dz, st(Blocks.CRYING_OBSIDIAN));
+                int R = k(7);
+                for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {   // a black and yellow warning ring, vents in the floor
+                    double rr = Math.sqrt(dx * dx + dz * dz) / K;
+                    if (Math.abs(dx) + Math.abs(dz) >= k(13)) continue;
+                    if (rr > 6.2 && rr <= 6.8) set(sl, cx + dx, Y - 1, cz + dz, ((dx + dz) & 2) == 0 ? st(Blocks.YELLOW_TERRACOTTA) : st(Blocks.BLACK_TERRACOTTA));
+                    else if (rr > 1.5 && rr < 6 && rnd.nextInt(14) == 0) set(sl, cx + dx, Y - 1, cz + dz, st(Blocks.MAGMA_BLOCK));
                 }
-                for (int i = 0; i < 8; i++) {   // chains hanging all over the vault
-                    int x = rnd.nextInt(-5, 6), z = rnd.nextInt(-5, 6);
-                    for (int dy = H - 2; dy >= H - 3 - rnd.nextInt(3); dy--) set(sl, cx + x, Y + dy, cz + z, st(Blocks.CHAIN));
+                for (int i = 0; i < 16; i++) {   // chains hanging all over the vault
+                    int x = rnd.nextInt(-k(5), k(5) + 1), z = rnd.nextInt(-k(5), k(5) + 1);
+                    for (int dy = H - 1; dy >= H - 3 - rnd.nextInt(4); dy--) set(sl, cx + x, Y + dy, cz + z, st(Blocks.CHAIN));
                 }
             }
             case REST -> {
-                for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {   // moss creeping in from the walls
-                    double rr = Math.sqrt(dx * dx + dz * dz);
-                    if (rr > 4.5 && Math.abs(dx) + Math.abs(dz) < 13 && rnd.nextInt(3) > 0) {
+                int R = k(6);
+                for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {   // moss creeping in from the walls
+                    double rr = Math.sqrt(dx * dx + dz * dz) / K;
+                    if (rr > 4.5 && Math.abs(dx) + Math.abs(dz) < k(13) && rnd.nextInt(3) > 0) {
                         set(sl, cx + dx, Y - 1, cz + dz, st(Blocks.MOSS_BLOCK));
                         if (rnd.nextInt(5) == 0) set(sl, cx + dx, Y, cz + dz, rnd.nextBoolean() ? st(Blocks.MOSS_CARPET) : st(Blocks.AZALEA));
                     }
                 }
-                for (int[] p : new int[][]{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) set(sl, cx + p[0], Y + H - 3, cz + p[1], st(Blocks.SPORE_BLOSSOM));
+                int sc = k(4);
+                for (int[] p : new int[][]{{-sc, -sc}, {sc, -sc}, {-sc, sc}, {sc, sc}}) set(sl, cx + p[0], Y + H - 4, cz + p[1], st(Blocks.SPORE_BLOSSOM));
                 if (side >= 0) {   // a little pool against the free wall, and benches beside it
-                    for (int w = -2; w <= 2; w++) for (int k = 5; k <= 6; k++) {
-                        int x = cx + ax * k + sx * w, z = cz + az * k + sz * w;
+                    for (int w = -3; w <= 3; w++) for (int kk = step - 1; kk <= step; kk++) {
+                        int x = cx + ax * kk + sx * w, z = cz + az * kk + sz * w;
                         set(sl, x, Y - 2, z, st(Blocks.POLISHED_BLACKSTONE));
                         set(sl, x, Y - 1, z, st(Blocks.WATER));
                         set(sl, x, Y, z, st(Blocks.AIR));
                     }
-                    for (int w = -2; w <= 2; w++) set(sl, cx + ax * 7 + sx * w, Y - 1, cz + az * 7 + sz * w, st(Blocks.SEA_LANTERN));
+                    for (int w = -3; w <= 3; w++) set(sl, cx + ax * back + sx * w, Y - 1, cz + az * back + sz * w, st(Blocks.SEA_LANTERN));
                 }
             }
             case ELITE, RELIC -> {
                 boolean relic = room.type == RELIC || room.type == Rifts.LAIR;
-                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)   // a dais in the middle
-                    set(sl, cx + dx, Y - 1, cz + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? st(relic ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE) : st(Blocks.CRYING_OBSIDIAN));
+                int D = k(2);
+                for (int dx = -D; dx <= D; dx++) for (int dz = -D; dz <= D; dz++)   // a dais in the middle
+                    set(sl, cx + dx, Y - 1, cz + dz, Math.abs(dx) == D || Math.abs(dz) == D ? st(relic ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE) : st(Blocks.CRYING_OBSIDIAN));
                 if (side >= 0) {   // a stepped throne against the back wall
-                    for (int w = -3; w <= 3; w++) {
-                        set(sl, cx + ax * 6 + sx * w, Y, cz + az * 6 + sz * w, st(Blocks.POLISHED_BLACKSTONE_SLAB));
-                        for (int dy = 0; dy <= 1; dy++) set(sl, cx + ax * 7 + sx * w, Y + dy, cz + az * 7 + sz * w, Math.abs(w) == 3 ? st(relic ? Blocks.GOLD_BLOCK : Blocks.CRYING_OBSIDIAN) : st(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                    for (int w = -4; w <= 4; w++) {
+                        set(sl, cx + ax * step + sx * w, Y, cz + az * step + sz * w, st(Blocks.POLISHED_BLACKSTONE_SLAB));
+                        for (int dy = 0; dy <= 1; dy++) set(sl, cx + ax * back + sx * w, Y + dy, cz + az * back + sz * w, Math.abs(w) == 4 ? st(Blocks.POLISHED_BASALT) : st(Blocks.POLISHED_BLACKSTONE_BRICKS));
                     }
-                    for (int dy = 2; dy <= 4; dy++) set(sl, cx + ax * 7, Y + dy, cz + az * 7, st(dy == 4 ? (relic ? Blocks.GOLD_BLOCK : Blocks.AMETHYST_BLOCK) : Blocks.POLISHED_BLACKSTONE));   // its tall back
-                    for (int w : new int[]{-2, 2}) set(sl, cx + ax * 7 + sx * w, Y + 2, cz + az * 7 + sz * w, st(Blocks.SOUL_LANTERN));
+                    for (int dy = 2; dy <= 6; dy++) set(sl, cx + ax * back, Y + dy, cz + az * back, st(dy == 6 ? Blocks.SHROOMLIGHT : Blocks.POLISHED_BLACKSTONE));   // its tall back
+                    for (int w : new int[]{-3, 3}) set(sl, cx + ax * back + sx * w, Y + 2, cz + az * back + sz * w, st(Blocks.SOUL_LANTERN));
                 }
             }
             case EXAM -> {   // the Exam Hall: a gilded dais, gold on the pillars, and a gold-trimmed throne for the examiners
-                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
-                    set(sl, cx + dx, Y - 1, cz + dz, Math.abs(dx) == 3 || Math.abs(dz) == 3 ? st(Blocks.GILDED_BLACKSTONE) : (dx + dz) % 2 == 0 ? st(Blocks.POLISHED_BLACKSTONE) : st(Blocks.CHISELED_POLISHED_BLACKSTONE));
-                for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) { set(sl, cx + p[0], Y + 3, cz + p[1], st(Blocks.GOLD_BLOCK)); set(sl, cx + p[0], Y + 4, cz + p[1], st(Blocks.SHROOMLIGHT)); }
-                if (side >= 0) for (int w = -3; w <= 3; w++) for (int dy = 0; dy <= 2; dy++)
-                    set(sl, cx + ax * 7 + sx * w, Y + dy, cz + az * 7 + sz * w, dy == 2 || Math.abs(w) == 3 ? st(Blocks.GOLD_BLOCK) : st(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                int D = k(3), pc = k(6);
+                for (int dx = -D; dx <= D; dx++) for (int dz = -D; dz <= D; dz++)
+                    set(sl, cx + dx, Y - 1, cz + dz, Math.abs(dx) == D || Math.abs(dz) == D ? st(Blocks.GILDED_BLACKSTONE) : (dx + dz) % 2 == 0 ? st(Blocks.POLISHED_BLACKSTONE) : st(Blocks.CHISELED_POLISHED_BLACKSTONE));
+                for (int[] p : new int[][]{{-pc, -pc}, {pc, -pc}, {-pc, pc}, {pc, pc}}) { set(sl, cx + p[0], Y + 3, cz + p[1], st(Blocks.GILDED_BLACKSTONE)); set(sl, cx + p[0], Y + 4, cz + p[1], st(Blocks.SHROOMLIGHT)); }
+                if (side >= 0) for (int w = -4; w <= 4; w++) for (int dy = 0; dy <= 2; dy++)
+                    set(sl, cx + ax * back + sx * w, Y + dy, cz + az * back + sz * w, dy == 2 || Math.abs(w) == 4 ? st(Blocks.GILDED_BLACKSTONE) : st(Blocks.POLISHED_BLACKSTONE_BRICKS));
             }
             case MIRROR -> {   // the Hall of Mirrors: a pale floor, mirror panes standing round the edge, white light
-                for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
-                    if (Math.abs(dx) + Math.abs(dz) >= 12) continue;
+                int R = k(6), pc = k(6);
+                for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
+                    if (Math.abs(dx) + Math.abs(dz) >= k(12)) continue;
                     set(sl, cx + dx, Y - 1, cz + dz, (dx + dz) % 2 == 0 ? st(Blocks.CALCITE) : st(Blocks.POLISHED_DIORITE));
                 }
-                for (int i = 0; i < 8; i++) {
-                    double a = i * Math.PI / 4 + Math.PI / 8;
-                    int x = (int) Math.round(Math.cos(a) * 6.7), z = (int) Math.round(Math.sin(a) * 6.7);
-                    for (int dy = 0; dy < 4; dy++) set(sl, cx + x, Y + dy, cz + z, dy == 3 ? st(Blocks.SEA_LANTERN) : st(Blocks.WHITE_STAINED_GLASS));
+                for (int i = 0; i < 12; i++) {
+                    double a = i * Math.PI / 6 + Math.PI / 12;
+                    int x = (int) Math.round(Math.cos(a) * 6.7 * K), z = (int) Math.round(Math.sin(a) * 6.7 * K);
+                    for (int dy = 0; dy < 5; dy++) set(sl, cx + x, Y + dy, cz + z, dy == 4 ? st(Blocks.SEA_LANTERN) : st(Blocks.WHITE_STAINED_GLASS));
                 }
-                for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) set(sl, cx + p[0], Y + 3, cz + p[1], st(Blocks.SEA_LANTERN));
+                for (int[] p : new int[][]{{-pc, -pc}, {pc, -pc}, {-pc, pc}, {pc, pc}}) set(sl, cx + p[0], Y + 3, cz + p[1], st(Blocks.SEA_LANTERN));
             }
-            case START -> {
-                if (side >= 0) for (int w = -3; w <= 3; w++) for (int dy = 0; dy <= 5; dy++) {   // the arch you came in by
-                    boolean frame = Math.abs(w) == 3 || dy == 5 || (dy == 4 && Math.abs(w) == 2);
-                    int x = cx + ax * 7 + sx * w, z = cz + az * 7 + sz * w;
-                    set(sl, x, Y + dy, z, frame ? st(Blocks.CRYING_OBSIDIAN) : st(Blocks.PURPLE_STAINED_GLASS));
+            case START -> {   // the way out: a ring of pale light set in the floor by the free wall
+                Vec3 e = exitSpot(r, room);
+                int ex = (int) Math.floor(e.x), ez = (int) Math.floor(e.z);
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                    double rr = Math.sqrt(dx * dx + dz * dz);
+                    set(sl, ex + dx, Y - 1, ez + dz, rr > 1.6 && rr < 2.4 ? st(Blocks.SEA_LANTERN) : rr <= 0.5 ? st(Blocks.CHISELED_DEEPSLATE) : st(Blocks.POLISHED_DEEPSLATE));
                 }
             }
             default -> {}
         }
     }
 
-    /** Broken islands and crystal spires drifting in the rift's sky around the rooms, seen through the windows. */
+    /** Broken islands drifting in the rift's sky around the rooms, seen through the windows. */
     static void islands(ServerLevel sl, Rift r, ThreadLocalRandom rnd) {
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
         for (Room room : r.rooms) {
             Vec3 c = r.centre(room);
             minX = Math.min(minX, (int) c.x); maxX = Math.max(maxX, (int) c.x); minZ = Math.min(minZ, (int) c.z); maxZ = Math.max(maxZ, (int) c.z);
         }
-        int n = 10 + r.rooms.size();
+        int n = 10 + r.rooms.size(), reach = 2 * HALF + 18;
         for (int i = 0, tries = 0; i < n && tries < 80; tries++) {
-            int x = rnd.nextInt(minX - 34, maxX + 35), z = rnd.nextInt(minZ - 34, maxZ + 35), y = Y + rnd.nextInt(-22, 20);
+            int x = rnd.nextInt(minX - reach, maxX + reach + 1), z = rnd.nextInt(minZ - reach, maxZ + reach + 1), y = Y + rnd.nextInt(-22, 24);
             boolean clear = true;
             for (Room room : r.rooms) {
                 Vec3 c = r.centre(room);
-                if (Math.abs(c.x - x) < 17 && Math.abs(c.z - z) < 17) { clear = false; break; }
+                if (Math.abs(c.x - x) < HALF + 9 && Math.abs(c.z - z) < HALF + 9) { clear = false; break; }
             }
             if (!clear) continue;
             i++;
-            if (rnd.nextInt(3) == 0) {   // a crystal spire
-                int len = 5 + rnd.nextInt(7);
-                for (int k = 0; k < len; k++) {
-                    set(sl, x, y + k, z, k < len - 2 ? st(Blocks.AMETHYST_BLOCK) : st(Blocks.BUDDING_AMETHYST));
-                    if (k < len / 2) for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (rnd.nextInt(3) == 0) set(sl, x + o[0], y + k, z + o[1], st(Blocks.TINTED_GLASS));
-                }
-                set(sl, x, y + len, z, st(Blocks.AMETHYST_CLUSTER));
-                continue;
-            }
-            int rad = 2 + rnd.nextInt(3);   // an island: a flat top and a tapering underside
+            int rad = 2 + rnd.nextInt(4);   // an island: a flat top and a tapering underside
             for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
                 double rr = Math.sqrt(dx * dx + dz * dz);
                 if (rr > rad + 0.3) continue;
                 int depth = (int) ((rad + 1 - rr) * 1.6) + rnd.nextInt(2);
                 for (int d = 0; d <= depth; d++)
-                    set(sl, x + dx, y - d, z + dz, d == 0 ? (rnd.nextInt(4) == 0 ? st(Blocks.CRYING_OBSIDIAN) : st(Blocks.POLISHED_BLACKSTONE)) : rnd.nextInt(5) == 0 ? st(Blocks.BASALT) : st(Blocks.BLACKSTONE));
-                if (rr < rad - 0.5 && rnd.nextInt(6) == 0) set(sl, x + dx, y + 1, z + dz, st(Blocks.AMETHYST_CLUSTER));
+                    set(sl, x + dx, y - d, z + dz, d == 0 ? st(Blocks.POLISHED_BLACKSTONE) : rnd.nextInt(5) == 0 ? st(Blocks.BASALT) : st(Blocks.BLACKSTONE));
             }
-            if (rnd.nextBoolean()) for (int k = 1; k <= 3; k++) set(sl, x, y + k, z, k == 3 ? st(Blocks.SHROOMLIGHT) : st(Blocks.POLISHED_BLACKSTONE_WALL));   // a ruined lamp post
+            if (rnd.nextBoolean()) for (int kk = 1; kk <= 3; kk++) set(sl, x, y + kk, z, kk == 3 ? st(Blocks.SHROOMLIGHT) : st(Blocks.POLISHED_BLACKSTONE_WALL));   // a ruined lamp post
         }
     }
 
     /**
-     * What makes each room of a rift its own: a ring of glowing runes in the floor, amethyst growing on the pillars,
-     * windows broken through the outer walls onto the rift's sky, and the rift's law written into the room -
-     * Mana Burn: veins of crimson in the walls; Low Gravity: slabs of stone hanging in the air; Echo: pillars of mirror
-     * glass; Hunted: patches of sculk and soul lanterns in the dark.
+     * What makes each room of a rift its own: a ring of runes in the floor, windows broken through the outer walls onto
+     * the rift's sky, and the rift's law written into the room - Mana Burn: veins of crimson in the walls; Low Gravity:
+     * slabs of stone hanging in the air; Echo: pillars of tinted glass; Hunted: patches of sculk and soul lanterns.
      */
     static void decorate(ServerLevel sl, Rift r, Room room, int cx, int cz, ThreadLocalRandom rnd) {
-        for (int i = 0; i < 16; i++) {   // the rune ring
-            double a = i * Math.PI / 8;
-            int x = cx + (int) Math.round(Math.cos(a) * 4.5), z = cz + (int) Math.round(Math.sin(a) * 4.5);
-            set(sl, x, Y - 1, z, i % 2 == 0 ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
-        }
-        for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
-            set(sl, cx + p[0] + 1, Y, cz + p[1], Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING, net.minecraft.core.Direction.EAST));
-            set(sl, cx + p[0], Y + 4, cz + p[1], Blocks.AMETHYST_CLUSTER.defaultBlockState());
+        for (int i = 0; i < 24; i++) {   // the rune ring
+            double a = i * Math.PI / 12;
+            int x = cx + (int) Math.round(Math.cos(a) * 4.5 * K), z = cz + (int) Math.round(Math.sin(a) * 4.5 * K);
+            set(sl, x, Y - 1, z, i % 2 == 0 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
         }
         // windows onto the rift's sky, in walls with no door
         for (int side = 0; side < 4; side++) {
             if (room.doors.contains(side)) continue;
             int ax = side == 0 ? 1 : side == 1 ? -1 : 0, az = side == 2 ? 1 : side == 3 ? -1 : 0;
             int sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;
-            for (int w = -2; w <= 2; w++) for (int dy = 2; dy <= 5; dy++) {
-                if (Math.abs(w) == 2 && (dy == 2 || dy == 5)) continue;   // rounded corners
-                set(sl, cx + ax * HALF + sx * w, Y + dy, cz + az * HALF + sz * w, rnd.nextInt(5) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            for (int w = -4; w <= 4; w++) for (int dy = 3; dy <= 9; dy++) {
+                if (Math.abs(w) >= 3 && (dy == 3 || dy == 9)) continue;   // rounded corners
+                set(sl, cx + ax * HALF + sx * w, Y + dy, cz + az * HALF + sz * w, rnd.nextInt(7) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
             }
-            for (int w = -3; w <= 3; w++) set(sl, cx + ax * (HALF - 1) + sx * w, Y - 1, cz + az * (HALF - 1) + sz * w, Blocks.POLISHED_BLACKSTONE.defaultBlockState());   // a sill
         }
         // the law
-        if ((r.rules & MANA_BURN) != 0) for (int i = 0; i < 18; i++) {
-            int side = rnd.nextInt(4), w = rnd.nextInt(-6, 7), dy = rnd.nextInt(0, H);
+        if ((r.rules & MANA_BURN) != 0) for (int i = 0; i < 36; i++) {
+            int side = rnd.nextInt(4), w = rnd.nextInt(-(HALF - 2), HALF - 1), dy = rnd.nextInt(0, H);
             int ax = side == 0 ? 1 : side == 1 ? -1 : 0, az = side == 2 ? 1 : side == 3 ? -1 : 0, sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;
             BlockPos bp = new BlockPos(cx + ax * HALF + sx * w, Y + dy, cz + az * HALF + sz * w);
             if (!sl.getBlockState(bp).isAir()) set(sl, bp.getX(), bp.getY(), bp.getZ(), (i % 3 == 0 ? Blocks.SHROOMLIGHT : Blocks.CRIMSON_HYPHAE).defaultBlockState());
         }
-        if ((r.rules & LOW_GRAVITY) != 0) for (int i = 0; i < 6; i++) {
-            int x = cx + rnd.nextInt(-5, 6), z = cz + rnd.nextInt(-5, 6), y = Y + rnd.nextInt(2, 6);
-            if (Math.abs(x - cx) < 2 && Math.abs(z - cz) < 2) continue;
+        if ((r.rules & LOW_GRAVITY) != 0) for (int i = 0; i < 12; i++) {
+            int x = cx + rnd.nextInt(-k(5), k(5) + 1), z = cz + rnd.nextInt(-k(5), k(5) + 1), y = Y + rnd.nextInt(2, 9);
+            if (Math.abs(x - cx) < k(2) && Math.abs(z - cz) < k(2)) continue;
             set(sl, x, y, z, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
             if (rnd.nextBoolean()) set(sl, x + 1, y, z, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
         }
-        if ((r.rules & ECHO) != 0) for (int[] p : new int[][]{{-3, 0}, {3, 0}, {0, -3}, {0, 3}}) {
+        if ((r.rules & ECHO) != 0) for (int[] p : new int[][]{{-k(3), 0}, {k(3), 0}, {0, -k(3)}, {0, k(3)}}) {
             if (room.type == RELIC || room.type == ELITE || room.type == REST) break;
-            for (int dy = 0; dy < 3; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], Blocks.TINTED_GLASS.defaultBlockState());
-            set(sl, cx + p[0], Y + 3, cz + p[1], Blocks.AMETHYST_CLUSTER.defaultBlockState());
+            for (int dy = 0; dy < 4; dy++) set(sl, cx + p[0], Y + dy, cz + p[1], Blocks.TINTED_GLASS.defaultBlockState());
         }
         if ((r.rules & HUNTED) != 0) {
-            for (int i = 0; i < 10; i++) set(sl, cx + rnd.nextInt(-6, 7), Y - 1, cz + rnd.nextInt(-6, 7), Blocks.SCULK.defaultBlockState());
-            for (int[] p : new int[][]{{-6, 0}, {6, 0}}) set(sl, cx + p[0], Y, cz + p[1], Blocks.SOUL_LANTERN.defaultBlockState());
+            for (int i = 0; i < 20; i++) set(sl, cx + rnd.nextInt(-k(6), k(6) + 1), Y - 1, cz + rnd.nextInt(-k(6), k(6) + 1), Blocks.SCULK.defaultBlockState());
+            for (int[] p : new int[][]{{-k(6), 0}, {k(6), 0}}) set(sl, cx + p[0], Y, cz + p[1], Blocks.SOUL_LANTERN.defaultBlockState());
         }
     }
-
     /** Seals (or opens) a room's doorways with walls of violet glass. */
     static void seal(ServerLevel sl, Rift r, Room room, boolean shut) {
         Vec3 c = r.centre(room);

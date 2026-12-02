@@ -64,10 +64,17 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Treasure relics (1.133.0): six relic items (`server/VaultRelics`, `item/VaultRelicItem`, textures `tools/vault_relics.py`) set in
   the book's NBT "VaultRelics"; slots from tree nodes r1/r3/r4, shown in the tree side panel (act 4 takes one out). At tree
   level 30 the Sundering Key is "Unbound" (5 drums, gold-and-black, +20%).
+- 1.134.0: Rift rooms are bigger (Rifts CELL 40 / HALF 16 / H 18; RiftBuilder draws in units of K = HALF/8); old small
+  rifts are dropped on load (no "Big" flag) and anyone left in the Rift with no rift is sent home. The entrance has a way-out
+  circle (`RiftBuilder.exitSpot`), no arch. A sealed room nobody is in resets (`Rifts.reset`). Rift guardians are the Rift's
+  own bosses (`entity/RiftLord`, `server/RiftLordAI`, skins `tools/rift_lord_skins.py`). Story places moved to their own
+  sunlit dimension `iron_spell_grimoire:ashfall` (`StoryStage.DIM`; `Rifts.guarded()` = Rift or story). `/grimoire party`
+  (`server/GrimoireParty`): allies can't hurt each other, lock-on spells skip them. Modes/Mana Zones x2 long, cooldown x1.5
+  (`server/ModeTime`). Treasure pages +30% (`BladeTrees.TREASURE_BUFF`). Brooms are grounded in the Rift/story/near bosses.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.133.0, pushed)
+## Where things stand (1.134.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

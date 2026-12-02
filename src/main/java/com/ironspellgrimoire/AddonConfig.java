@@ -134,6 +134,7 @@ public final class AddonConfig {
      */
     public static boolean mayHurt(net.minecraft.world.entity.player.Player caster, net.minecraft.world.entity.player.Player target) {
         if (caster == target || target.isCreative() || target.isSpectator()) return false;
+        if (com.ironspellgrimoire.server.GrimoireParty.allies(caster, target)) return false;   // /grimoire party
         if (!pvp()) return false;
         if (caster.isAlliedTo(target)) return false;
         return caster.canHarmPlayer(target);

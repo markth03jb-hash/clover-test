@@ -143,7 +143,7 @@ public final class EliteMobs {
      * the End starts at 3. The rifts set their own.
      */
     public static int dangerAt(ServerLevel sl, Vec3 pos) {
-        if (!AddonConfig.threat() || sl.dimension() == Rifts.RIFT) return 0;
+        if (!AddonConfig.threat() || Rifts.guarded(sl.dimension())) return 0;
         var spawn = sl.getServer().overworld().getSharedSpawnPos();
         boolean nether = sl.dimension() == net.minecraft.world.level.Level.NETHER;
         double d = nether ? Math.hypot(pos.x * 8 - spawn.getX(), pos.z * 8 - spawn.getZ()) : Math.hypot(pos.x - spawn.getX(), pos.z - spawn.getZ());
@@ -228,7 +228,7 @@ public final class EliteMobs {
         Player near = sl.getNearestPlayer(m, 48);
         if (near == null || near.isSpectator()) return;
         int rank = Math.max(threat(near), dangerAt(sl, m.position()));
-        boolean rift = sl.dimension() == Rifts.RIFT;
+        boolean rift = Rifts.guarded(sl.dimension());
         ThreadLocalRandom r = ThreadLocalRandom.current();
         double chance = AddonConfig.eliteChance() * (1 + 0.28 * rank) * (rift ? 2 : 1);
         boolean blood = BloodMoon.on(sl.getServer());   // a Blood Moon: elites come oftener, each with a trait more

@@ -64,7 +64,7 @@ public class SteelFx {
     // ------------------------------------------------------------------ helpers
 
     private static List<LivingEntity> enemies(ServerLevel sl, ServerPlayer p, AABB box) {
-        return sl.getEntitiesOfClass(LivingEntity.class, com.ironspellgrimoire.AddonConfig.reach(box), x -> x != p && x.isAlive() && !x.isAlliedTo(p));
+        return sl.getEntitiesOfClass(LivingEntity.class, com.ironspellgrimoire.AddonConfig.reach(box), x -> x != p && x.isAlive() && !x.isAlliedTo(p) && !GrimoireParty.allies(p, x));
     }
 
     private static Vec3 handPos(ServerPlayer p) {

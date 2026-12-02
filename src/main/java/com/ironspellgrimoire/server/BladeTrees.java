@@ -61,10 +61,14 @@ public final class BladeTrees {
     private static boolean sl(ServerPlayer p) { return BookTree.kind(p) == BookTree.SLASH; }
 
     // ================================================================== the pages' blows
+    /** The Treasure Grimoire's pages hit 30% harder than they were first set (1.134.0, the owner's pick). */
+    static final float TREASURE_BUFF = 1.3f;
+
     public static float mult(ServerPlayer p, LivingEntity t, String id) {
         int k = BookTree.kind(p);
+        if (TR_PAGES.contains(id) && k != BookTree.TREASURE) return TREASURE_BUFF;
         if (k == BookTree.TREASURE && TR_PAGES.contains(id)) {
-            float m = 1f;
+            float m = TREASURE_BUFF;
             if (ARSENAL.contains(id)) m += 0.05f * r(p, "a1");
             if (r(p, "a2") > 0 && id.equals("gilded_spear")) m *= 1.25f;
             if (r(p, "a3") > 0 && id.equals("seeking_blades")) m *= 1.25f;

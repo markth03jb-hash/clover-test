@@ -113,7 +113,7 @@ public final class OmenFx {
     // ================================================================== who is pursuing
     /** Pursuing p: targets p (or p's Afterimage), struck p in the last 10 s, or closes in on / stands behind p. */
     public static boolean pursues(LivingEntity e, ServerPlayer p) {
-        if (e == p || !e.isAlive()) return false;
+        if (e == p || !e.isAlive() || GrimoireParty.allies(p, e)) return false;
         if (e instanceof Mob m && m.getTarget() != null && (m.getTarget() == p || (m.getTarget() instanceof OmenAfterimage a && p.getUUID().equals(a.owner)))) return true;
         Fate f = FATES.get(e);
         if (f != null && p.level().getGameTime() - f.lastStruckYou < 200) return true;
@@ -125,6 +125,7 @@ public final class OmenFx {
 
     /** An enemy of yours: a monster, or anything pursuing you (never a friend, a pet or a player you can't hurt). */
     static boolean hostile(ServerPlayer p, LivingEntity t) {
+        if (GrimoireParty.allies(p, t)) return false;
         if (t instanceof Player o) return o != p && com.ironspellgrimoire.AddonConfig.mayHurt(p, o) && pursues(t, p);
         if (t.isAlliedTo(p) || (t instanceof net.minecraft.world.entity.TamableAnimal ta && p.getUUID().equals(ta.getOwnerUUID()))) return false;
         return t instanceof net.minecraft.world.entity.monster.Enemy || pursues(t, p);
