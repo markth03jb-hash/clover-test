@@ -285,6 +285,24 @@ public final class UiShotsServer {
                 Vec3 at = c.add(d.scale(Rifts.HALF - 3));
                 p.teleportTo(p.serverLevel(), at.x, Rifts.Y, at.z, (float) Math.toDegrees(Math.atan2(d.x, -d.z)), 15f);   // from the far wall, looking at the way out
             }
+            case "balcony", "bridge", "next" -> {   // the grand rooms (1.135.0): from the balcony, on a bridge, in the next room
+                if (shotRift == null) return;
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                Rifts.Room r0 = shotRift.rooms.get(0);
+                Vec3 c = shotRift.centre(r0);
+                int door = r0.doors.isEmpty() ? 0 : r0.doors.iterator().next();
+                Vec3 ax = new Vec3(door == 0 ? 1 : door == 1 ? -1 : 0, 0, door == 2 ? 1 : door == 3 ? -1 : 0);
+                if (what.equals("balcony")) p.teleportTo(rl, c.x + 10, Rifts.Y + RiftBuilder.BAL + 1, c.z + Rifts.HALF - 2, 160f, 22f);
+                else if (what.equals("bridge")) {
+                    Vec3 at = c.add(ax.scale(Rifts.HALF + 2));
+                    p.teleportTo(rl, at.x, Rifts.Y, at.z, yaw(ax), -6f);
+                } else {
+                    Rifts.Room r1 = shotRift.rooms.size() > 1 ? shotRift.rooms.get(1) : r0;
+                    Vec3 c1 = shotRift.centre(r1), f = c1.subtract(c).normalize();
+                    Vec3 at = c1.subtract(f.scale(Rifts.HALF - 4));
+                    p.teleportTo(rl, at.x, Rifts.Y, at.z, yaw(f), 4f);
+                }
+            }
             case "lords" -> {
                 if (shotRift == null) return;
                 ServerLevel rl = p.server.getLevel(Rifts.RIFT);
@@ -310,6 +328,9 @@ public final class UiShotsServer {
             }
         }
     }
+
+    /** The yaw that faces along {@code f}. */
+    static float yaw(Vec3 f) { return (float) Math.toDegrees(Math.atan2(-f.x, f.z)); }
 
     public static void hands(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();

@@ -2478,5 +2478,21 @@
         "name": "iron_spell_grimoire:sfx/bd_trumpet_2"
       }
     ]
+  },
+  "sfx.rift_amb_drone": {
+    "sounds": [
+      {
+        "name": "iron_spell_grimoire:sfx/rift_amb_drone",
+        "stream": false
+      }
+    ]
+  },
+  "sfx.rift_amb_sealed": {
+    "sounds": [
+      {
+        "name": "iron_spell_grimoire:sfx/rift_amb_sealed",
+        "stream": false
+      }
+    ]
   }
 }

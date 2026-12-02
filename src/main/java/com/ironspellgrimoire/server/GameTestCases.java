@@ -416,6 +416,8 @@ final class GameTestCases {
         queue.add(new LairTest());
         queue.add(new GateTest());
         queue.add(new RoomResetTest());
+        queue.add(new RiftLockTest());
+        queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
             ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
             List<String> bad = new ArrayList<>();
@@ -1636,6 +1638,101 @@ final class GameTestCases {
             if (r != null) Rifts.close(sl().getServer(), r);
             p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
             if (bad.isEmpty()) pass(name, "nobody left inside: its foes went, its doors opened, and it waits to start again");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** Falling in a rift bars you from rifts for 30 seconds (no spam joining). */
+    static final class RiftLockTest extends Test {
+        RiftLockTest() { super("rift: 30s lock after falling"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 1);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 3) {
+                    if (Rifts.riftOf(p) != r) { bad.add("not inside the rift"); return finish(); }
+                    p.hurt(p.damageSources().fellOutOfWorld(), 10000f);   // falls
+                }
+                if (t == 6) {
+                    if (p.level().dimension().equals(Rifts.RIFT)) { bad.add("falling didn't throw them out"); return finish(); }
+                    Rifts.enter(p, r);
+                    if (p.level().dimension().equals(Rifts.RIFT)) bad.add("went straight back in");
+                    p.getPersistentData().putLong(Rifts.LOCK, p.server.overworld().getGameTime() - 1);   // 30 seconds on
+                    Rifts.enter(p, r);
+                    if (!p.level().dimension().equals(Rifts.RIFT)) bad.add("still barred after the lock ran out");
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            p.getPersistentData().remove(Rifts.LOCK);
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.setHealth(p.getMaxHealth());
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "thrown out, barred, then let back in once 30 seconds passed");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The grand rooms (1.135.0): built a few at a time, all done soon after entering; balcony, stairs and bridges in place. */
+    static final class RiftGrandTest extends Test {
+        RiftGrandTest() { super("rift: grand rooms build over ticks"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Rifts.class, RiftBuilder.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            r = Rifts.open(p, home.add(40, 0, 0), 3);
+            Rifts.enter(p, r);
+        }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel rl = p.server.getLevel(Rifts.RIFT);
+                if (t == 1) {
+                    if (r.rooms.get(0).stage < RiftBuilder.STEPS) bad.add("the entrance wasn't finished on entering");
+                    if (r.rooms.size() > 1 && r.rooms.get(r.rooms.size() - 1).stage >= RiftBuilder.STEPS) bad.add("the whole rift went up in one tick (no spreading)");
+                }
+                if (t == 2 && r.rooms.size() > 1) {   // walk straight into a far room: it's finished first
+                    Rifts.Room far = r.rooms.get(r.rooms.size() - 1);
+                    Vec3 c = r.centre(far);
+                    p.teleportTo(rl, c.x + 2, Rifts.Y, c.z + 2, 0f, 0f);
+                }
+                if (t == 4 && r.rooms.size() > 1 && r.rooms.get(r.rooms.size() - 1).stage < RiftBuilder.STEPS) bad.add("the room someone stood in wasn't finished first");
+                if (t == 400) {
+                    if (!r.built) bad.add("still not built after 20 seconds");
+                    Vec3 c = r.centre(r.rooms.get(0));
+                    int cx = (int) Math.floor(c.x), cz = (int) Math.floor(c.z);
+                    if (rl.getBlockState(new BlockPos(cx, Rifts.Y - 1, cz)).isAir()) bad.add("no floor");
+                    if (rl.getBlockState(new BlockPos(cx - 10, Rifts.Y + RiftBuilder.BAL, cz - (Rifts.HALF - 2))).isAir()) bad.add("no balcony along the north wall");
+                    if (!(rl.getBlockState(new BlockPos(cx + 5, Rifts.Y, cz - (Rifts.HALF - 1))).getBlock() instanceof net.minecraft.world.level.block.StairBlock)) bad.add("no stairs up");
+                    for (int d : r.rooms.get(0).doors) {
+                        int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0;
+                        int k = Rifts.HALF + 3;
+                        if (rl.getBlockState(new BlockPos(cx + ax * k, Rifts.Y - 1, cz + az * k)).isAir()) bad.add("a bridge has no deck");
+                        if (!rl.getBlockState(new BlockPos(cx + ax * k, Rifts.Y + 1, cz + az * k)).isAir()) bad.add("a bridge is blocked");
+                    }
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "entrance at once, the rest over ticks, a stood-in room first; floor, balcony, stairs, bridges all there");
             else fail(name, String.join("; ", bad));
             return true;
         }

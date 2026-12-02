@@ -213,6 +213,9 @@ public final class UiShots {
         steps.add(new Step("hands_irons", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.hands(p, "irons")); }, 30, true));
         steps.add(new Step("hands_clear", () -> onServer(p -> UiShotsServer.hands(p, "clear")), 5, true));
         steps.add(new Step("rift_room", () -> { mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.rift(p, "enter")); }, 60, true));
+        steps.add(new Step("rift_balcony", () -> onServer(p -> UiShotsServer.rift(p, "balcony")), 60, true));
+        steps.add(new Step("rift_bridge", () -> onServer(p -> UiShotsServer.rift(p, "bridge")), 60, true));
+        steps.add(new Step("rift_next", () -> onServer(p -> UiShotsServer.rift(p, "next")), 80, true));
         steps.add(new Step("rift_lords", () -> onServer(p -> UiShotsServer.rift(p, "lords")), 40, true));
         steps.add(new Step("rift_done", () -> onServer(p -> UiShotsServer.rift(p, "done")), 20, true));
         steps.add(new Step("story3_cast", () -> { mc.setScreen(null); onServer(p -> { UiShotsServer.story(p, "clear"); UiShotsServer.story(p, "cast3"); }); }, 20, true));

@@ -96,7 +96,7 @@ public final class Rifts {
     /** The exam's rooms in order and the law each floor is under. */
     static final int[] EXAM_ROOMS = {START, COMBAT, COMBAT, TRAP, COMBAT, ELITE, EXAM};
     static final int[] FLOOR_LAWS = {0, MANA_BURN, LOW_GRAVITY, ECHO, HUNTED, MANA_BURN | ECHO, 0};
-    static final int CELL = 40, HALF = 16, H = 18, Y = 80, SPACING = 1024;   // (1.134.0: rooms twice as wide - was 24 / 8 / 11)
+    static final int CELL = 56, HALF = 24, H = 26, Y = 80, SPACING = 2048;   // (1.135.0: grand rooms with a balcony - was 40 / 16 / 18, 1024)
     static final UUID GRAV = UUID.fromString("a1f70000-0000-4000-8000-0000000000d1");
     static final String RETURN = "isg_rift_return";
     static final int VOIDP = Fx.VOID;
@@ -107,6 +107,7 @@ public final class Rifts {
         boolean cleared, active;
         int wave, timer;
         int empty;   // runtime: ticks it has been sealed with no-one inside
+        int stage;   // runtime: how many of its build steps are done (RiftBuilder; only looked at while the rift isn't built)
         final Set<Integer> doors = new HashSet<>();   // 0 +x, 1 -x, 2 +z, 3 -z
         Room(int gx, int gz, int type) { this.gx = gx; this.gz = gz; this.type = type; }
     }
@@ -143,7 +144,7 @@ public final class Rifts {
             d.next = t.getInt("Next");
             for (Tag e : t.getList("Rifts", Tag.TAG_COMPOUND)) {
                 CompoundTag c = (CompoundTag) e;
-                if (!c.getBoolean("Big")) continue;   // built before the rooms grew: forgotten (anyone left inside is sent home)
+                if (!c.getBoolean("Grand")) continue;   // built before the rooms grew (1.135.0): forgotten (anyone left inside is sent home)
                 Rift r = new Rift();
                 r.id = c.getInt("Id"); r.rank = c.getInt("Rank"); r.rules = c.getInt("Rules"); r.dim = c.getString("Dim");
                 r.x = c.getDouble("X"); r.y = c.getDouble("Y"); r.z = c.getDouble("Z"); r.until = c.getLong("Until");
@@ -169,7 +170,7 @@ public final class Rifts {
             for (Rift r : rifts) {
                 if (r.closed) continue;   // closed rifts are forgotten
                 CompoundTag c = new CompoundTag();
-                c.putBoolean("Big", true);
+                c.putBoolean("Grand", true);
                 c.putInt("Id", r.id); c.putInt("Rank", r.rank); c.putInt("Rules", r.rules); c.putString("Dim", r.dim);
                 c.putDouble("X", r.x); c.putDouble("Y", r.y); c.putDouble("Z", r.z); c.putLong("Until", r.until);
                 c.putBoolean("Built", r.built); c.putBoolean("Closed", r.closed); c.putBoolean("Relic", r.relicTaken);
@@ -244,6 +245,7 @@ public final class Rifts {
     // ================================================================== the Magic Knight Exam
     /** Opens the exam for {@code p}'s equipped grimoire and takes them straight in. The altar checks they may take it. */
     public static void startExam(ServerPlayer p) {
+        if (locked(p)) return;
         Data d = data(p.server);
         Rift r = new Rift();
         r.id = d.next++;
@@ -271,6 +273,7 @@ public final class Rifts {
 
     /** The Ascension Trial: an entrance, then the Hall of Mirrors where the Reflection waits. */
     public static void startAscension(ServerPlayer p) {
+        if (locked(p)) return;
         Data d = data(p.server);
         Rift r = new Rift();
         r.id = d.next++;
@@ -408,7 +411,19 @@ public final class Rifts {
     }
 
     // ================================================================== going in and out
+    static final String LOCK = "isg_rift_lock";
+    static final int LOCK_TICKS = 600;   // 30 seconds after falling in a rift before you may go into one again
+
+    /** True (and says so) while {@code p} is barred from rifts after falling in one. */
+    public static boolean locked(ServerPlayer p) {
+        long left = p.getPersistentData().getLong(LOCK) - p.server.overworld().getGameTime();
+        if (left <= 0 || left > LOCK_TICKS) return false;
+        p.displayClientMessage(Component.literal("The rift won't take you yet - " + (left + 19) / 20 + "s").withStyle(ChatFormatting.DARK_PURPLE), true);
+        return true;
+    }
+
     static void enter(ServerPlayer p, Rift r) {
+        if (locked(p)) return;
         ServerLevel rift = p.server.getLevel(RIFT);
         if (rift == null) { p.displayClientMessage(Component.literal("The rift won't open (the Rift dimension is missing).").withStyle(ChatFormatting.RED), true); return; }
         if (!r.built) build(rift, r);
@@ -545,6 +560,10 @@ public final class Rifts {
 
     static void run(ServerLevel sl, Rift r, List<ServerPlayer> inside, long tick) {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        if (!r.built) {   // still going up (a few rooms a second): whichever room someone stands in is finished first
+            build(sl, r);
+            for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); if (at != null) finish(sl, r, at); }
+        }
         if (r.exam && !r.ascension && !r.gate) examFloor(r, inside);
         // laws that act on everyone inside
         if ((r.rules & LOW_GRAVITY) != 0 && tick % 20 == 0) for (ServerPlayer p : inside)
@@ -566,6 +585,7 @@ public final class Rifts {
         }
         if (tick % 20 == 0) for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); objective(p, r, at); map(p, r, at); }
         if (tick % 15 == 0) for (Room room : in.keySet()) ambience(sl, r, room, rnd);
+        if (tick % 20 == 0) for (Map.Entry<Room, List<ServerPlayer>> en : in.entrySet()) tears(r, en.getKey(), en.getValue());   // the torn walls burn
     }
 
     /** Motes of the rift's light drifting up through an occupied room, coloured by its law. */
@@ -822,6 +842,7 @@ public final class Rifts {
 
     /** The Gate (BossLadder): taken from a Poster Board, straight in. */
     public static void startGate(ServerPlayer p) {
+        if (locked(p)) return;
         Data d = data(p.server);
         Rift r = new Rift();
         r.id = d.next++;
@@ -1082,13 +1103,14 @@ public final class Rifts {
         p.invulnerableTime = 60;
         Rift r = riftOf(p);
         int[] story = StoryStage.where(p);
+        if (r != null && story == null) p.getPersistentData().putLong(LOCK, p.server.overworld().getGameTime() + LOCK_TICKS);   // no straight back in
         leave(p);
         if (story != null) { StoryArc1.onFall(p, story); return; }
         if (r != null && r.ascension) p.sendSystemMessage(Component.literal("Your Reflection won this time. The altar will let you try again.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         else if (r != null && r.gate) p.sendSystemMessage(Component.literal("You fell at the Gate. The Poster Board will offer it again.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
-        else if (r != null && r.lair) p.sendSystemMessage(Component.literal("You were thrown out of the lair. Step back in while the poster lasts.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        else if (r != null && r.lair) p.sendSystemMessage(Component.literal("You were thrown out of the lair. Step back in (after 30 seconds) while the poster lasts.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
         else if (r != null && r.exam) p.sendSystemMessage(Component.literal("You fell in the Magic Knight Exam. The altar will let you try again.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-        else p.sendSystemMessage(Component.literal("The rift threw you out.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        else p.sendSystemMessage(Component.literal("The rift threw you out. It won't take you back for 30 seconds.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
     }
 
     // ================================================================== the rift can't be broken
