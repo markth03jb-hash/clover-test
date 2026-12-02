@@ -34,7 +34,8 @@ public final class Stars {
         public Vec3 pos;
         public long until, born;
         public final boolean big;
-        public float power = 1f;   // its own shots' strength (Star Seed with the flip combo starts higher)
+        public float power = 1f;   // its own shots' strength
+        public boolean boost;   // its next shot x1.5 (the flip combo)
         public long nextShot;
         final ServerLevel sl;
         Star(int id, ServerLevel sl, Vec3 pos, long born, long until, boolean big) { this.id = id; this.sl = sl; this.pos = pos; this.born = born; this.until = until; this.big = big; }

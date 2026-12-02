@@ -363,7 +363,25 @@ public final class UiShotsServer {
                 for (Vec3 v : pts) Stars.place(sl, m.getUUID(), v, 200, false, 8);
                 for (int i = 0; i + 1 < pts.length; i++) Stars.line(sl, pts[i], pts[i + 1], 0.04f, 200);
             }
+            case "stars" -> {   // Star Seed twice, a Fixed Star, a husk to shoot at
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();
+                Stars.clear(p.getUUID());
+                faceForward(p);
+                p.setXRot(8f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                if (h != null) { Vec3 at = p.position().add(look.scale(11)); h.moveTo(at.x, p.getY(), at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h); }
+                StarPages.starSeed(p, 5f);
+                AstaFx.later(10, () -> { p.setYRot(p.getYRot() + 25); StarPages.starSeed(p, 5f); });
+                AstaFx.later(20, () -> { p.setYRot(p.getYRot() - 25); StarPages.fixedStar(p, 4f); });
+            }
+            case "link" -> StarPages.linkedSky(p, 6f);
+            case "lance" -> StarPages.starLance(p, 5f);
+            case "collapse" -> StarPages.collapsePoint(p, 8f);
             default -> {
+                StarPages.testClear(p);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
                 for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);

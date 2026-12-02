@@ -29,6 +29,34 @@ public final class StellarClient {
         try { return stellar(Utils.getPlayerSpellbookStack(mc.player)); } catch (Throwable t) { return false; }
     }
 
+    /** The book's model follows its side: the Wind Grimoire's model is wrapped so a Stellar-side book resolves to the Stellar model. */
+    @Mod.EventBusSubscriber(modid = "iron_spell_grimoire", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Models {
+        static final ResourceLocation STELLAR_MODEL = new ResourceLocation("iron_spell_grimoire", "item/stellar_grimoire");
+
+        @SubscribeEvent
+        public static void extra(net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) { e.register(STELLAR_MODEL); }
+
+        @SubscribeEvent
+        public static void bake(net.minecraftforge.client.event.ModelEvent.ModifyBakingResult e) {
+            var models = e.getModels();
+            var key = new net.minecraft.client.resources.model.ModelResourceLocation(new ResourceLocation("iron_spell_grimoire", "wind_grimoire"), "inventory");
+            net.minecraft.client.resources.model.BakedModel gale = models.get(key), star = models.get(STELLAR_MODEL);
+            if (gale == null || star == null) return;
+            net.minecraft.client.renderer.block.model.ItemOverrides base = gale.getOverrides();
+            net.minecraft.client.renderer.block.model.ItemOverrides swap = new net.minecraft.client.renderer.block.model.ItemOverrides() {
+                @Override
+                public net.minecraft.client.resources.model.BakedModel resolve(net.minecraft.client.resources.model.BakedModel model, ItemStack stack,
+                        net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.world.entity.LivingEntity entity, int seed) {
+                    return stellar(stack) ? star : base.resolve(model, stack, level, entity, seed);
+                }
+            };
+            models.put(key, new net.minecraftforge.client.model.BakedModelWrapper<net.minecraft.client.resources.model.BakedModel>(gale) {
+                @Override public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() { return swap; }
+            });
+        }
+    }
+
     @Mod.EventBusSubscriber(modid = "iron_spell_grimoire", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
         @SubscribeEvent

@@ -65,6 +65,14 @@ public final class SkyTrees {
 
     static int r(ServerPlayer p, String id) { return BookTree.rank(p, id); }
 
+    // ------------------------------------------------------------------ the Stellar branch (StarPages asks)
+    /** More stars out at once. */
+    static int extraStars(ServerPlayer p) { return 0; }
+    /** Longer-lived stars (ticks). */
+    static int extraStarLife(ServerPlayer p) { return 0; }
+    /** Collapse Point: more for each star. */
+    static float collapseBonus(ServerPlayer p) { return 0f; }
+
     // ================================================================== the pages' blows
     public static float mult(ServerPlayer p, LivingEntity t, String id) {
         int k = BookTree.kind(p);

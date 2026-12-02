@@ -419,6 +419,7 @@ final class GameTestCases {
         queue.add(new RiftLockTest());
         queue.add(new StellarFlipTest());
         queue.add(new StellarChapterTest());
+        queue.add(new StarRulesTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1725,6 +1726,51 @@ final class GameTestCases {
             if (bad.isEmpty()) pass(name, "Gale -> Stellar (six Star pages) -> Gale, the cooldown held between");
             else fail(name, String.join("; ", bad));
             return true;
+        }
+    }
+
+    /** The star system and three pages: the limit (6, oldest out first), lifetimes, Star Step lands on a star, Collapse Point scales. */
+    static final class StarRulesTest extends Test {
+        StarRulesTest() { super("stellar: stars, Star Step, Collapse Point"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Stars.class, StarPages.class, SkyTrees.class}; }
+        final List<String> bad = new ArrayList<>();
+        Stars.Star brief;
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); windBook(p, false); }
+        @Override boolean tick(int t) {
+            try {
+                ServerLevel sl = p.serverLevel();
+                if (t == 1) {
+                    if (StarPages.max(p) != 6 || StarPages.life(p) != 400) bad.add("limit/life should be 6 / 20 s, were " + StarPages.max(p) + " / " + StarPages.life(p));
+                    Stars.Star first = null;
+                    for (int i = 0; i < 7; i++) { Stars.Star s0 = Stars.place(sl, p.getUUID(), p.position().add(i, 3, 0), 400, false, StarPages.max(p)); if (i == 0) first = s0; }
+                    if (Stars.count(p.getUUID()) != 6) bad.add("7 placed with a limit of 6 left " + Stars.count(p.getUUID()));
+                    if (Stars.of(p.getUUID()).contains(first)) bad.add("the oldest star didn't go out first");
+                    StarPages.testClear(p);
+                    brief = Stars.place(sl, p.getUUID(), p.position().add(0, 3, 0), 10, false, 6);
+                }
+                if (t == 14) {
+                    if (Stars.of(p.getUUID()).contains(brief)) bad.add("a 10-tick star was still out after 13 ticks");
+                    // Star Step: a star 18 blocks east, look that way
+                    Vec3 at = p.position().add(18, 2.5, 0);
+                    Stars.place(sl, p.getUUID(), at, 400, false, 6);
+                    Stars.place(sl, p.getUUID(), p.position().add(-12, 2.5, 0), 400, false, 6);   // a decoy behind
+                    p.setYRot(-90f); p.setXRot(-5f);
+                    StarPages.starStep(p, 0f);
+                    if (Math.abs(p.getX() - at.x) > 1.5 || Math.abs(p.getZ() - at.z) > 1.5) bad.add("Star Step didn't land on the star you looked at (at " + p.position() + ")");
+                    // Collapse Point: 8 + 7 a star at base power, and it takes every star
+                    for (int n : new int[]{0, 1, 6, 8}) if (Math.abs(StarPages.collapseDamage(8f, n, 0f) - (8 + 7 * n)) > 1e-3) bad.add("Collapse Point with " + n + " stars isn't " + (8 + 7 * n));
+                    StarPages.collapsePoint(p, 8f);
+                }
+                if (t == 34) {
+                    if (Stars.count(p.getUUID()) != 0) bad.add("Collapse Point left " + Stars.count(p.getUUID()) + " stars out");
+                    StarPages.testClear(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "6 max (oldest out first), stars go out on time, Star Step lands on the aimed star, Collapse = 8 + 7 a star and takes them all");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); StarPages.testClear(p); fail(name, String.join("; ", bad)); return true; }
         }
     }
 
