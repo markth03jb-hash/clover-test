@@ -137,17 +137,17 @@ def star(cx, cy, cz, r, uv, name, glow=True):
             el([cx - t, cy - t, cz - r], [cx + t, cy + t, cz + r], box(uv), name=name + "c", glow=glow)]
 
 def zephyr(longer=False):
-    B0, B1 = 11.8, 33.5
+    B0, B1 = 11.8, 31.2
     els = []
     els.append(el([7.62, 4.8, 7.62], [8.38, 11.2, 8.38], box((0, 0, 4, 16)), name="core", glow=True))   # a column of pressed air at the heart of the grip
     els += helix(4.8, 11.2, 0.62, 18, 2.4, 0.2, (8, 0, 10, 4), "windgrip_a", 0.0)                          # two streams of wind wound round it
     els += helix(4.8, 11.2, 0.62, 18, 2.4, 0.2, (4, 0, 5, 16), "windgrip_b", math.pi)
     els += swirl(11.5, 3, 6, 1.6, 0.2, (8, 0, 10, 4), "vortex", lift=0.4)                                  # the guard: a small vortex
     els += swirl(4.5, 2, 4, 0.8, 0.14, (4, 0, 5, 16), "wisp", lift=-0.9)                                   # a wisp curling off the end
-    els += curved_blade(B0, B1, 30.2, 1.3, 0.9, 0.22, (0, 4), "blade", glow=True)   # one whole curved blade of pressed wind
-    for k, (dx, y0, y1, z) in enumerate(((0.25, 17, 34.5, 8.3), (-0.25, 14, 32, 7.9), (0.32, 22, 35, 9.0), (-0.3, 25, 33.5, 8.7))):   # loose wind lines
+    els += curved_blade(B0, B1, 28.2, 1.3, 0.9, 0.22, (0, 4), "blade", glow=True)   # one whole curved blade of pressed wind
+    for k, (dx, y0, y1, z) in enumerate(((0.25, 17, 31.8, 8.3), (-0.25, 14, 30.5, 7.9), (0.32, 22, 31.9, 9.0), (-0.3, 25, 31.5, 8.7))):   # loose wind lines
         els.append(el([8 + dx - 0.03, y0, z], [8 + dx + 0.03, y1, z + 0.06], box((4, 0, 5, 16)), name=f"wind{k}", glow=True))
-    for k, (y, z) in enumerate(((20, 9.9), (26, 10.1), (29.5, 9.8))):   # shreds of air torn off the edge
+    for k, (y, z) in enumerate(((20, 9.9), (25, 10.1), (28.5, 9.8))):   # shreds of air torn off the edge
         els.append(el([7.94, y, z], [8.06, y + 1.2, z + 0.25], box((0, 0, 4, 16)), name=f"shred{k}", glow=True))
     return els
 
@@ -267,8 +267,8 @@ def tex_twin():
 DISPLAY = {
     "thirdperson_righthand": {"rotation": [40, 0, 0], "translation": [0, 1.0, 0.5], "scale": [0.95, 0.95, 0.95]},
     "thirdperson_lefthand": {"rotation": [40, 0, 0], "translation": [0, 1.0, 0.5], "scale": [0.95, 0.95, 0.95]},
-    "firstperson_righthand": {"rotation": [0, 0, -20], "translation": [1.13, 1.2, 1.13], "scale": [0.62, 0.62, 0.62]},
-    "firstperson_lefthand": {"rotation": [0, 0, 20], "translation": [1.13, 1.2, 1.13], "scale": [0.62, 0.62, 0.62]},
+    "firstperson_righthand": {"rotation": [0, 0, -12], "translation": [1.5, 0.2, 0.5], "scale": [0.48, 0.48, 0.48]},
+    "firstperson_lefthand": {"rotation": [0, 0, 12], "translation": [1.5, 0.2, 0.5], "scale": [0.48, 0.48, 0.48]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.8, 0.8, 0.8]},
     "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
     # the inventory icon is the model itself: its flat side to you, the point up and to the right (Rz(-45) after Ry(-90))
@@ -302,6 +302,9 @@ def write():
         model = {"credit": "Iron Spell Grimoire - " + name + " (tools/sky_blades.py)", "render_type": "minecraft:translucent",
                  "textures": {"0": "iron_spell_grimoire:item/" + name, "particle": "iron_spell_grimoire:item/" + name},
                  "elements": geo(), "display": DISPLAY}
+        for e in model["elements"]:
+            for v in e["from"] + e["to"]:
+                assert -16 <= v <= 32, (name, e.get("name"), v)   # Minecraft rejects item models outside -16..32
         json.dump(model, open(os.path.join(MD, name + "_3d.json"), "w"), indent=1)
         json.dump({"parent": "iron_spell_grimoire:item/" + name + "_3d"}, open(os.path.join(MD, name + ".json"), "w"), indent=1)
 
