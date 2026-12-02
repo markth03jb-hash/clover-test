@@ -70,8 +70,11 @@ public final class SkyTrees {
     /** More stars out at once. */
     static int extraStars(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND ? r(p, "t1") + r(p, "t4") : 0; }   // Northern Light, Heavy Sky
     /** Longer-lived stars (ticks): Long Night. */
-    static int extraHalo(ServerPlayer p) { return 0; }        // Star Form upgrades (batch 3)
-    static int extraCrownTime(ServerPlayer p) { return 0; }
+    static int extraHalo(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f3") > 0 ? 1 : 0; }          // Seventh Star
+    static int extraCrownTime(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f4") > 0 ? 200 : 0; }   // Long Crown: +10 s
+    static boolean longTwister(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f1") > 0; }
+    static boolean steadyGale(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "f2") > 0; }
+    static boolean twinKey(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "K7") > 0; }
     static int extraStarLife(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t2") > 0 ? 100 : 0; }
     /** Collapse Point: more for each star (Deep Collapse). */
     static float collapseBonus(ServerPlayer p) { return BookTree.kind(p) == BookTree.WIND && r(p, "t5") > 0 ? 2f : 0f; }

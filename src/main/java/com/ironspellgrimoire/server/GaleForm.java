@@ -130,6 +130,7 @@ public final class GaleForm {
 
     /** The tornado Skybreaker leaves: it pulls foes in (2 every half second), then throws them up (10). */
     static void twister(ServerPlayer p, ServerLevel sl, Vec3 c) {
+        final int TWISTER = SkyTrees.longTwister(p) ? 100 : GaleForm.TWISTER;   // Long Twister: 5 s
         for (int age = 0; age <= TWISTER; age++) {
             final int a = age;
             AstaFx.later(a, () -> {
@@ -187,7 +188,7 @@ public final class GaleForm {
     static void drain(ServerPlayer p) {
         if (!in(p) || p.isCreative()) return;
         var md = MagicData.getPlayerMagicData(p);
-        float left = md.getMana() - DRAIN;
+        float left = md.getMana() - (SkyTrees.steadyGale(p) ? 2 : DRAIN);
         md.setMana(Math.max(0, left));
         if (left <= 0) {
             WindFx.endDive(p);

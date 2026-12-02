@@ -68,7 +68,11 @@ public final class StellarSide {
     public static boolean tap(ServerPlayer p) {
         ItemStack b = book(p);
         if (b == null) return false;
-        if (open(b)) { flip(p, b); return true; }
+        if (open(b)) {
+            if (TwinSky.in(p)) { p.displayClientMessage(Component.literal("Both skies are open - the book won't turn now").withStyle(ChatFormatting.GRAY), true); return true; }
+            if (!TwinSky.tap(p, b)) flip(p, b);
+            return true;
+        }
         if (GrimoireMastery.level(b) < UNSEAL_LEVEL) return false;
         long now = p.level().getGameTime();
         Long armed = CALL.get(p.getUUID());

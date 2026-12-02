@@ -404,6 +404,44 @@ public final class UiShotsServer {
         }
     }
 
+    /** Twin Sky (batch 3): the joined form, Heaven's Gale, the Twin Sky Blade's swing. */
+    public static void twinSky(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "form" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b == null || !StellarSide.isWind(b)) return;
+                StellarSide.testOpen(b, true);
+                b.getOrCreateTag().putBoolean(TwinSky.WON, true);
+                faceForward(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AddonItemRegistry.ZEPHYR_EDGE.get()));
+                WindFx.testDive(p, 1200);
+                TwinSky.start(p, b);
+                p.teleportTo(sl, p.getX(), p.getY() + 1.5, p.getZ(), p.getYRot(), 10f);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 4; i++) {
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(sl);
+                    if (h == null) continue;
+                    Vec3 at = p.position().add(look.scale(5 + i * 1.5)).add(new Vec3(-look.z, 0, look.x).scale((i - 1.5) * 3));
+                    h.moveTo(at.x, p.getY() - 1.5, at.z, 0, 0); h.setNoAi(true); h.getPersistentData().putBoolean("isg_hands", true); h.setInvulnerable(true); sl.addFreshEntity(h);
+                }
+            }
+            case "gale" -> TwinSky.cast(p, "spirit_dive");
+            case "blade" -> {
+                AstaFx.later(30, () -> { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); SkyBlades.testReset(p); SkyBlades.airSwing(p); });
+            }
+            default -> {
+                TwinSky.testReset(p);
+                WindFx.testEndDive(p);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
     /** Star Form (batch 2): the form, Polar Night, the Meridian Spike's mark and spear. */
     public static void starForm(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();

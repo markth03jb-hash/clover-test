@@ -71,7 +71,11 @@ public final class StarFxClient {
                 }
             }
             case 10 -> { if (p.life > 0) FORM.put(p.id, now + p.life); else FORM.remove(p.id); }   // Star Form on a player
-            case 11 -> PolarNightClient.start(p.c, p.life);   // Polar Night: the sky darkens
+            case 11 -> PolarNightClient.start(p.c, p.life);
+            case 12 -> {   // Twin Sky: the star crown and mantle, and Gale Form's wings, both at once
+                if (p.life > 0) { FORM.put(p.id, now + p.life); FxRenderer.SPIRIT.put(p.id, new double[]{now, now + p.life}); }
+                else { FORM.remove(p.id); double[] f = FxRenderer.SPIRIT.get(p.id); if (f != null) f[1] = Math.min(f[1], now); }
+            }   // Polar Night: the sky darkens
             default -> { if (LIVE.size() > 300) LIVE.remove(0); LIVE.add(new L(p, now)); }
         }
     }

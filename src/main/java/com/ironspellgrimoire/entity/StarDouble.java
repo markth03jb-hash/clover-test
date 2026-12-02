@@ -39,7 +39,7 @@ public class StarDouble extends AddonBoss {
     public UUID owner() { return this.entityData.get(OWNER).orElse(null); }
     public void setOwner(UUID u) { this.entityData.set(OWNER, Optional.ofNullable(u)); }
 
-    @Override protected float[] phaseLines() { return new float[]{0.5f}; }
+    @Override protected float[] phaseLines() { return getPersistentData().getBoolean("isg_twin_trial") ? new float[0] : new float[]{0.5f}; }   // the Twin Sky rematch: one phase
     @Override public int maxPhase() { return 2; }
     @Override public List<RegistryObject<SoundEvent>> music() { return AddonSounds.RHYA_MUSIC; }
     @Override protected void aiTick() { StarDoubleAI.tick(this); }

@@ -448,6 +448,12 @@ public final class BookTree {
         l.add(n("t4", 3, 5, "t2|t3", 1, 2, PASSIVE, "Heavy Sky", "Stellar: one more star out at once again (8).", ""));
         l.add(n("t5", 5, 5, "t3|t4", 1, 2, SKILL, "Deep Collapse", "Stellar: Collapse Point strikes 2 harder for every star it takes.", "collapse_point"));
         l.add(k("K5", 3, 7, "t4|t5", "K6", "Pole Star", "Stellar: a Fixed Star counts as three stars - three lances from it, three stars' weight in a Collapse Point."));
+        // the forms (Stellar Half addon): Gale Form's upgrades, Star Form's, and the keystone that joins them
+        l.add(n("f1", 6, 4, "s3", 1, 2, SKILL, "Long Twister", "Skybreaker's tornado holds for 5 s instead of 3.", "spirit_dive"));
+        l.add(n("f2", 6, 5, "f1", 1, 2, PASSIVE, "Steady Gale", "Gale Form drains 2 mana a second instead of 3.", "spirit_dive"));
+        l.add(n("f3", 2, 5, "t2", 1, 2, SKILL, "Seventh Star", "Stellar: Star Form's halo holds 7 stars.", "stellar_crown"));
+        l.add(n("f4", 1, 7, "f3", 1, 2, PASSIVE, "Long Crown", "Stellar: Star Form lasts 10 s longer.", "stellar_crown"));
+        l.add(k("K7", 4, 7, "f2|f4", null, "Twin Sky", "Stellar: turn the book over while in Gale Form or Star Form to join both skies for 20 s (after you beat your Star Double once more). 180 s between; it spends all your mana when it ends."));
         l.add(k("K6", 5, 7, "t4|t5", "K5", "Meteor Shower", "Stellar: a Star Lance splits in two where it first strikes, each half at 40%."));
         return l;
     }
@@ -702,7 +708,7 @@ public final class BookTree {
 
     /** Why a node can't take another rank now, or null if it can. */
     /** The Gale Road's Stellar nodes: unseen (and sealed) until the Wind Grimoire's Stellar Half is open. */
-    public static final java.util.Set<String> STELLAR_NODES = java.util.Set.of("t1", "t2", "t3", "t4", "t5", "K5", "K6");
+    public static final java.util.Set<String> STELLAR_NODES = java.util.Set.of("t1", "t2", "t3", "t4", "t5", "K5", "K6", "f3", "f4", "K7");
 
     public static boolean hidden(ItemStack b, Node x) {
         return kind(b) == WIND && STELLAR_NODES.contains(x.id()) && !StellarSide.open(b);

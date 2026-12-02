@@ -425,6 +425,7 @@ final class GameTestCases {
         queue.add(new ZephyrEdgeTest());
         queue.add(new StarFormTest());
         queue.add(new MeridianSpikeTest());
+        queue.add(new TwinSkyTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1890,6 +1891,50 @@ final class GameTestCases {
                 }
                 return false;
             } catch (Throwable x) { fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Twin Sky: the keystone calls the rematch first; then a flip in a form joins the skies (flight, free halo, both page sets, Heaven's Gale once), and the end takes all mana. */
+    static final class TwinSkyTest extends Test {
+        TwinSkyTest() { super("twin sky: rematch, merge, Heaven's Gale, ends with mana drained"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{TwinSky.class, StellarSide.class, StarDoubleAI.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); StarPages.testClear(p); TwinSky.testReset(p); GaleForm.testReset(p); }
+        @Override boolean tick(int t) {
+            ServerLevel sl = p.serverLevel();
+            try {
+                ItemStack b = windBook(p, false);
+                StellarSide.testOpen(b, true);
+                BookTree.testSet(b, "K7", 1);
+                var md = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p);
+                md.setMana(500);
+                if (TwinSky.tap(p, b)) bad.add("the skies joined outside a form");
+                WindFx.testDive(p, 1200);
+                if (!TwinSky.tap(p, b) || TwinSky.in(p)) bad.add("before the rematch a flip in Gale Form should call the Star Double, not join the skies");
+                var doubles = sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(16), d -> d.getPersistentData().getBoolean(TwinSky.TRIAL));
+                if (doubles.size() != 1 || Math.abs(doubles.get(0).getMaxHealth() - TwinSky.TRIAL_HP) > 0.5f) bad.add("the rematch double wasn't there with 240 health (" + doubles.size() + ")");
+                for (var d : doubles) d.discard();
+                TwinSky.won(p);
+                if (!TwinSky.won(b)) bad.add("winning didn't mark the book");
+                if (!TwinSky.tap(p, b) || !TwinSky.in(p)) bad.add("a flip in Gale Form didn't join the skies");
+                if (GaleForm.in(p)) bad.add("Gale Form is still up inside Twin Sky");
+                if (!p.getAbilities().mayfly) bad.add("no flight in Twin Sky");
+                if (TwinSky.halo(p).size() != TwinSky.HALO || Stars.count(p.getUUID()) != 0) bad.add("the halo should be 6 free stars (" + TwinSky.halo(p).size() + ", own " + Stars.count(p.getUUID()) + ")");
+                java.util.Set<String> pg = pages(b);
+                if (!pg.contains("wind_blade_shower") || !pg.contains("star_seed") || !pg.contains("stellar_crown")) bad.add("both page sets should be on the wheel: " + pg);
+                if (TwinSky.cast(p, "wind_blade_shower")) bad.add("a wind page was taken as Heaven's Gale");
+                if (!TwinSky.cast(p, "spirit_dive") || !TwinSky.galeUsed(p)) bad.add("Spirit Dive in Twin Sky didn't call Heaven's Gale");
+                TwinSky.testEnd(p);
+                if (TwinSky.in(p)) bad.add("it didn't end");
+                if (md.getMana() > 0.01f) bad.add("the end left " + md.getMana() + " mana");
+                if (p.getAbilities().mayfly) bad.add("flight stayed after it ended");
+                java.util.Set<String> after = pages(b);
+                if (after.contains("star_seed")) bad.add("the Stellar pages stayed on the Gale side: " + after);
+            } catch (Throwable x) { bad.add("threw " + x); }
+            TwinSky.testReset(p); WindFx.testEndDive(p); GaleForm.testReset(p); StarPages.testClear(p);
+            if (bad.isEmpty()) pass(name, "rematch first (240, one phase), then flip-in-form merges: flight, 6 free stars, both page sets, Heaven's Gale once, ends at 0 mana");
+            else fail(name, String.join("; ", bad));
+            return true;
         }
     }
 

@@ -47,6 +47,7 @@ public final class SkyBlades {
     static boolean holding(ServerPlayer p, Item it) { return p.getMainHandItem().is(it); }
     public static boolean zephyr(ServerPlayer p) { return holding(p, AddonItemRegistry.ZEPHYR_EDGE.get()); }
     public static boolean meridian(ServerPlayer p) { return holding(p, AddonItemRegistry.MERIDIAN_SPIKE.get()); }
+    public static boolean twin(ServerPlayer p) { return holding(p, AddonItemRegistry.TWIN_SKY_BLADE.get()); }
     static boolean anyBlade(ServerPlayer p) { return p.getMainHandItem().getItem() instanceof com.ironspellgrimoire.item.SkyBladeItem; }
 
     /** The blade of the side the book is on: Zephyr Edge (Gale) or Meridian Spike (Stellar). */
@@ -102,6 +103,7 @@ public final class SkyBlades {
     public static void onAttack(AttackEntityEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(0.5f) < 0.9f) return;
         if (meridian(p)) { if (e.getTarget() instanceof LivingEntity l) meridianHit(p, l); return; }
+        if (twin(p)) { LivingEntity l = e.getTarget() instanceof LivingEntity x ? x : null; swing(p, l); TwinSky.bladeShots(p, l); return; }
         if (!zephyr(p)) return;
         hit(p, e.getTarget() instanceof LivingEntity l ? l : null);
     }
@@ -131,6 +133,11 @@ public final class SkyBlades {
             if (p.level().getGameTime() - st(p).lastArc < p.getCurrentItemAttackStrengthDelay() * 0.9f) return;
             st(p).lastArc = p.level().getGameTime();
             haloLance(p, null);
+            return;
+        }
+        if (twin(p)) {
+            if (p.level().getGameTime() - st(p).lastArc < p.getCurrentItemAttackStrengthDelay() * 0.9f) return;
+            swing(p, null); TwinSky.bladeShots(p, null);
             return;
         }
         if (!zephyr(p)) return;

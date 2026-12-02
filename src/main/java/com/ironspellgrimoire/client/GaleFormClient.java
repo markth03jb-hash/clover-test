@@ -45,7 +45,7 @@ public final class GaleFormClient {
     @SubscribeEvent
     public static void onSwingAir(PlayerInteractEvent.LeftClickEmpty e) {
         LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || e.getEntity() != p || !p.getMainHandItem().is(AddonItemRegistry.ZEPHYR_EDGE.get())) return;
+        if (p == null || e.getEntity() != p || !(p.getMainHandItem().getItem() instanceof com.ironspellgrimoire.item.SkyBladeItem)) return;
         BookTreeClient.send(6, 0, "");   // the server paces it by the sword's attack speed
     }
 }
