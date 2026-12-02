@@ -198,7 +198,8 @@ public class BookTreeWheel extends Screen {
         boolean c = centre;
         onClose();
         if (h >= 0 && BookTreeClient.wheelOpen(h)) BookTreeClient.send(3, h, null);
-        else if (c || ticks < 4) BookTreeClient.send(0, 0, null);
+        else if (c) BookTreeClient.send(5, 0, null);   // let go in the middle: the tree
+        else if (ticks < 4) BookTreeClient.send(0, 0, null);   // a tap: the tree (the Wind Grimoire: its flip)
     }
 
     @Override

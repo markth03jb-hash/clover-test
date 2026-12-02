@@ -118,6 +118,7 @@ public final class Rifts {
         double x, y, z;
         long until;
         boolean built, closed, relicTaken, exam, ascension;   // ascension: the Ascension Trial (also counts as an exam: no crack in the world)
+        boolean stellar;   // the Wind Grimoire's Stellar chapter: the Star Double waits in the Hall of Mirrors (also an exam)
         /** A bounty boss's lair (BossLadder): the bounty it belongs to (Boss, Mods, Id, Hardened) and whose it is; or the Gate. */
         boolean lair, gate;
         CompoundTag lairBounty = new CompoundTag();
@@ -149,7 +150,7 @@ public final class Rifts {
                 r.id = c.getInt("Id"); r.rank = c.getInt("Rank"); r.rules = c.getInt("Rules"); r.dim = c.getString("Dim");
                 r.x = c.getDouble("X"); r.y = c.getDouble("Y"); r.z = c.getDouble("Z"); r.until = c.getLong("Until");
                 r.built = c.getBoolean("Built"); r.closed = c.getBoolean("Closed"); r.relicTaken = c.getBoolean("Relic");
-                r.exam = c.getBoolean("Exam"); r.owner = c.getString("Owner"); r.ascension = c.getBoolean("Asc");
+                r.exam = c.getBoolean("Exam"); r.owner = c.getString("Owner"); r.ascension = c.getBoolean("Asc"); r.stellar = c.getBoolean("Stellar");
                 r.lair = c.getBoolean("Lair"); r.gate = c.getBoolean("Gate"); r.lairBounty = c.getCompound("LairB");
                 for (Tag re : c.getList("Rooms", Tag.TAG_COMPOUND)) {
                     CompoundTag rc = (CompoundTag) re;
@@ -174,7 +175,7 @@ public final class Rifts {
                 c.putInt("Id", r.id); c.putInt("Rank", r.rank); c.putInt("Rules", r.rules); c.putString("Dim", r.dim);
                 c.putDouble("X", r.x); c.putDouble("Y", r.y); c.putDouble("Z", r.z); c.putLong("Until", r.until);
                 c.putBoolean("Built", r.built); c.putBoolean("Closed", r.closed); c.putBoolean("Relic", r.relicTaken);
-                c.putBoolean("Exam", r.exam); c.putString("Owner", r.owner); c.putBoolean("Asc", r.ascension);
+                c.putBoolean("Exam", r.exam); c.putString("Owner", r.owner); c.putBoolean("Asc", r.ascension); c.putBoolean("Stellar", r.stellar);
                 c.putBoolean("Lair", r.lair); c.putBoolean("Gate", r.gate); c.put("LairB", r.lairBounty);
                 ListTag rl = new ListTag();
                 for (Room room : r.rooms) {
@@ -292,6 +293,30 @@ public final class Rifts {
         ServerLevel sl = p.serverLevel();
         FxSend.impactFrame(sl, p.position().add(0, 1.2, 0), 4, FxSend.FRAME_GOLD, 16);
         FxSend.ring(sl, Fx.SILVER, p.position().add(0, 0.1, 0), 0.3f, 4f, 0.12f, 16);
+        enter(p, r);
+    }
+
+    /** The Wind Grimoire's Stellar chapter (StellarSide): an entrance, then the Hall of Mirrors where the Star Double waits. */
+    public static void startStellar(ServerPlayer p) {
+        if (locked(p)) return;
+        Data d = data(p.server);
+        Rift r = new Rift();
+        r.id = d.next++;
+        r.rank = 4;
+        r.exam = true;
+        r.stellar = true;
+        r.owner = p.getUUID().toString();
+        r.dim = p.level().dimension().location().toString();
+        r.x = p.getX() - 2.5; r.y = p.getY(); r.z = p.getZ() - 2.5;
+        r.until = p.level().getGameTime() + 24000;
+        Room a = new Room(0, 0, START), b = new Room(1, 0, MIRROR);
+        link(a, b);
+        r.rooms.add(a); r.rooms.add(b);
+        d.rifts.add(r);
+        d.setDirty();
+        ServerLevel sl = p.serverLevel();
+        Stars.burst(sl, p.position().add(0, 1.2, 0), 3f);
+        FxSend.ring(sl, Fx.GOLD, p.position().add(0, 0.1, 0), 0.3f, 4f, 0.12f, 16);
         enter(p, r);
     }
 
@@ -435,6 +460,12 @@ public final class Rifts {
         Vec3 c = r.centre(r.rooms.get(0));
         p.teleportTo(rift, c.x, Y, c.z, p.getYRot(), p.getXRot());
         rift.playSound(null, BlockPos.containing(c), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.6f);
+        if (r.stellar) {
+            p.sendSystemMessage(Component.literal("THE STELLAR HALF").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            p.sendSystemMessage(Component.literal("  The sealed pages pulled you here. Past the hall your Star Double waits - you, made of night and starlight.").withStyle(ChatFormatting.GRAY));
+            p.sendSystemMessage(Component.literal("  Outshine it and the book's second side opens. Fall and the pages will call you again.").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
         if (r.ascension) {
             p.sendSystemMessage(Component.literal("THE ASCENSION TRIAL").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             p.sendSystemMessage(Component.literal("  In the Hall of Mirrors your Reflection waits - your own magic, turned on you.").withStyle(ChatFormatting.GRAY));
@@ -564,7 +595,7 @@ public final class Rifts {
             build(sl, r);
             for (ServerPlayer p : inside) { Room at = roomOf(r, p.position()); if (at != null) finish(sl, r, at); }
         }
-        if (r.exam && !r.ascension && !r.gate) examFloor(r, inside);
+        if (r.exam && !r.ascension && !r.gate && !r.stellar) examFloor(r, inside);
         // laws that act on everyone inside
         if ((r.rules & LOW_GRAVITY) != 0 && tick % 20 == 0) for (ServerPlayer p : inside)
             TimedModifiers.apply(p, ForgeMod.ENTITY_GRAVITY.get(), GRAV, "Rift: low gravity", -0.65, AttributeModifier.Operation.MULTIPLY_TOTAL, 30);
@@ -602,7 +633,7 @@ public final class Rifts {
             case TRAP -> { room.active = true; room.timer = 20 * (18 + r.rank * 2); seal(sl, r, room, true); }
             case ELITE, RELIC -> { room.active = true; seal(sl, r, room, true); guardian(sl, r, idx, room, players); }
             case EXAM -> { room.active = true; room.wave = 0; seal(sl, r, room, true); examShade(sl, r, idx, room, 0); }
-            case MIRROR -> { room.active = true; seal(sl, r, room, true); reflection(sl, r, idx, room); }
+            case MIRROR -> { room.active = true; seal(sl, r, room, true); if (r.stellar) StellarSide.spawnDouble(sl, r, idx, room); else reflection(sl, r, idx, room); }
             case LAIR -> { room.active = true; room.timer = 30; seal(sl, r, room, true); }   // the boss comes after a breath (and checks it isn't already here)
             case GATE -> { room.active = true; room.wave = 0; seal(sl, r, room, true); gatekeeper(sl, r, idx, room, 0); }
             default -> room.cleared = true;
@@ -676,7 +707,7 @@ public final class Rifts {
                 if (tick % 10 != 0 || alive(sl, r, idx) > 0) return;
                 clear(sl, r, idx, room);
                 r.relicTaken = true;
-                for (ServerPlayer p : here) if (p.getUUID().toString().equals(r.owner)) Ascension.ascend(p);
+                for (ServerPlayer p : here) if (p.getUUID().toString().equals(r.owner)) { if (r.stellar) StellarSide.unlock(p); else Ascension.ascend(p); }
                 for (ServerPlayer p : here) p.sendSystemMessage(Component.literal("Stand on the circle to leave.").withStyle(ChatFormatting.GRAY));
             }
             case LAIR -> {   // the bounty's boss: here until the bounty is done
@@ -1011,12 +1042,13 @@ public final class Rifts {
             case ELITE -> room.cleared ? "Elite - cleared" : "Elite - defeat the shade";
             case RELIC -> room.cleared ? "Relic Chamber - stand on the circle to leave" : "Relic Chamber - defeat the guardian";
             case EXAM -> room.cleared ? "Exam passed - stand on the circle to leave" : "Exam Hall - shade " + (room.wave + 1) + "/3";
-            case MIRROR -> room.cleared ? "Ascended - stand on the circle to leave" : "Hall of Mirrors - defeat your Reflection";
+            case MIRROR -> r.stellar ? (room.cleared ? "The Stellar Half is open - stand on the circle to leave" : "The Starfield - defeat your Star Double")
+                    : room.cleared ? "Ascended - stand on the circle to leave" : "Hall of Mirrors - defeat your Reflection";
             case LAIR -> room.cleared ? "Subjugated - stand on the circle to leave" : "The lair - bring it down";
             case GATE -> room.cleared ? "The Gate is passed - stand on the circle to leave" : "The Gate - gatekeeper " + (room.wave + 1) + "/2";
             default -> r.exam ? "The Magic Knight Exam - go on through the floors" : "Find the relic chamber";
         };
-        if (r.exam && !r.ascension && !r.gate && room.type != EXAM && room.type != START) s = "Floor " + r.rooms.indexOf(room) + "/5 - " + s;
+        if (r.exam && !r.ascension && !r.gate && !r.stellar && room.type != EXAM && room.type != START) s = "Floor " + r.rooms.indexOf(room) + "/5 - " + s;
         p.displayClientMessage(Component.literal(s).withStyle(r.exam ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE), true);
     }
 
@@ -1106,7 +1138,8 @@ public final class Rifts {
         if (r != null && story == null) p.getPersistentData().putLong(LOCK, p.server.overworld().getGameTime() + LOCK_TICKS);   // no straight back in
         leave(p);
         if (story != null) { StoryArc1.onFall(p, story); return; }
-        if (r != null && r.ascension) p.sendSystemMessage(Component.literal("Your Reflection won this time. The altar will let you try again.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        if (r != null && r.stellar) p.sendSystemMessage(Component.literal("Your Star Double outshone you. Tap G with the Wind Grimoire to face it again (after 30 seconds).").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        else if (r != null && r.ascension) p.sendSystemMessage(Component.literal("Your Reflection won this time. The altar will let you try again.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         else if (r != null && r.gate) p.sendSystemMessage(Component.literal("You fell at the Gate. The Poster Board will offer it again.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
         else if (r != null && r.lair) p.sendSystemMessage(Component.literal("You were thrown out of the lair. Step back in (after 30 seconds) while the poster lasts.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
         else if (r != null && r.exam) p.sendSystemMessage(Component.literal("You fell in the Magic Knight Exam. The altar will let you try again.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));

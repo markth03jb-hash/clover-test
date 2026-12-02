@@ -206,6 +206,10 @@ public final class UiShots {
         steps.add(new Step("gw_foreseen", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "F")); GrimoireWheel.forceOpen = true; }, 16, true));
         steps.add(new Step("gw_omen", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "O")); GrimoireWheel.forceOpen = true; }, 16, true));
         steps.add(new Step("gw_twins", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.wear(p, "T")); GrimoireWheel.forceOpen = true; }, 16, true));
+        steps.add(new Step("stl_wheel", () -> { mc.setScreen(null); mc.options.hideGui = false; onServer(p -> UiShotsServer.stellar(p, "wheel")); GrimoireWheel.forceOpen = true; }, 20, true));
+        steps.add(new Step("stl_book", () -> { GrimoireWheel.forceOpen = false; io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); onServer(p -> UiShotsServer.stellar(p, "book")); }, 20, true));
+        steps.add(new Step("stl_double", () -> onServer(p -> UiShotsServer.stellar(p, "double")), 40, true));
+        steps.add(new Step("stl_done", () -> onServer(p -> UiShotsServer.stellar(p, "done")), 6, true));
         steps.add(new Step("gw_done", () -> { GrimoireWheel.forceOpen = false; io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay.instance.close(); }, 4, true));
         steps.add(new Step("rift_crack", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); riftCrack(6); }, 40, true));
         steps.add(new Step("rift_crack_near", () -> riftCrack(3.2), 20, true));

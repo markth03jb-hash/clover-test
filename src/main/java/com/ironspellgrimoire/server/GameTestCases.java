@@ -417,6 +417,8 @@ final class GameTestCases {
         queue.add(new GateTest());
         queue.add(new RoomResetTest());
         queue.add(new RiftLockTest());
+        queue.add(new StellarFlipTest());
+        queue.add(new StellarChapterTest());
         queue.add(new PvpDamageTest());
         queue.add(new RiftGrandTest());
         queue.add(check("party: allies can't hurt each other", () -> {
@@ -1677,6 +1679,96 @@ final class GameTestCases {
                 if (z != null) z.discard();
             } catch (Throwable x) { bad.add("threw " + x); }
             if (bad.isEmpty()) pass(name, "spell on a player x" + com.ironspellgrimoire.AddonConfig.pvpDamage() + ", on a mob x1, melee x1");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    static ItemStack windBook(ServerPlayer p, boolean mastered) {
+        ItemStack book = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.WIND_GRIMOIRE.get());
+        ((com.ironspellgrimoire.item.WindGrimoireItem) book.getItem()).initializeSpellContainer(book);
+        if (mastered) { net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putInt("xp", 10_000_000); book.getOrCreateTag().put(GrimoireMastery.masteryTag(), mt); book.getOrCreateTag().putBoolean("Ascended", true); }   // (past the exam: mastery 7)
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("spellbook", 0, book));
+        return io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+    }
+
+    static java.util.Set<String> pages(ItemStack b) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (var sl : io.redspace.ironsspellbooks.api.spells.ISpellContainer.get(b).getAllSpells()) if (sl != null && sl.getSpell() != null) out.add(sl.getSpell().getSpellResource().getPath());
+        return out;
+    }
+
+    /** The Wind Grimoire's flip: a tap turns it Gale <-> Stellar and swaps the pages on the wheel; 3 s between turns. */
+    static final class StellarFlipTest extends Test {
+        StellarFlipTest() { super("stellar: the flip swaps the wheel"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarSide.class, BookTree.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); }
+        @Override boolean tick(int t) {
+            try {
+                ItemStack b = windBook(p, false);
+                StellarSide.testClearCd(p);
+                if (StellarSide.tap(p)) bad.add("a sealed book below mastery 6 took the tap (it should open the tree)");
+                StellarSide.testOpen(b, true);
+                if (!StellarSide.tap(p)) bad.add("an open book didn't take the tap");
+                if (!StellarSide.stellar(b)) bad.add("the tap didn't turn it to the Stellar side");
+                java.util.Set<String> st = pages(b);
+                if (!st.contains("star_seed") || !st.contains("collapse_point") || st.contains("wind_blade_shower")) bad.add("the Stellar side's wheel is wrong: " + st);
+                StellarSide.tap(p);
+                if (!StellarSide.stellar(b)) bad.add("it turned again inside the 3 s cooldown");
+                StellarSide.testClearCd(p);
+                StellarSide.tap(p);
+                java.util.Set<String> gl = pages(b);
+                if (StellarSide.stellar(b) || !gl.contains("wind_blade_shower") || gl.contains("star_seed")) bad.add("turning back didn't bring the Gale pages: " + gl);
+            } catch (Throwable x) { bad.add("threw " + x); }
+            StellarSide.testClearCd(p);
+            if (bad.isEmpty()) pass(name, "Gale -> Stellar (six Star pages) -> Gale, the cooldown held between");
+            else fail(name, String.join("; ", bad));
+            return true;
+        }
+    }
+
+    /** The Stellar chapter: at mastery 6, two taps pull you into the Rift; the Star Double waits; beat it and the side opens. */
+    static final class StellarChapterTest extends Test {
+        StellarChapterTest() { super("stellar: the chapter opens the side"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{StellarSide.class, StarDoubleAI.class, Rifts.class, Stars.class}; }
+        final List<String> bad = new ArrayList<>();
+        Rifts.Rift r;
+        ItemStack b;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            p.getPersistentData().remove(Rifts.LOCK);
+            b = windBook(p, true);
+            StellarSide.testClearCd(p);
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    StellarSide.tap(p);
+                    if (p.level().dimension().equals(Rifts.RIFT)) bad.add("one tap took you in (it should ask for a second)");
+                    StellarSide.tap(p);
+                    r = Rifts.riftOf(p);
+                    if (r == null || !r.stellar) { bad.add("the second tap didn't take you into the Stellar chapter"); return finish(); }
+                }
+                if (t == 3) { Vec3 c = r.centre(r.rooms.get(1)); p.teleportTo(p.serverLevel(), c.x, Rifts.Y, c.z - 4, 0f, 0f); }
+                if (t == 30) {
+                    var ds = p.serverLevel().getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(30));
+                    if (ds.isEmpty()) { bad.add("no Star Double in the hall"); return finish(); }
+                    for (var d : ds) d.kill();
+                }
+                if (t == 130) {
+                    if (!StellarSide.open(io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p))) bad.add("beating it didn't open the Stellar side");
+                    return finish();
+                }
+                return false;
+            } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
+        }
+        boolean finish() {
+            if (p.level().dimension().equals(Rifts.RIFT)) Rifts.leave(p);
+            if (r != null) Rifts.close(sl().getServer(), r);
+            StellarSide.testClearCd(p);
+            p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+            if (bad.isEmpty()) pass(name, "two taps at mastery 6 -> the Rift -> the Star Double -> beaten -> the Stellar side open");
             else fail(name, String.join("; ", bad));
             return true;
         }

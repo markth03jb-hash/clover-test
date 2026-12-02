@@ -54,6 +54,8 @@ public class CodexScreen extends Screen {
          "A grimoire that passed the exam and reached mastery 6 may awaken in a real fight, when a boss's blow would leave you nearly dead. Time stops, a new page writes itself and the grimoire gains its awakened spell. Its mastery can then reach 8.",
          "## Ascension",
          "An awakened grimoire at mastery 8 can take the Ascension Trial at the altar and face its Reflection - you, with your own magic. Win, and every spell from it hits harder and burns gold.",
+         "## The Wind Grimoire's sealed pages",
+         "At Wind mastery 6 its back cover turns cold and starry: there are pages behind it, sealed. Tap G twice with the book and they pull you into the Rift, where your Star Double waits - you, made of night and starlight, fighting with stars that shoot, lances from every star, and steps from star to star. Beat it and the book's Stellar Half opens: tap G to turn it over, Gale to Stellar and back (3 s between turns; each side keeps its own cooldowns). Hold G for the tree wheel as before.",
          "## Surpassing Limits",
          "Nearly dead in a hard fight, your grimoire can answer: it heals you to half health, and for a minute its ultimate becomes an evolved version.",
          "## The Star Forge",

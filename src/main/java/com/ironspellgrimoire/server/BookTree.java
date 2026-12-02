@@ -836,7 +836,8 @@ public final class BookTree {
     public static void act(ServerPlayer p, int action, int arg, String id) {
         if (kind(p) < 0) return;
         switch (action) {
-            case 0 -> sync(p, true);
+            case 0 -> { if (!StellarSide.tap(p)) sync(p, true); }   // a tap: the Wind Grimoire's flip (or its sealed pages), else the tree
+            case 5 -> sync(p, true);   // the wheel's middle: always the tree
             case 1 -> learn(p, id);
             case 2 -> respec(p);
             case 3 -> useWheel(p, arg);

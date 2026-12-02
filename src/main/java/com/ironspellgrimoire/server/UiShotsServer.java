@@ -332,6 +332,46 @@ public final class UiShotsServer {
     /** The yaw that faces along {@code f}. */
     static float yaw(Vec3 f) { return (float) Math.toDegrees(Math.atan2(-f.x, f.z)); }
 
+    /** The Wind Grimoire's Stellar Half: its wheel, the book with its Stellar side up, and the Star Double with its stars. */
+    public static void stellar(ServerPlayer p, String what) {
+        ServerLevel sl = p.serverLevel();
+        switch (what) {
+            case "wheel", "book" -> {
+                equip(p, 'Y');
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (b == null) return;
+                if (b.getItem() instanceof com.ironspellgrimoire.item.WindGrimoireItem w) w.initializeSpellContainer(b);
+                StellarSide.testOpen(b, true);
+                StellarSide.setSide(b, true);
+                if (what.equals("book")) { faceForward(p); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, b.copy()); }
+            }
+            case "double" -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                faceForward(p);
+                Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                Vec3 at = p.position().add(look.scale(6));
+                var m = com.ironspellgrimoire.registry.AddonEntities.STAR_DOUBLE.get().create(sl);
+                if (m == null) return;
+                m.moveTo(at.x, p.getY(), at.z, (float) Math.toDegrees(Math.atan2(look.x, -look.z)), 0);
+                m.setYBodyRot(m.getYRot()); m.setYHeadRot(m.getYRot());
+                m.setOwner(p.getUUID());
+                m.setNoAi(true);
+                m.getPersistentData().putBoolean("isg_ui_story", true);
+                sl.addFreshEntity(m);
+                Vec3 side = new Vec3(-look.z, 0, look.x);
+                Vec3[] pts = {at.add(side.scale(-4)).add(0, 3.2, 0), at.add(side.scale(-1.5)).add(0, 4.4, 0), at.add(side.scale(1.8)).add(0, 3.8, 0), at.add(side.scale(4)).add(0, 2.8, 0)};
+                for (Vec3 v : pts) Stars.place(sl, m.getUUID(), v, 200, false, 8);
+                for (int i = 0; i + 1 < pts.length; i++) Stars.line(sl, pts[i], pts[i + 1], 0.04f, 200);
+            }
+            default -> {
+                for (var e : sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarDouble.class, p.getBoundingBox().inflate(32))) e.discard();
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                ItemStack b = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(p);
+                if (StellarSide.isWind(b)) StellarSide.testOpen(b, false);
+            }
+        }
+    }
+
     public static void hands(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();

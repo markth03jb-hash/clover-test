@@ -14,5 +14,13 @@
   "head": {
    "parent": "iron_spell_grimoire:item/wind_grimoire_open"
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "iron_spell_grimoire:stellar": 1
+   },
+   "model": "iron_spell_grimoire:item/stellar_grimoire"
+  }
+ ]
 }
