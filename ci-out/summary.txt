@@ -1,0 +1,9 @@
+30:[02Dec2026 06:33:16.190] [main/WARN] [net.minecraftforge.common.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/clover-test/clover-test/srv/config/iron_spell_grimoire-common.toml is not correct. Correcting
+66:com.google.gson.JsonSyntaxException: Missing name, expected to find a string
+115:com.google.gson.JsonSyntaxException: Unknown type 'minecraft:set_written_book_pages'
+303:[02Dec2026 06:33:53.813] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (33.119s)! For help, type "help"
+309:[02Dec2026 06:34:14.453] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generated structure "iron_spell_grimoire:grimoire_tower" at 208, 64, 208
+313:[02Dec2026 06:34:40.228] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: The nearest iron_spell_grimoire:grimoire_tower is at [288, ~, -672] (744 blocks away)
+314:[02Dec2026 06:34:40.229] [Server thread/INFO] [net.minecraft.server.commands.LocateCommand/]: Locating element iron_spell_grimoire:grimoire_tower took 30 ms
+320:[02Dec2026 06:34:52.224] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/iron_spell_grimoire:rift
+324:[02Dec2026 06:34:52.227] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/iron_spell_grimoire:ashfall
