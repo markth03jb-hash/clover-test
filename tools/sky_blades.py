@@ -86,8 +86,8 @@ def tex_meridian_frames():
         for y in range(32):
             for x in range(10, 16):
                 a[y, x] = (240, 196, 92, 255) if y % 5 == 0 else (22, 28, 60, 255)
-        k = 0.7 + 0.3 * math.sin(f / FRAMES * 2 * math.pi)
-        a[0:8, 16:20] = (255, int(246 * k + 9), int(210 * k), 255)   # the stars (tip, guard, grip, drifting): pulsing
+        k = 0.82 + 0.18 * math.sin(f / FRAMES * 2 * math.pi)
+        a[0:8, 16:20] = (int(255 * k), int(246 * k), int(205 * k), 255)   # the stars (tip, guard, grip, drifting): brightening and dimming, white-gold
         a[8:16, 16:20] = (232, 186, 80, 255)
         frames.append(a)
     return np.concatenate(frames, axis=0)

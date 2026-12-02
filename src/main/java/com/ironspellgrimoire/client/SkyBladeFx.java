@@ -31,7 +31,8 @@ public final class SkyBladeFx {
             ItemStack s = p.getMainHandItem();
             int kind = s.is(AddonItemRegistry.ZEPHYR_EDGE.get()) ? 0 : s.is(AddonItemRegistry.MERIDIAN_SPIKE.get()) ? 1 : s.is(AddonItemRegistry.TWIN_SKY_BLADE.get()) ? 2 : -1;
             if (kind < 0) continue;
-            emit(p, kind, p == mc.player && mc.options.getCameraType().isFirstPerson());
+            if (p == mc.player && mc.options.getCameraType().isFirstPerson()) continue;   // your own, seen in first person: the animated texture (particles in the world wouldn't sit on the blade)
+            emit(p, kind, false);
         }
     }
 
