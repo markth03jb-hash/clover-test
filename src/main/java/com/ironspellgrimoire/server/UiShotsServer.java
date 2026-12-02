@@ -548,10 +548,13 @@ public final class UiShotsServer {
                 int d = room.doors.isEmpty() ? 0 : room.doors.iterator().next();
                 int ax = d == 0 ? 1 : d == 1 ? -1 : 0, az = d == 2 ? 1 : d == 3 ? -1 : 0;
                 Vec3 c = uiRift.centre(room);
-                Vec3 at = c.add(ax * (Rifts.HALF + 1), 3.5, az * (Rifts.HALF + 1)).add(az * 5, 0, ax * 5);
-                float yaw = (float) Math.toDegrees(Math.atan2(-ax + -az * 0.6, az - ax * 0.6));
+                int sx = az != 0 ? 1 : 0, sz = ax != 0 ? 1 : 0;   // off to the side of the bridge, out over the void, looking at it
+                Vec3 mid = c.add(ax * (Rifts.HALF + 4), 0, az * (Rifts.HALF + 4));
+                Vec3 at = mid.add(sx * 9, 5, sz * 9);
+                Vec3 look = mid.subtract(at);
+                float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
                 p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
-                p.teleportTo(rl, at.x, at.y, at.z, yaw, 18);
+                p.teleportTo(rl, at.x, at.y, at.z, yaw, 22);
             }
             case "lanterns" -> {
                 if (uiRift == null || rl == null) return;
@@ -588,7 +591,7 @@ public final class UiShotsServer {
                 uiRift.padTicks.clear();
                 p.teleportTo(rl, c.x + 10, Rifts.Y, c.z + 10, 135, 10);
                 var k = new com.ironspellgrimoire.network.FxPacket();
-                k.shape = 112; k.h = 1; k.id = 9999; k.c = c.add(0, 1.0, 0); k.r = Rifts.HALF - 1; k.a0 = 0.04f; k.life = 200;
+                k.shape = 112; k.h = 1; k.id = 9999; k.c = c.add(0, 1.0, 0); k.r = Rifts.HALF - 1; k.a0 = 0.04f; k.life = 30;
                 com.ironspellgrimoire.network.AddonNetwork.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), k);
             }
             case "boss0", "boss1", "boss2" -> {
@@ -606,7 +609,7 @@ public final class UiShotsServer {
                 rl.addFreshEntity(b);
                 if (n == 0) { b.setExtra(1); ExamBossAI.spawnMarks(b, rl, com.ironspellgrimoire.entity.ExamMark.PILLAR, 4, 9); }
                 if (n == 1) ExamBossAI.spawnMarks(b, rl, com.ironspellgrimoire.entity.ExamMark.TOME, 3, 4);
-                p.teleportTo(rl, c.x, Rifts.Y + 0.5, c.z + 4.5, 180, 8);
+                p.teleportTo(rl, c.x, Rifts.Y + 0.5, c.z + 2.5, 180, 2);
             }
             default -> {
                 if (rl != null) {
