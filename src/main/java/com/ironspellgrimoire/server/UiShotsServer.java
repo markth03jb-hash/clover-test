@@ -235,22 +235,25 @@ public final class UiShotsServer {
             case "lantern_look" -> {   // over the green to the scorches
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;
-                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 6, 26);
-                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 22);
+                var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 14, 22);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();   // held up there for the picture
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 40);
             }
             case "crater" -> {
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;
                 StoryArc4.toChapter(p.server, pt, 1);
-                pt.step = 1;
-                var at = StoryStage.at(pt.id, StoryStage.CRATER, 0, 8, 32);
-                StoryStage.enter(p, pt, StoryStage.CRATER, at, 180);
-                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 24);
+                pt.step = 9;   // no waves, no scenes while the picture is taken
+                var at = StoryStage.at(pt.id, StoryStage.CRATER, 8, 14, 30);
+                StoryStage.enter(p, pt, StoryStage.CRATER, at, 165);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 165, 28);
             }
             case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;
                 p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
                 StoryArc4.toChapter(p.server, pt, 2);
                 pt.step = 9;   // no waves of its own while the picture is taken
                 var at = StoryStage.at(pt.id, StoryStage.LANTERN, 0, 0, 12);
