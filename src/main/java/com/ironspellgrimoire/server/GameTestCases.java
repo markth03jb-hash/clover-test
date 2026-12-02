@@ -2330,7 +2330,7 @@ final class GameTestCases {
                     if (Math.abs(b.getMaxHealth() - com.ironspellgrimoire.entity.ExamBoss.HEALTH[k]) > 0.5f) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " has " + b.getMaxHealth() + " health");
                     if (k < 2) {
                         b.setHealth(b.getMaxHealth() * 0.5f + 1);
-                        b.hurt(p.damageSources().playerAttack(p), 5f);
+                        b.hurt(p.damageSources().magic(), 5f);   // (magic: no armour between the blow and the line)
                         if (b.phase() != 2) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " didn't reach its half-health trial");
                         var marks = ExamBossAI.testMarks(b);
                         if (marks.size() != (k == 0 ? 4 : 3)) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " raised " + marks.size() + " marks");
@@ -2345,7 +2345,7 @@ final class GameTestCases {
                         for (int s = 1; s <= 6; s++) {
                             b.setHealth(b.getMaxHealth() * (7 - s) / 7f + 1);
                             b.invulnerableTime = 0;
-                            b.hurt(p.damageSources().playerAttack(p), 4f);
+                            b.hurt(p.damageSources().magic(), 4f);
                         }
                         if (ExamBossAI.testLaws(b) != 6 || b.extra() != 1) bad.add("the Seventh Seal broke " + ExamBossAI.testLaws(b) + " laws (seals left " + b.extra() + ")");
                     }
