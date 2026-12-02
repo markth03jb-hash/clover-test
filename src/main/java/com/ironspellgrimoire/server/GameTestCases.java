@@ -468,6 +468,9 @@ final class GameTestCases {
         queue.add(new FallenStarTest(true));
         queue.add(new FallenStarTest(false));
         queue.add(new StarBrandTest());
+        queue.add(new StarbornTest(false));
+        queue.add(new StarbornTest(true));
+        queue.add(new StarMovesTest());
         queue.add(new MultiplayerTest());
         queue.add(new StressTest());
         queue.add(new BossTest("Seren Vale", AddonEntities.SEREN_VALE));
@@ -4991,7 +4994,7 @@ final class GameTestCases {
     /** ASHFALL Arc IV, batch 1: chapters 1-3, the Arc III choice's allies, Brand III. */
     static final class FallenStarTest extends Test {
         final boolean down;
-        FallenStarTest(boolean down) { super(down ? "ASHFALL Arc IV: Lanternmere, the crater (Sedge guides), the Choir" : "ASHFALL Arc IV: the Choir with Maren's militia"); this.down = down; }
+        FallenStarTest(boolean down) { super(down ? "ASHFALL Arc IV: Lanternmere, the crater (Sedge guides), the Choir, the hill - Share" : "ASHFALL Arc IV: the Choir with Maren's militia, the hill - Seal"); this.down = down; }
         @Override Class<?>[] roots() { return new Class<?>[]{Story.class, StoryArc1.class, StoryArc4.class, StoryStage.class, StoryStage4.class, Brand.class, StarBrand.class, VeiledChoir.class, WildFolkAI.class,
                 com.ironspellgrimoire.entity.WildFolk.class, com.ironspellgrimoire.entity.Militia.class}; }
         final List<String> bad = new ArrayList<>(), seen = new ArrayList<>();
@@ -5035,8 +5038,13 @@ final class GameTestCases {
                 if (t > 2400) { bad.add("stuck at chapter " + pt.ch + " step " + pt.step + " (seen: " + String.join(", ", seen) + ")"); finish(); return true; }
                 if (t % 5 != 0) return false;
                 p.setHealth(p.getMaxHealth());
-                if (pt.talk != null) { mark(pt.talk.id); Story.resolve(s, pt); return false; }
-                if (pt.ch >= 3) { finish(); return true; }
+                if (pt.talk != null) {
+                    mark(pt.talk.id);
+                    if (pt.talk.choices.length > 0) Story.vote(p, pt, pt.talk.id, down ? 0 : 1);   // down: Share, hold: Seal
+                    else Story.resolve(s, pt);
+                    return false;
+                }
+                if (pt.ch >= 4) { finish(); return true; }
                 switch (pt.ch) {
                     case 0 -> {
                         if (!StoryStage.inStage(p)) go(StoryStage.LANTERN, StoryStage4.LANTERN_SPAWN);
@@ -5056,6 +5064,12 @@ final class GameTestCases {
                         if (pt.flag("arc3hold") && !rift.getEntitiesOfClass(com.ironspellgrimoire.entity.Militia.class, p.getBoundingBox().inflate(60), m -> m.isAlive()).isEmpty()) mark("militia");
                         if (pt.step == 1 || pt.step == 3) clearFoes(rift);
                     }
+                    case 3 -> {
+                        if (!StoryStage.inside(p, pt, StoryStage.HILL)) { bad.add("chapter 4 isn't on the Broken Hill"); go(StoryStage.HILL, StoryStage4.HILL_SPAWN); }
+                        if (!StoryArc1.npcs(rift, pt, com.ironspellgrimoire.registry.AddonEntities.STORY_ILSA_LIGHT.get()).isEmpty()) mark("ilsa light");
+                        if (pt.step == 1) clearFoes(rift);
+                        if (pt.step == 2) go(StoryStage.HILL, StoryStage4.HILL_ILSA[0], StoryStage4.HILL_ILSA[1], StoryStage4.HILL_ILSA[2] + 1.5);
+                    }
                     default -> {}
                 }
                 return false;
@@ -5063,10 +5077,14 @@ final class GameTestCases {
         }
         void finish() {
             String[] want = down ? new String[]{"lantern_arrive", "scorch_1", "scorch_2", "scorch_3", "hollowfolk", "ilsa_found", "crater_arrive", "sedge guides", "crater_clear", "vision",
-                    "vision_after", "hunters_begin", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"}
-                    : new String[]{"hunters_begin", "militia", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won"};
+                    "vision_after", "hunters_begin", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won",
+                    "hill_arrive", "ilsa light", "hill_clear", "ilsa_choice", "share_after"}
+                    : new String[]{"hunters_begin", "militia", "choir", "corvin_wounded", "precentor_comes", "precentor", "hunters_won",
+                    "hill_arrive", "ilsa light", "hill_clear", "ilsa_choice", "seal_after"};
             for (String w : want) if (!seen.contains(w)) bad.add("never saw " + w);
-            if (pt.ch != 3) bad.add("batch 1 should stop at chapter 4 (ch " + pt.ch + ")");
+            if (pt.ch != 4) bad.add("batch 2 should stop at chapter 5 (ch " + pt.ch + ")");
+            if (Story.brand(p) < 4) bad.add("no Brand IV after the hill (" + Story.brand(p) + ")");
+            if (down != pt.flag("share") || down == pt.flag("seal")) bad.add("the vote wasn't kept (share " + pt.flag("share") + ", seal " + pt.flag("seal") + ")");
             if (Story.brand(p) < 3) bad.add("no Brand III after the crater (" + Story.brand(p) + ")");
             if (!pt.flag("flareStep")) bad.add("no Flare Step after the hunters");
             Brand.testReset(p);
@@ -5134,6 +5152,147 @@ final class GameTestCases {
                 }
                 return false;
             } catch (Throwable x) { Brand.testReset(p); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Brand IV: Halo takes one blow (up to 6) every 8 s; Star Seal softens what star marks strike. Brand V: Starborn
+     *  (60 s, +45%, no health cost) with any grimoire leaves the spell list alone. */
+    static final class StarbornTest extends Test {
+        final boolean seal;
+        StarbornTest(boolean seal) { super(seal ? "Brand IV: Star Seal softens marked foes" : "Brand IV Halo, Brand V Starborn with any grimoire"); this.seal = seal; }
+        @Override Class<?>[] roots() { return new Class<?>[]{Brand.class, StarBrand.class}; }
+        final List<String> bad = new ArrayList<>();
+        Mob h;
+        double dmgBefore;
+        java.util.Set<String> pagesBefore;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            Story.testClear(p.server);
+            Brand.testReset(p); StarBrand.testReset(p);
+            Story.Party pt = Story.testParty(p);
+            Story.setBrand(p, 4); pt.brand = 4; pt.set("flareStep"); pt.set(seal ? "seal" : "share");
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    Brand.use(p);
+                    if (!Brand.burning(p)) bad.add("Brand IV didn't light");
+                    if (seal) {
+                        h = EntityType.ZOMBIE.create(sl()); h.moveTo(home.x, home.y, home.z + 4, 0, 0); h.setNoAi(true); sl().addFreshEntity(h);
+                        dmgBefore = h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+                        var spell = com.ironspellgrimoire.registry.AddonSpellRegistry.SPIRIT_OF_ZEPHYR.get();
+                        io.redspace.ironsspellbooks.damage.DamageSources.applyDamage(h, 1f, spell.getDamageSource(p));
+                    } else {
+                        // Halo: the first blow loses 6, the next (inside 8 s) doesn't
+                        var z = EntityType.ZOMBIE.create(sl()); z.moveTo(home.x + 3, home.y, home.z, 0, 0); z.setNoAi(true); sl().addFreshEntity(z);
+                        p.setHealth(20); p.invulnerableTime = 0;
+                        p.hurt(p.damageSources().magic(), 8f);
+                        if (Math.abs(p.getHealth() - 18f) > 0.01f) bad.add("Halo didn't take 6 of an 8 blow (health " + p.getHealth() + ")");
+                        p.invulnerableTime = 0;
+                        p.hurt(p.damageSources().magic(), 4f);
+                        if (Math.abs(p.getHealth() - 14f) > 0.01f) bad.add("Halo took a second blow inside 8 s (health " + p.getHealth() + ")");
+                        z.discard();
+                        // Brand V: Starborn
+                        Brand.testReset(p); StarBrand.testReset(p);
+                        Story.setBrand(p, 5);
+                        ItemStack b = windBook(p, false);
+                        pagesBefore = pages(b);
+                        p.setHealth(20);
+                        Brand.use(p);
+                        if (!Brand.burning(p)) bad.add("Starborn didn't light");
+                        int[] st = Brand.state(p);
+                        if (st[1] != Brand.LASTS_V) bad.add("Starborn should burn 60 s (" + st[1] + " ticks)");
+                        if (st[0] != Brand.SLEEPS_V) bad.add("Starborn should sleep 150 s (" + st[0] + " ticks)");
+                        var mod = p.getAttribute(io.redspace.ironsspellbooks.api.registry.AttributeRegistry.SPELL_POWER.get()).getModifier(Brand.POWER);
+                        if (mod == null || Math.abs(mod.getAmount() - 0.45) > 1e-6) bad.add("Starborn should give +45% spell power (" + (mod == null ? "none" : mod.getAmount()) + ")");
+                    }
+                }
+                if (seal && t == 45) {
+                    double now = h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+                    if (Math.abs(now - dmgBefore * 0.7) > 0.01) bad.add("Star Seal didn't soften the marked foe (" + dmgBefore + " -> " + now + ")");
+                }
+                if (!seal && t == 40) {
+                    Brand.tickForTest(p, 40);
+                    if (p.getHealth() < 20f) bad.add("Starborn took health (" + p.getHealth() + ")");
+                    if (!pages(windBook(p, false)).equals(pagesBefore)) bad.add("Starborn touched the spell list");
+                }
+                if (t == 50) {
+                    if (h != null) h.discard();
+                    Brand.testReset(p); StarBrand.testReset(p);
+                    if (bad.isEmpty()) pass(name, seal ? "marked foe strikes 30% softer" : "Halo 8 -> 2, not again inside 8 s; Starborn 60 s / 150 s, +45%, no health, pages untouched");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { Brand.testReset(p); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** Starborn's star moves: the Brand key cycles Falling Light -> Constellation -> Supernova, skipping those still cooling. */
+    static final class StarMovesTest extends Test {
+        StarMovesTest() { super("Starborn: Falling Light, Constellation, Supernova and their cooldowns"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{Brand.class, StarBrand.class, Stars.class}; }
+        final List<String> bad = new ArrayList<>();
+        final List<Mob> foes = new ArrayList<>();
+        float[] hp;
+        @Override void start() {
+            cancelCast(); clearArea(); resetPlayer(true);
+            Story.testClear(p.server);
+            Brand.testReset(p); StarBrand.testReset(p);
+            Story.Party pt = Story.testParty(p);
+            Story.setBrand(p, 5); pt.brand = 5; pt.set("flareStep"); pt.set("share");
+        }
+        Mob foe(double x, double z) {
+            var m = EntityType.ZOMBIE.create(sl()); m.moveTo(home.x + x, home.y, home.z + z, 0, 0); m.setNoAi(true);
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200); m.setHealth(200);
+            sl().addFreshEntity(m); foes.add(m); return m;
+        }
+        @Override boolean tick(int t) {
+            try {
+                if (t == 1) {
+                    Brand.use(p);   // light Starborn
+                    if (!Brand.burning(p)) { bad.add("Starborn didn't light"); }
+                    foe(0, 6); foe(3, 7); foe(-3, 7);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 30f);   // looking ahead and down at the three
+                    StarBrand.testMoves = 0;
+                    Brand.use(p);   // 1: Falling Light
+                }
+                if (t == 100) {
+                    hp = new float[foes.size()];
+                    for (int i = 0; i < foes.size(); i++) {
+                        if (foes.get(i).getHealth() >= 200) bad.add("Falling Light missed foe " + i + " (" + foes.get(i).getHealth() + ")");
+                        foes.get(i).setHealth(200);
+                    }
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    Brand.use(p);   // 2: Constellation
+                }
+                if (t == 140) {
+                    for (int i = 0; i < foes.size(); i++) {
+                        float lost = 200 - foes.get(i).getHealth();
+                        if (Math.abs(lost - StarBrand.LINE_DMG * 2) > 0.6f) bad.add("Constellation: foe " + i + " lost " + lost + ", not 12");
+                        foes.get(i).setHealth(200);
+                    }
+                    Brand.use(p);   // 3: Supernova
+                }
+                if (t == 190) {
+                    for (int i = 0; i < foes.size(); i++) if (200 - foes.get(i).getHealth() < StarBrand.NOVA_DMG - 0.6f) bad.add("Supernova: foe " + i + " lost " + (200 - foes.get(i).getHealth()));
+                    var slow = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(StarBrand.NOVA_SLOW);
+                    if (slow == null) bad.add("Supernova didn't slow you");
+                    if (StarBrand.testMoves != 3) bad.add("three presses made " + StarBrand.testMoves + " moves");
+                    Brand.use(p);   // all three cooling: nothing
+                    if (StarBrand.testMoves != 3) bad.add("a move fired while all three were cooling");
+                    if (p.getHealth() < p.getMaxHealth() - 0.01f) bad.add("the moves hurt you (" + p.getHealth() + ")");
+                }
+                if (t == 200) {
+                    for (Mob m : foes) m.discard();
+                    Brand.testReset(p); StarBrand.testReset(p);
+                    p.teleportTo(sl(), home.x, home.y, home.z, 0f, 0f);
+                    if (bad.isEmpty()) pass(name, "Falling Light crater, Constellation 12 each, Supernova 25 + slow, cooling moves skipped");
+                    else fail(name, String.join("; ", bad));
+                    return true;
+                }
+                return false;
+            } catch (Throwable x) { Brand.testReset(p); StarBrand.testReset(p); fail(name, "threw " + x + " at tick " + t); return true; }
         }
     }
 

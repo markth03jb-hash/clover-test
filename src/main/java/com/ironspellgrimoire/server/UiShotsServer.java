@@ -249,6 +249,52 @@ public final class UiShotsServer {
                 p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
                 p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 165, 28);
             }
+            case "hill" -> {   // chapter 4: the Broken Hill from the south, up the path to the split top
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StoryArc4.toChapter(p.server, pt, 3);
+                pt.step = 9;   // no foes, no scenes while the pictures are taken
+                var at = StoryStage.at(pt.id, StoryStage.HILL, 0, 12, 44);
+                StoryStage.enter(p, pt, StoryStage.HILL, at, 180);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 14);
+            }
+            case "ilsa" -> {   // Ilsa, half made of light, on the hilltop
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.HILL, StoryStage4.HILL_ILSA[0] + 0.5, StoryStage4.HILL_ILSA[1] + 0.6, StoryStage4.HILL_ILSA[2] + 3.6);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 8);
+            }
+            case "starborn" -> {   // Brand V lit on the hilltop: wings and halo; three foes to show the star moves on
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                pt.set("share");
+                Story.setBrand(p, 5); pt.brand = 5;
+                Brand.testReset(p); StarBrand.testReset(p);
+                var at = StoryStage.at(pt.id, StoryStage.HILL, 0, 6, 12);
+                var g = FxLib.ground(StoryStage.rift(p.server), at.x, at.y + 4, at.z, 16);
+                if (g != null) at = g;
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 10);
+                Brand.use(p);
+                var rift = StoryStage.rift(p.server);
+                for (int i = 0; i < 3; i++) {
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(rift);
+                    if (h == null) continue;
+                    var ht = at.add((i - 1) * 3, 0, -5 - Math.abs(i - 1));
+                    var hg = FxLib.ground(rift, ht.x, ht.y + 4, ht.z, 12);
+                    if (hg != null) ht = hg;
+                    h.moveTo(ht.x, ht.y, ht.z, 0, 0); h.setNoAi(true); h.setInvulnerable(true);
+                    rift.addFreshEntity(h);
+                }
+            }
+            case "move_fall" -> { p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 22); Brand.use(p); }
+            case "move_const" -> { p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 10); Brand.use(p); }
+            case "move_nova" -> Brand.use(p);
+            case "brand_done" -> {
+                for (var h : StoryStage.rift(p.server).getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) h.discard();
+                Brand.testReset(p); StarBrand.testReset(p);
+            }
             case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;

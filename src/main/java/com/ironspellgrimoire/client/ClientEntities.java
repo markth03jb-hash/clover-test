@@ -36,6 +36,7 @@ public final class ClientEntities {
         e.registerEntityRenderer(AddonEntities.FALLING_STAR.get(), FallingStarRenderer::new);
         e.registerEntityRenderer(AddonEntities.STORY_CORVIN.get(), c -> new RivalRenderer<>(c, "story_corvin", false, 1.1F));
         e.registerEntityRenderer(AddonEntities.STORY_ILSA.get(), c -> new RivalRenderer<>(c, "story_ilsa", true, 0.95F));
+        e.registerEntityRenderer(AddonEntities.STORY_ILSA_LIGHT.get(), c -> new RivalRenderer<>(c, "story_ilsa_light", true, 0.95F));
         e.registerEntityRenderer(AddonEntities.PENITENT.get(), c -> new RivalRenderer<>(c, "story_penitent", false, 1.0F));
         e.registerEntityRenderer(AddonEntities.FATHER_SALLOW.get(), c -> new RivalRenderer<>(c, "story_sallow", false, 1.3F));
         e.registerEntityRenderer(AddonEntities.STORY_TAMSIN.get(), c -> new RivalRenderer<>(c, "story_tamsin", true, 0.95F));

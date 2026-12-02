@@ -267,6 +267,14 @@ public final class UiShots {
         steps.add(new Step("story4_lantern_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "lantern_look")); }, 120, true));
         steps.add(new Step("story4_crater", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "crater")); }, 160, true));
         steps.add(new Step("story4_choir", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "choir")); }, 50, true));
+        steps.add(new Step("story4_hill_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "hill")); }, 160, true));
+        steps.add(new Step("story4_ilsa", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "ilsa")); }, 40, true));
+        steps.add(new Step("story4_starborn", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.story(p, "starborn")); }, 40, true));
+        steps.add(new Step("story4_starborn_back", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 6, true));
+        steps.add(new Step("story4_falling_light", () -> onServer(p -> UiShotsServer.story(p, "move_fall")), 34, true));
+        steps.add(new Step("story4_constellation", () -> onServer(p -> UiShotsServer.story(p, "move_const")), 14, true));
+        steps.add(new Step("story4_supernova", () -> onServer(p -> UiShotsServer.story(p, "move_nova")), 32, true));
+        steps.add(new Step("story4_brand_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
         steps.add(new Step("story_clear", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "clear")); }, 30, true));
         steps.add(new Step("el_mobs", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.elites(p, "mobs")); }, 16, true));
         steps.add(new Step("el_codex", () -> mc.setScreen(new CodexScreen(CodexScreen.chapter("Elite Mobs"))), 10, false));

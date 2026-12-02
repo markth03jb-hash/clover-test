@@ -49,6 +49,7 @@ public final class MageSetup {
         e.put(AddonEntities.TWIN_OSWIN.get(), com.ironspellgrimoire.entity.IronboundTwin.attributes().build());
         e.put(AddonEntities.STORY_CORVIN.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.STORY_ILSA.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
+        e.put(AddonEntities.STORY_ILSA_LIGHT.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.PENITENT.get(), com.ironspellgrimoire.entity.Penitent.attributes().build());
         e.put(AddonEntities.FATHER_SALLOW.get(), com.ironspellgrimoire.entity.FatherSallow.attributes().build());
         e.put(AddonEntities.STORY_TAMSIN.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());

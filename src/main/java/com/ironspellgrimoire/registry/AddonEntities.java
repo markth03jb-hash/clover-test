@@ -215,6 +215,9 @@ public final class AddonEntities {
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.StoryNpc>of((t, l) -> new com.ironspellgrimoire.entity.StoryNpc(t, l, "corvin"), MobCategory.MISC).sized(0.66F, 2.1F).clientTrackingRange(10).build("story_corvin"));
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.StoryNpc>> STORY_ILSA = ENTITIES.register("story_ilsa",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.StoryNpc>of((t, l) -> new com.ironspellgrimoire.entity.StoryNpc(t, l, "ilsa"), MobCategory.MISC).sized(0.57F, 1.85F).clientTrackingRange(10).build("story_ilsa"));
+    /** Ilsa, half made of light (ASHFALL Arc IV, chapter 4 on). */
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.StoryNpc>> STORY_ILSA_LIGHT = ENTITIES.register("story_ilsa_light",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.StoryNpc>of((t, l) -> new com.ironspellgrimoire.entity.StoryNpc(t, l, "ilsa"), MobCategory.MISC).sized(0.57F, 1.85F).clientTrackingRange(10).build("story_ilsa_light"));
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.Penitent>> PENITENT = ENTITIES.register("penitent",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.Penitent>of(com.ironspellgrimoire.entity.Penitent::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build("penitent"));
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.FatherSallow>> FATHER_SALLOW = ENTITIES.register("father_sallow",

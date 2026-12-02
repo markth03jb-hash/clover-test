@@ -407,7 +407,7 @@ def ilsa_marr():
     for j, i in ((6, 1), (7, 1), (7, 2), (8, 1), (9, 0), (9, 1)): s.px("rarm", "front", i, j, EMBER, 4)   # the brand
     s.save("story_ilsa")
 
-STORY = (corvin_hale, father_sallow, penitent, ilsa_marr)
+STORY = (corvin_hale, father_sallow, penitent, ilsa_marr)   # (story_ilsa is then redrawn by ilsa_marr_girl, in STORY4)
 
 
 # ---- ASHFALL, Arc II ("The Proving")
@@ -633,6 +633,116 @@ def choir_precentor():
     s.save("family_choir_precentor")
 
 STORY4 = (choir_veiler, choir_cantor, choir_precentor)
+
+
+def ilsa_girl(s, skin, eye_iris, glow_eyes=False):
+    """Ilsa's own look (both skins): auburn hair swept to one side with a long braid over her right shoulder tied in a
+    gold ribbon and a little star pin; big eyes with lashes, rosy cheeks and lips; a cream blouse with puffed sleeves,
+    a deep-teal laced bodice and a long flared teal skirt with a cream lace hem; a star-shard pendant; a cord bracelet."""
+    HAIR, HAIRL, HAIRD = (132, 54, 38), (176, 82, 52), (88, 34, 26)
+    TEAL, TEALD, CREAM, LACE, GOLD2 = (36, 96, 104), (22, 64, 72), (232, 222, 200), (246, 240, 226), (232, 186, 80)
+    # the face
+    s.fill("head", skin, 4)
+    s.fill("head", HAIR, 6, faces_only=("top", "back", "left", "right"))
+    for f in ("left", "right"):
+        for j in range(8):
+            for i in range(8):
+                if j >= 6 and i <= 2: s.px("head", f, i, j, skin, 3)            # her jaw under the hair
+    for i in (1, 2, 5, 6): s.px("head", "front", i, 3, (40, 24, 22), 1)          # lashes
+    s.px("head", "front", 0, 3, (40, 24, 22), 1); s.px("head", "front", 7, 3, (40, 24, 22), 1)   # a flick at each corner
+    for (i, c) in ((1, (246, 244, 240)), (2, eye_iris), (5, eye_iris), (6, (246, 244, 240))): s.px("head", "front", i, 4, c, 2)
+    for i in (2, 5): s.px("head", "front", i, 5, shade(eye_iris, 0.65) if not glow_eyes else eye_iris, 2)   # tall irises
+    s.px("head", "front", 2, 4, shade(eye_iris, 1.35) if not glow_eyes else (255, 252, 236), 1)         # a catch-light
+    s.px("head", "front", 5, 4, shade(eye_iris, 1.35) if not glow_eyes else (255, 252, 236), 1)
+    for i in (1, 6): s.px("head", "front", i, 5, (236, 166, 150), 2)              # rosy cheeks
+    s.px("head", "front", 3, 6, (200, 98, 104), 1); s.px("head", "front", 4, 6, (214, 112, 116), 1)   # lips
+    s.px("head", "front", 4, 5, shade(skin, 0.9), 1)                              # the nose, barely
+    # the hair: swept to her left, long at the back, a star pin
+    s.clear("hat")
+    s.fill("hat", HAIR, 6, faces_only=("top",))
+    for i in range(8):
+        for j in range(8):
+            if j <= 1 or (j == 2 and i <= 4) or (j == 3 and i <= 1): s.px("hat", "front", i, j, HAIRL if (i + j) % 3 == 0 else HAIR, 5)   # side-swept bangs
+    for j in range(2, 8): s.px("hat", "front", 7, j, HAIR, 5)                    # a lock down her left cheek
+    for f in ("left", "right", "back"):
+        for i in range(8):
+            for j in range(8):
+                if f == "back" or j <= 5 or i >= 3: s.px("hat", f, i, j, HAIRL if (i * 2 + j) % 5 == 0 else HAIR, 5)
+    s.px("hat", "left", 5, 2, GOLD2, 1); s.px("hat", "left", 4, 3, GOLD2, 1); s.px("hat", "left", 6, 3, GOLD2, 1); s.px("hat", "left", 5, 4, GOLD2, 1)   # the star pin
+    s.px("hat", "left", 5, 3, (255, 240, 200), 1)
+    # the body: blouse, bodice, pendant, the braid over her right shoulder, hair down her back
+    s.fill("body", CREAM, 4)
+    for f in ("front", "back", "left", "right"):
+        s.rows("body", f, 4, 12, TEAL, 4)
+        s.rows("body", f, 9, 10, TEALD, 3)
+    for j in range(5, 9, 1): s.px("body", "front", 3 + (j % 2), j, GOLD2, 2)     # the lacing
+    for i in range(2, 6): s.px("body", "front", i, 4, TEALD, 2)                  # the bodice's top edge
+    s.px("body", "front", 3, 1, (120, 90, 60), 1); s.px("body", "front", 4, 1, (120, 90, 60), 1)   # the cord
+    s.px("body", "front", 4, 2, (255, 244, 214), 1); s.px("body", "front", 4, 3, (255, 226, 150), 1)   # the star-shard pendant
+    s.clear("jacket")
+    for j in range(0, 9):                                                         # the braid, over her right shoulder
+        c = HAIRL if j % 2 == 0 else HAIRD
+        s.px("jacket", "front", 1, j, c, 4); s.px("jacket", "front", 2, j, HAIR, 4) if j < 7 else None
+    s.px("jacket", "front", 1, 9, GOLD2, 1); s.px("jacket", "front", 2, 9, GOLD2, 1)   # the ribbon
+    s.px("jacket", "front", 1, 10, HAIRL, 3)
+    for i in range(1, 7):
+        for j in range(0, 7): s.px("jacket", "back", i, j, HAIR if (i + j) % 4 else HAIRL, 5)   # her hair down her back
+    for i in (2, 3, 4, 5): s.px("jacket", "back", i, 7, HAIR, 5)
+    for f in ("right",): s.rows("jacket", f, 0, 4, HAIR, 5, 0, 2)
+    # the arms: puffed cream sleeves, slender bare forearms, a cord bracelet on the left
+    for a, sl in (("rarm", "rsleeve"), ("larm", "lsleeve")):
+        s.fill(a, skin, 4)
+        s.fill(sl, CREAM, 4)
+        for f in ("front", "back", "left", "right"): s.rows(sl, f, 0, 1, LACE, 2); s.rows(sl, f, 3, 4, shade(CREAM, 0.85), 2)
+        cut(s, sl, 4, 12)
+    for f in ("front", "back", "left", "right"): s.rows("larm", f, 9, 10, (150, 96, 60), 2)
+    # the skirt: long, teal, darker folds, a cream lace hem; little boots under it
+    for l, pp in (("rleg", "rpants"), ("lleg", "lpants")):
+        s.fill(l, TEAL, 4)
+        for f in ("front", "back", "left", "right"):
+            for j in range(10):
+                if (j + (0 if f in ("front", "back") else 1)) % 3 == 0: s.px(l, f, 1, j, TEALD, 2); s.px(l, f, 3, j, shade(TEAL, 1.15), 2)
+            s.rows(l, f, 11, 12, (70, 46, 34), 2)
+        s.fill(pp, TEAL, 4)
+        for f in ("front", "back", "left", "right"): s.rows(pp, f, 9, 10, LACE, 2); s.rows(pp, f, 10, 11, shade(LACE, 0.85), 2)
+        cut(s, pp, 11, 12)
+
+
+def ilsa_light():
+    """Ilsa, half made of light (Arc IV ch4): from the brand on her right arm the light has spread - the arm is all
+    white-gold light now, cracks of it run up her shoulder and neck to her right cheek, the tips of her braid glow, her
+    eyes are gold light. Star-points glint under the lit skin."""
+    s = Skin(205, True)
+    skin = (236, 204, 182)
+    LIGHT, CORE, STARP = (255, 236, 186), (255, 251, 236), (255, 210, 110)
+    ilsa_girl(s, skin, (255, 214, 120), glow_eyes=True)
+    for (i, j) in ((0, 5), (0, 6), (1, 6), (0, 7), (1, 7), (2, 7)): s.px("head", "front", i, j, LIGHT, 3)   # light up her right cheek and jaw
+    s.px("head", "front", 0, 6, STARP, 1)
+    for j in range(3, 8):
+        for i in range(0, 4):
+            if i + (7 - j) < 4: s.px("head", "right", 7 - i, j, LIGHT if (i + j) % 2 else CORE, 3)
+    for j in (6, 7, 8): s.px("jacket", "front", 1, j, (255, 226, 160), 2)        # her braid's tip, glowing
+    s.px("jacket", "front", 1, 10, CORE, 1)
+    for (i, j) in ((0, 0), (1, 0), (0, 1), (0, 2), (1, 3), (0, 4)): s.px("body", "front", i, j, LIGHT, 3)   # cracks of light over her shoulder
+    s.fill("rarm", LIGHT, 5)                                                      # her right arm: all light
+    for f in ("front", "back", "left", "right"):
+        for j in range(1, 12, 3): s.px("rarm", f, 1, j, CORE, 2); s.px("rarm", f, 0, j + 1, STARP, 2)
+    s.clear("rsleeve")                                                            # its sleeve burnt away
+    for f in ("front", "back", "left", "right"): s.rows("rsleeve", f, 0, 1, (60, 44, 36), 2)   # a scorched edge where it was
+    s.save("story_ilsa_light")
+
+
+def ilsa_marr_girl():
+    """Ilsa's everyday skin in her own look (the brand on her right arm, the old burn up her neck)."""
+    s = Skin(204, True)
+    skin = (230, 194, 168)
+    ilsa_girl(s, skin, (96, 138, 92))
+    for (i, j) in ((0, 6), (0, 7), (1, 7)): s.px("head", "front", i, j, (204, 130, 112), 2)   # the old burn
+    for j, i in ((5, 1), (6, 1), (6, 2), (7, 1), (8, 0), (8, 1)): s.px("rarm", "front", i, j, EMBER, 3)   # the brand
+    s.save("story_ilsa")
+
+
+STORY4 = STORY4 + (ilsa_light, ilsa_marr_girl)
 
 
 ALL = (rime_brute, frost_chanter, hoarfrost_jarl, hollow_crawler, hollow_singer, deepwarden, twin_haldric, twin_oswin,

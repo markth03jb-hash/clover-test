@@ -27,9 +27,9 @@ import net.minecraft.world.phys.Vec3;
 public final class StoryStage {
     private StoryStage() {}
 
-    public static final int EMBER = 0, CHAPEL = 1, ARENA = 2, VAULT = 3, ASHWICK = 4, TUNNELS = 5, DEEP = 6, LANTERN = 7, CRATER = 8, LAST = CRATER;
+    public static final int EMBER = 0, CHAPEL = 1, ARENA = 2, VAULT = 3, ASHWICK = 4, TUNNELS = 5, DEEP = 6, LANTERN = 7, CRATER = 8, HILL = 9, LAST = HILL;
     public static final String[] NAMES = {"Emberfall", "Sallow's Chapel", "the Cindermarch arena", "Vey's vault", "Ashwick", "the tunnels under Ashwick", "the deep cavern",
-            "Lanternmere", "the Fallen Star's crater"};
+            "Lanternmere", "the Fallen Star's crater", "the Broken Hill"};
     static final int Y = 80, BASE = 8192, STRIDE = 2048;
 
     static int ox(int party) { return -(BASE + party * STRIDE); }
@@ -41,7 +41,7 @@ public final class StoryStage {
     public static Vec3 centre(int party, int place) { return at(party, place, 0, 0, place == CHAPEL ? 22 : place == VAULT ? 18 : place == ARENA ? 10 : place == TUNNELS ? -20 : 0); }
     /** Where you come in. */
     public static Vec3 spawn(int party, int place) {
-        return switch (place) { case EMBER -> at(party, place, 0, 0, 18); case CHAPEL -> at(party, place, 0, 0, 3); case ARENA -> at(party, place, 0, 0, 42); case ASHWICK -> at(party, place, 0, 0, 38); case TUNNELS -> at(party, place, 0, 0, 2); case DEEP -> at(party, place, 0, 0, 18); case LANTERN -> at(party, place, 0, 0, 30); case CRATER -> at(party, place, 0, 0, 34); default -> at(party, place, 0, 0, 2); };
+        return switch (place) { case EMBER -> at(party, place, 0, 0, 18); case CHAPEL -> at(party, place, 0, 0, 3); case ARENA -> at(party, place, 0, 0, 42); case ASHWICK -> at(party, place, 0, 0, 38); case TUNNELS -> at(party, place, 0, 0, 2); case DEEP -> at(party, place, 0, 0, 18); case LANTERN -> at(party, place, 0, 0, 30); case CRATER -> at(party, place, 0, 0, 34); case HILL -> at(party, place, 0, 0, 30); default -> at(party, place, 0, 0, 2); };
     }
 
     /** Where a player stands: {party, place}, or null outside every story place. */
@@ -101,6 +101,7 @@ public final class StoryStage {
         else if (place == TUNNELS) StoryStage3.tunnels(sl, ox(party), oz(place), rnd);
         else if (place == LANTERN) StoryStage4.lanternmere(sl, ox(party), oz(place), rnd);
         else if (place == CRATER) StoryStage4.crater(sl, ox(party), oz(place), rnd);
+        else if (place == HILL) StoryStage4.brokenHill(sl, ox(party), oz(place), rnd);
         else StoryStage3.deep(sl, ox(party), oz(place), rnd);
     }
 

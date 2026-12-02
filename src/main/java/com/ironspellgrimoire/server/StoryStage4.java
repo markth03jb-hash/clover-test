@@ -72,6 +72,55 @@ public final class StoryStage4 {
         if (R >= 4) { set(sl, cx, Y, cz, st(Blocks.END_ROD)); set(sl, cx, Y - 1, cz, st(Blocks.SEA_LANTERN)); }
     }
 
+    // ================================================================== the Broken Hill
+    static final double[] HILL_SPAWN = {0, 0, 30}, HILL_ILSA = {0, 8, -2}, HILL_CORVIN = {3, 0, 22};
+
+    /**
+     * The Broken Hill: a round green hill rising to a top 8 blocks up, split down the middle by the star (a dark crack
+     * with white fire in it), a broken ring of standing stones on the top (one fallen), a lone dead tree.
+     */
+    static void brokenHill(ServerLevel sl, int ox, int oz, Random rnd) {
+        BlockState air = st(Blocks.AIR);
+        int R = 40, TOP = 8;
+        for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > R + 0.5) continue;
+            int x = ox + dx, z = oz + dz;
+            for (int y = -2; y <= 22; y++) set(sl, x, Y + y, z, air);
+            double k = Math.max(0, 1 - r / 30.0);
+            int h = (int) Math.round(TOP * (k * k * (3 - 2 * k)));   // a smooth rounded hill
+            boolean crack = Math.abs(dx + Math.sin(dz * 0.35) * 1.5) < 1.2 && dz < 18 && dz > -22;
+            for (int y = -6; y < h; y++) set(sl, x, Y + y, z, y < h - 3 ? st(Blocks.STONE) : st(Blocks.DIRT));
+            if (crack && h > 1) {   // the split: down into the hill, white fire at the bottom
+                for (int y = Math.max(-1, h - 5); y < h; y++) set(sl, x, Y + y, z, air);
+                set(sl, x, Y + Math.max(-1, h - 5) - 1, z, st(Blocks.SEA_LANTERN));
+                if (rnd.nextInt(3) == 0) set(sl, x, Y + Math.max(-1, h - 5), z, st(Blocks.END_ROD));
+            } else set(sl, x, Y + h - 1, z, rnd.nextInt(10) == 0 ? st(Blocks.COARSE_DIRT) : st(Blocks.GRASS_BLOCK));
+            if (r > R - 1.5) for (int y = 0; y <= 14; y++) set(sl, x, Y + y, z, st(Blocks.BARRIER));
+        }
+        // the ring of standing stones on the top (one has fallen)
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9;
+            int sx = ox + (int) Math.round(Math.cos(a) * 7), sz = oz + (int) Math.round(Math.sin(a) * 7);
+            if (Math.abs(sx - ox) <= 2 && sz < oz + 2 && sz > oz - 9) continue;   // not over the crack
+            int ground = Y + TOP - 1;
+            if (i == 4) { for (int d = 0; d < 4; d++) set(sl, sx + d, ground + 1, sz, st(Blocks.SMOOTH_STONE)); continue; }   // fallen
+            int hh = 3 + rnd.nextInt(3);
+            for (int y = 1; y <= hh; y++) set(sl, sx, ground + y, sz, y == hh && rnd.nextBoolean() ? st(Blocks.CRACKED_STONE_BRICKS) : st(Blocks.STONE_BRICKS));
+        }
+        // a lone dead tree, below the top
+        int tx = ox - 14, tz = oz + 6;
+        int g = Y;
+        for (int y = TOP + 1; y >= -1; y--) if (!sl.getBlockState(new net.minecraft.core.BlockPos(tx, Y + y, tz)).isAir()) { g = Y + y + 1; break; }
+        for (int y = 0; y < 6; y++) set(sl, tx, g + y, tz, st(Blocks.DARK_OAK_LOG));
+        set(sl, tx + 1, g + 4, tz, st(Blocks.DARK_OAK_FENCE)); set(sl, tx - 1, g + 5, tz, st(Blocks.DARK_OAK_FENCE)); set(sl, tx - 2, g + 6, tz, st(Blocks.DARK_OAK_FENCE));
+        // a path up from the south
+        for (int dz = 6; dz <= 34; dz++) for (int dx = 2; dx <= 3; dx++) {
+            int x = ox + dx, z = oz + dz;
+            for (int y = TOP; y >= -1; y--) if (!sl.getBlockState(new net.minecraft.core.BlockPos(x, Y + y, z)).isAir()) { set(sl, x, Y + y, z, st(Blocks.DIRT_PATH)); break; }
+        }
+    }
+
     // ================================================================== the Fallen Star's crater
     static void crater(ServerLevel sl, int ox, int oz, Random rnd) {
         BlockState air = st(Blocks.AIR);

@@ -148,6 +148,7 @@ public class RivalRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerM
             Map.entry("story_penitent", List.of(
                     new Piece("rust_sickle", Bone.RARM, -40, v(-6.000, -6.428, 14.340), v(80, 0, 0), 1.400f))),
             Map.entry("story_ilsa", List.<Piece>of()),
+            Map.entry("story_ilsa_light", List.<Piece>of()),
             // ASHFALL, Arc II
             Map.entry("story_vey", List.of(
                     new Piece("vey_mantle", Bone.BODY, 0, v(0.000, 0.000, 0.000), v(0, 0, 0), 1.000f),
