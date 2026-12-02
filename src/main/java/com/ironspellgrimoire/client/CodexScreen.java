@@ -49,7 +49,7 @@ public class CodexScreen extends Screen {
          "Cast a spell often enough and it evolves, once and for good: it hits harder, its hits flare in the book's colours and casting it throws a ring of magic from your feet."},
         {"Beyond Mastery",
          "## The Magic Knight Exam",
-         "A grimoire at mastery 5 can take the exam, opened from the Grimoire Altar: five floors, each under its own law, then a hall of three boss shades. Pass, and its mastery can go on to 7.",
+         "A grimoire at mastery 5 can take the exam, opened from the Grimoire Altar: five floors, each under its own law, then the Exam Hall's three Examiners - the Gauntlet Proctor, the Archivist and the Seventh Seal. Pass, and its mastery can go on to 7.",
          "## Awakening",
          "A grimoire that passed the exam and reached mastery 6 may awaken in a real fight, when a boss's blow would leave you nearly dead. Time stops, a new page writes itself and the grimoire gains its awakened spell. Its mastery can then reach 8.",
          "## Ascension",

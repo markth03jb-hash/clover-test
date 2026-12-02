@@ -221,6 +221,17 @@ public final class UiShots {
         steps.add(new Step("sky_meridian_tp", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT), 12, true));
         steps.add(new Step("sky_twin_fp", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.skyBlade(p, "twin")); }, 20, true));
         steps.add(new Step("sky_twin_tp", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT), 12, true));
+        steps.add(new Step("rfx_open", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.riftFix(p, "open")); }, 60, true));
+        steps.add(new Step("rfx_bridge", () -> onServer(p -> UiShotsServer.riftFix(p, "bridge")), 120, true));
+        steps.add(new Step("rfx_lanterns", () -> onServer(p -> UiShotsServer.riftFix(p, "lanterns")), 30, true));
+        steps.add(new Step("rfx_marker", () -> onServer(p -> UiShotsServer.riftFix(p, "marker")), 40, true));
+        steps.add(new Step("rfx_exit", () -> onServer(p -> UiShotsServer.riftFix(p, "exit")), 50, true));
+        steps.add(new Step("rfx_exit_tp", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 3, true));
+        steps.add(new Step("rfx_laser", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.riftFix(p, "laser")); }, 30, true));
+        steps.add(new Step("rfx_boss0", () -> onServer(p -> UiShotsServer.riftFix(p, "boss0")), 40, true));
+        steps.add(new Step("rfx_boss1", () -> onServer(p -> UiShotsServer.riftFix(p, "boss1")), 40, true));
+        steps.add(new Step("rfx_boss2", () -> onServer(p -> UiShotsServer.riftFix(p, "boss2")), 40, true));
+        steps.add(new Step("rfx_done", () -> onServer(p -> UiShotsServer.riftFix(p, "done")), 10, true));
         steps.add(new Step("gale_form", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.gale(p, "form")); }, 40, true));
         steps.add(new Step("gale_sky", () -> onServer(p -> UiShotsServer.gale(p, "sky")), 40, true));
         steps.add(new Step("gale_arc", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.gale(p, "arc")); }, 40, true));

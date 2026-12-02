@@ -83,6 +83,14 @@ public final class AddonEntities {
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.MemoryGuardian>of(com.ironspellgrimoire.entity.MemoryGuardian::new, MobCategory.MONSTER).sized(0.6F, 1.8F)
                     .fireImmune().clientTrackingRange(10).build("memory_guardian"));
 
+    /** The Magic Knight Exam's own bosses (entity/ExamBoss, server/ExamBossAI) and what they guard behind (entity/ExamMark). */
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.ExamBoss>> EXAM_BOSS = ENTITIES.register("exam_boss",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.ExamBoss>of(com.ironspellgrimoire.entity.ExamBoss::new, MobCategory.MONSTER).sized(0.8F, 2.4F)
+                    .fireImmune().clientTrackingRange(10).build("exam_boss"));
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.ExamMark>> EXAM_MARK = ENTITIES.register("exam_mark",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.ExamMark>of(com.ironspellgrimoire.entity.ExamMark::new, MobCategory.MISC).sized(0.9F, 1.4F)
+                    .fireImmune().clientTrackingRange(10).build("exam_mark"));
+
     /** The Rift's own bosses (entity/RiftLord, server/RiftLordAI): the Hollow Warden, the Prism Weaver, the Rift Sovereign. */
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.RiftLord>> RIFT_LORD = ENTITIES.register("rift_lord",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.RiftLord>of(com.ironspellgrimoire.entity.RiftLord::new, MobCategory.MONSTER).sized(0.8F, 2.4F)

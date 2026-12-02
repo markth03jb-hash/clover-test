@@ -334,7 +334,7 @@ public final class Rifts {
         for (ServerPlayer p : inside) {
             if (furthest == EXAM_ROOMS.length - 1) {
                 p.sendSystemMessage(Component.literal("FINAL TRIAL  ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-                        .append(Component.literal("Defeat three shades, one after another.").withStyle(ChatFormatting.YELLOW)));
+                        .append(Component.literal("Defeat the three Examiners, one after another.").withStyle(ChatFormatting.YELLOW)));
                 continue;
             }
             if (furthest == 0) continue;
@@ -486,7 +486,7 @@ public final class Rifts {
         }
         if (r.exam) {
             p.sendSystemMessage(Component.literal("THE MAGIC KNIGHT EXAM").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            p.sendSystemMessage(Component.literal("  Five floors, each under its own law, then three shades in the Exam Hall.").withStyle(ChatFormatting.GRAY));
+            p.sendSystemMessage(Component.literal("  Five floors, each under its own law, then the three Examiners in the Exam Hall.").withStyle(ChatFormatting.GRAY));
             p.sendSystemMessage(Component.literal("  Fall and you are sent back to the altar. Pass and your grimoire's mastery goes on to 7.").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
@@ -766,7 +766,7 @@ public final class Rifts {
                 room.wave++;
                 room.timer = 4;
                 FxSend.ring(sl, Fx.GOLD, c.add(0, 0.1, 0), 0.4f, 6f, 0.12f, 14);
-                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Shade " + (room.wave + 1) + "/3 approaches...").withStyle(ChatFormatting.GOLD), true);
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Examiner " + (room.wave + 1) + "/3 approaches...").withStyle(ChatFormatting.GOLD), true);
             }
             default -> {}
         }
@@ -870,14 +870,21 @@ public final class Rifts {
     }
 
     /** The Exam Hall's shades: a lesser boss, then a greater, then one of the strongest. */
-    static void examShade(ServerLevel sl, Rift r, int idx, Room room, int n) {
-        ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        EntityType<? extends Mob> t = switch (n) {
-            case 0 -> rnd.nextBoolean() ? AddonEntities.REVENANT.get() : AddonEntities.CURSE_WITCH.get();
-            case 1 -> rnd.nextBoolean() ? AddonEntities.BEAST_OF_DESPAIR.get() : AddonEntities.RHYA.get();
-            default -> rnd.nextBoolean() ? AddonEntities.ZENON.get() : AddonEntities.LICHT.get();
-        };
-        shade(sl, r, idx, room, t, n == 0 ? 0.45f : n == 1 ? 0.4f : 0.5f, "Examiner");
+    static void examShade(ServerLevel sl, Rift r, int idx, Room room, int n) {   // (1.137.0: the Exam's own bosses, no more shades)
+        Vec3 c = r.centre(room);
+        var m = AddonEntities.EXAM_BOSS.get().create(sl);
+        if (m == null) return;
+        int players = 0;
+        for (ServerPlayer p : sl.players()) if (riftAt(sl.getServer(), p.position()) == r) players++;
+        m.moveTo(c.x, Y, c.z + 6, 180, 0);
+        m.setup(Math.max(0, Math.min(2, n)), r.rank, Math.max(1, players));
+        m.home = new Vec3(c.x, Y, c.z);
+        m.getPersistentData().putBoolean(SHADE_TAG, true);   // it leaves nothing of its own
+        sl.addFreshEntity(m);
+        r.mobs.computeIfAbsent(idx, k -> new ArrayList<>()).add(m.getUUID());
+        RiftFx.cut(sl, m.position().add(0, 1.6, 0), new Vec3(0, 1, 0), new Vec3(1, 0, 0), 2.4f, 24);
+        FxSend.impactFrame(sl, m.position().add(0, 1.5, 0), 4, FxSend.FRAME_GOLD, 28);
+        sl.playSound(null, BlockPos.containing(c), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.7f, 1.4f);
     }
 
     /** The Gate's keepers: a shade of a tier I boss, then of a tier II one (60% of their strength). */
@@ -1038,16 +1045,78 @@ public final class Rifts {
 
     /** The way out: a circle in the entrance, in the rest room (and in the relic chamber once it's won). Stand on it for three seconds. */
     static void pad(ServerLevel sl, Rift r, Room room, List<ServerPlayer> here, long tick, Vec3 c) {
-        if (tick % 20 == 0 && !here.isEmpty()) FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 1.3f, 1.4f, 0.06f, 22);
+        if (tick % 10 == 0 && !here.isEmpty()) circle(sl, c, tick);
         for (ServerPlayer p : here) {
             if (room.type == REST && tick % 20 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1f);   // the rest room mends
             double dx = p.getX() - c.x, dz = p.getZ() - c.z;
             if (dx * dx + dz * dz < 1.4 * 1.4) {
                 int t = r.padTicks.merge(p.getUUID(), 1, Integer::sum);
                 if (t % 20 == 0) p.displayClientMessage(Component.literal("Leaving the rift... " + (3 - t / 20)).withStyle(ChatFormatting.LIGHT_PURPLE), true);
-                if (t >= 60) { r.padTicks.remove(p.getUUID()); leave(p); }
+                if (t % 5 == 0) rising(sl, c, t);
+                if (t >= 60) { r.padTicks.remove(p.getUUID()); exitThrough(sl, p); }
             } else r.padTicks.remove(p.getUUID());
         }
+    }
+
+    // ---- the way out (1.137.0): a turning circle of violet runes, beams that rise as you stand on it, a tear that takes you
+    /** The circle: a ring of violet runes turning slowly round a pale glow. */
+    static void circle(ServerLevel sl, Vec3 c, long tick) {
+        FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 1.3f, 1.42f, 0.05f, 12);
+        FxSend.ring(sl, VOIDP, c.add(0, 0.05, 0), 0.9f, 0.96f, 0.04f, 12);
+        double a0 = tick * 0.03;
+        for (int i = 0; i < 8; i++) {   // the runes, between the two rings
+            double a = a0 + i * Math.PI / 4;
+            Kit.orb(sl, i % 2 == 0 ? VOIDP : Fx.MIRROR, c.add(Math.cos(a) * 1.15, 0.12, Math.sin(a) * 1.15), Vec3.ZERO, 0.09f, 12);
+        }
+        Kit.orb(sl, Fx.SILVER, c.add(0, 0.15, 0), new Vec3(0, 0.01, 0), 0.35f, 12);   // the pale glow in the middle
+    }
+
+    /** Standing on it: six thin beams rise round you, taller each second, motes spiralling up between them. */
+    static void rising(ServerLevel sl, Vec3 c, int t) {
+        float k = t / 60f;
+        double hgt = 0.6 + 3.6 * k;
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI / 3 + t * 0.02;
+            Vec3 base = c.add(Math.cos(a) * 1.25, 0.05, Math.sin(a) * 1.25);
+            FxSend.beam(sl, VOIDP, base, base.add(0, hgt, 0), 0.06f + 0.06f * k, 6);
+        }
+        for (int i = 0; i < 3; i++) {
+            double a = t * 0.35 + i * Math.PI * 2 / 3;
+            Kit.orb(sl, Fx.SILVER, c.add(Math.cos(a) * 0.8, 0.3 + k * 2.4 * (i + 1) / 3, Math.sin(a) * 0.8), new Vec3(0, 0.05, 0), 0.12f, 10);
+        }
+        if (t % 20 == 0) sl.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.9f, 0.8f + 0.8f * k);
+    }
+
+    /** The tear: the rift opens round you, a white flash, it folds shut - and you're out; a little tear closes behind you there. */
+    static void exitThrough(ServerLevel sl, ServerPlayer p) {
+        Vec3 at = p.position();
+        tear(sl, at, flatLook(p), 3.6f);
+        FxSend.impactFrame(sl, at.add(0, 1.2, 0), 2, FxSend.FRAME_LIGHT, 10);
+        FxSend.ring(sl, VOIDP, at.add(0, 1.0, 0), 3.2f, 0.2f, 0.12f, 10);   // folding shut, inward
+        sl.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.6f);
+        sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8f, 1.4f);
+        leave(p);
+        testExits++;
+        ServerLevel out = p.serverLevel();
+        Vec3 to = p.position();
+        tear(out, to, flatLook(p), 2.4f);
+        FxSend.ring(out, VOIDP, to.add(0, 0.05, 0), 0.3f, 2.2f, 0.06f, 16);
+        out.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 1.2f);
+    }
+    public static int testExits;
+
+    static Vec3 flatLook(ServerPlayer p) {
+        Vec3 l = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+        return l.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : l.normalize();
+    }
+
+    /** A standing tear (client/RiftCrackClient, shape 105): c = its foot, size = its height, d = the way it faces. */
+    static void tear(ServerLevel sl, Vec3 c, Vec3 d, float size) {
+        FxPacket k = new FxPacket();
+        k.shape = 105;
+        k.c = c; k.d = d; k.r = size; k.life = 18;
+        k.a1 = (float) ThreadLocalRandom.current().nextInt(100000);
+        FxSend.sendNear(sl, c, k);
     }
 
     /**

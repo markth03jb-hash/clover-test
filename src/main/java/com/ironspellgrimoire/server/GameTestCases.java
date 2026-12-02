@@ -430,6 +430,7 @@ final class GameTestCases {
         queue.add(new RiftGrandTest());
         queue.add(new RiftFixesTest());
         queue.add(new SecondShowerTest());
+        queue.add(new ExamBossTest());
         queue.add(check("party: allies can't hurt each other", () -> {
             ServerPlayer o = net.minecraftforge.common.util.FakePlayerFactory.get(sl(), new com.mojang.authlib.GameProfile(java.util.UUID.fromString("0c0ffee0-0000-4000-8000-00000000a11e"), "isg_party_test"));
             List<String> bad = new ArrayList<>();
@@ -2264,6 +2265,9 @@ final class GameTestCases {
                 if (Rifts.testMarks <= before) bad.add("the last foe wasn't marked");
                 r.mobs.get(0).remove(h.getUUID());
                 h.discard();
+                int exits = Rifts.testExits;
+                Rifts.exitThrough(rl, p);
+                if (Rifts.testExits != exits + 1 || p.level().dimension().equals(Rifts.RIFT)) bad.add("the way out didn't take you out");
                 return finish();
             } catch (Throwable x) { bad.add("threw " + x + " at tick " + t); return finish(); }
         }
@@ -2303,6 +2307,54 @@ final class GameTestCases {
                 }
                 return false;
             } catch (Throwable x) { if (h != null) h.discard(); fail(name, "threw " + x + " at tick " + t); return true; }
+        }
+    }
+
+    /** The Exam's own bosses: their health, the Proctor's pillars and the Archivist's tomes guarding them, the Seventh Seal's laws; the way out. */
+    static final class ExamBossTest extends Test {
+        ExamBossTest() { super("exam bosses: health, guarded by marks, seven seals' laws; the rift's way out"); }
+        @Override Class<?>[] roots() { return new Class<?>[]{ExamBossAI.class, com.ironspellgrimoire.entity.ExamBoss.class, com.ironspellgrimoire.entity.ExamMark.class, Rifts.class}; }
+        final List<String> bad = new ArrayList<>();
+        @Override void start() { cancelCast(); clearArea(); resetPlayer(true); p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }
+        @Override boolean tick(int t) {
+            List<net.minecraft.world.entity.Entity> made = new ArrayList<>();
+            try {
+                for (int k = 0; k < 3; k++) {
+                    var b = com.ironspellgrimoire.registry.AddonEntities.EXAM_BOSS.get().create(sl());
+                    b.moveTo(home.x + (k - 1) * 6, home.y, home.z + 8, 180, 0);
+                    b.setup(k, 1, 1);
+                    b.home = new Vec3(home.x + (k - 1) * 6, home.y, home.z + 8);
+                    b.setNoAi(true);
+                    sl().addFreshEntity(b);
+                    made.add(b);
+                    if (Math.abs(b.getMaxHealth() - com.ironspellgrimoire.entity.ExamBoss.HEALTH[k]) > 0.5f) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " has " + b.getMaxHealth() + " health");
+                    if (k < 2) {
+                        b.setHealth(b.getMaxHealth() * 0.5f + 1);
+                        b.hurt(p.damageSources().playerAttack(p), 5f);
+                        if (b.phase() != 2) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " didn't reach its half-health trial");
+                        var marks = ExamBossAI.testMarks(b);
+                        if (marks.size() != (k == 0 ? 4 : 3)) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " raised " + marks.size() + " marks");
+                        float h0 = b.getHealth();
+                        b.invulnerableTime = 0;
+                        b.hurt(p.damageSources().playerAttack(p), 5f);
+                        if (b.getHealth() < h0) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " was hurt while its marks stood");
+                        for (var u : new ArrayList<>(marks)) { var m = sl().getEntity(u); if (m != null) { made.add(m); m.discard(); } }
+                        ExamBossAI.marksTick(b, sl(), ExamBossAI.st(b));
+                        if (b.guarded) bad.add(com.ironspellgrimoire.entity.ExamBoss.NAMES[k] + " stayed guarded after its marks broke");
+                    } else {
+                        for (int s = 1; s <= 6; s++) {
+                            b.setHealth(b.getMaxHealth() * (7 - s) / 7f + 1);
+                            b.invulnerableTime = 0;
+                            b.hurt(p.damageSources().playerAttack(p), 4f);
+                        }
+                        if (ExamBossAI.testLaws(b) != 6 || b.extra() != 1) bad.add("the Seventh Seal broke " + ExamBossAI.testLaws(b) + " laws (seals left " + b.extra() + ")");
+                    }
+                }
+            } catch (Throwable x) { bad.add("threw " + x); }
+            for (var e : made) e.discard();
+            if (bad.isEmpty()) pass(name, "320/380/460, pillars (4) and tomes (3) guard them, six laws as the seals break");
+            else fail(name, String.join("; ", bad));
+            return true;
         }
     }
 
