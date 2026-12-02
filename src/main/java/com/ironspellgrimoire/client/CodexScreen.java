@@ -234,10 +234,11 @@ public class CodexScreen extends Screen {
             int tk = com.ironspellgrimoire.server.BookTree.kind(pageIcon);
             if (tk >= 0) {   // its own tree and wheel
                 para(out, "## " + com.ironspellgrimoire.server.BookTree.TREE[tk] + " - its own tree", w);
-                para(out, "Grows with: " + com.ironspellgrimoire.server.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.BookTree.TREES.get(tk).size() + " nodes.", w);
+                para(out, "Grows with: " + com.ironspellgrimoire.server.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.BookTree.TREES.get(tk).stream().filter(n -> !com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id()) || tk != com.ironspellgrimoire.server.BookTree.WIND).count() + " nodes.", w);
                 StringBuilder keys = new StringBuilder("Keystones: ");
                 for (var n : com.ironspellgrimoire.server.BookTree.TREES.get(tk))
-                    if (n.kind() == com.ironspellgrimoire.server.BookTree.KEY && n.id().compareTo(n.excl()) < 0)
+                    if (n.kind() == com.ironspellgrimoire.server.BookTree.KEY && n.id().compareTo(n.excl()) < 0
+                            && !(tk == com.ironspellgrimoire.server.BookTree.WIND && com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id())))   // (sealed until the Stellar Half opens)
                         keys.append(n.name()).append(" or ").append(com.ironspellgrimoire.server.BookTree.node(tk, n.excl()).name()).append(";  ");
                 para(out, keys.toString().replaceAll(";  $", "."), w);
                 para(out, "## The G wheel", w);

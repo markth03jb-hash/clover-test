@@ -44,9 +44,15 @@ public class BookTreeScreen extends Screen {
         bx0 = x0 + 8; by0 = y0 + 34; bw = W - 150 - 16; bh = H - 34 - 10;
         cols = 9; rows = 7;
         int b = BookTreeClient.book;
-        if (b >= 0) for (BookTree.Node n : BookTree.TREES.get(b)) { cols = Math.max(cols, n.x() + 1); rows = Math.max(rows, n.y() + 1); }
+        if (b >= 0) for (BookTree.Node n : shown(b)) { cols = Math.max(cols, n.x() + 1); rows = Math.max(rows, n.y() + 1); }
         cellW = Math.max(bw / cols, 30); cellH = Math.max(bh / rows, 30);
         scrollX = Math.max(0, Math.min(scrollX, maxX())); scrollY = Math.max(0, Math.min(scrollY, maxY()));
+    }
+    /** The board's nodes, without the ones still sealed (the Wind Grimoire's Stellar branch before its Stellar Half opens). */
+    private static List<BookTree.Node> shown(int b) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.world.item.ItemStack bk = mc.player == null ? net.minecraft.world.item.ItemStack.EMPTY : io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(mc.player);
+        return BookTree.visible(b, bk == null ? net.minecraft.world.item.ItemStack.EMPTY : bk);
     }
     private double maxX() { return Math.max(0, cellW * cols - bw); }
     private double maxY() { return Math.max(0, cellH * rows - bh); }
@@ -65,7 +71,7 @@ public class BookTreeScreen extends Screen {
         int[] th = BookTreeClient.THEME[b];
         int BG = th[0], PANEL = th[1], LINE = th[2], ACC = th[3], BRIGHT = th[4], DIM = th[5];
         float t = (ticks + pt) / 20f;
-        List<BookTree.Node> nodes = BookTree.TREES.get(b);
+        List<BookTree.Node> nodes = shown(b);
         if (!centred) {   // open on the node shown (the screenshots), or on the root
             centred = true;
             BookTree.Node c = BookTree.node(b, forceHover != null ? forceHover : "root");

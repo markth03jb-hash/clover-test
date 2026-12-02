@@ -700,7 +700,22 @@ public final class BookTree {
     }
 
     /** Why a node can't take another rank now, or null if it can. */
+    /** The Gale Road's Stellar nodes: unseen (and sealed) until the Wind Grimoire's Stellar Half is open. */
+    public static final java.util.Set<String> STELLAR_NODES = java.util.Set.of("t1", "t2", "t3", "t4", "t5", "K5", "K6");
+
+    public static boolean hidden(ItemStack b, Node x) {
+        return kind(b) == WIND && STELLAR_NODES.contains(x.id()) && !StellarSide.open(b);
+    }
+
+    /** The nodes a book shows on its board. */
+    public static List<Node> visible(int tree, ItemStack b) {
+        List<Node> out = new ArrayList<>();
+        for (Node n : TREES.get(tree)) if (!hidden(b, n)) out.add(n);
+        return out;
+    }
+
     public static String blocked(ItemStack b, Node x) {
+        if (hidden(b, x)) return "Sealed - the Stellar Half isn't open";
         int r = rank(b, x.id());
         if (x.kind() == ROOT) return "Always yours";
         if (r >= x.ranks()) return x.ranks() > 1 ? "All ranks learned" : "Learned";

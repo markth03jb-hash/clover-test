@@ -1711,7 +1711,10 @@ final class GameTestCases {
                 ItemStack b = windBook(p, false);
                 StellarSide.testClearCd(p);
                 if (StellarSide.tap(p)) bad.add("a sealed book below mastery 6 took the tap (it should open the tree)");
+                if (BookTree.visible(BookTree.WIND, b).stream().anyMatch(n -> BookTree.STELLAR_NODES.contains(n.id()))) bad.add("the Stellar branch shows on a sealed book");
+                if (BookTree.blocked(b, BookTree.node(BookTree.WIND, "t1")) == null) bad.add("a sealed Stellar node could be learned");
                 StellarSide.testOpen(b, true);
+                if (BookTree.visible(BookTree.WIND, b).stream().noneMatch(n -> n.id().equals("t1"))) bad.add("the Stellar branch is still hidden once open");
                 if (!StellarSide.tap(p)) bad.add("an open book didn't take the tap");
                 if (!StellarSide.stellar(b)) bad.add("the tap didn't turn it to the Stellar side");
                 java.util.Set<String> st = pages(b);
