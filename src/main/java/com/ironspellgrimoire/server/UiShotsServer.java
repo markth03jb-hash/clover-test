@@ -404,6 +404,19 @@ public final class UiShotsServer {
         }
     }
 
+    /** The Wind Grimoire's summoned swords, held (first and third person - the client step picks the camera). */
+    public static void skyBlade(ServerPlayer p, String which) {
+        faceForward(p);
+        p.setXRot(10f);
+        var item = switch (which) {
+            case "zephyr" -> AddonItemRegistry.ZEPHYR_EDGE.get();
+            case "meridian" -> AddonItemRegistry.MERIDIAN_SPIKE.get();
+            case "twin" -> AddonItemRegistry.TWIN_SKY_BLADE.get();
+            default -> null;
+        };
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item == null ? ItemStack.EMPTY : new ItemStack(item));
+    }
+
     public static void hands(ServerPlayer p, String what) {
         ServerLevel sl = p.serverLevel();
         for (var e : sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(32), x -> x.getPersistentData().getBoolean("isg_hands"))) e.discard();

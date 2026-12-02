@@ -2202,5 +2202,12 @@
   "death.attack.iron_spell_grimoire.star_lance": "%1$s was struck down by %2$s's Star Lance",
   "death.attack.iron_spell_grimoire.linked_sky": "%1$s was struck down by %2$s's Linked Sky",
   "death.attack.iron_spell_grimoire.star_step": "%1$s was struck down by %2$s's Star Step",
-  "death.attack.iron_spell_grimoire.collapse_point": "%1$s was struck down by %2$s's Collapse Point"
+  "death.attack.iron_spell_grimoire.collapse_point": "%1$s was struck down by %2$s's Collapse Point",
+  "item.iron_spell_grimoire.zephyr_edge": "Zephyr Edge",
+  "item.iron_spell_grimoire.meridian_spike": "Meridian Spike",
+  "item.iron_spell_grimoire.twin_sky_blade": "Twin Sky Blade",
+  "tooltip.iron_spell_grimoire.zephyr_edge": "A long blade of pressed wind, conjured from the Wind Grimoire's Gale side.",
+  "tooltip.iron_spell_grimoire.meridian_spike": "A blade of night-glass shards and starlight, conjured from the Stellar side.",
+  "tooltip.iron_spell_grimoire.twin_sky_blade": "Wind and starlight in one blade - only while the two skies are one.",
+  "tooltip.iron_spell_grimoire.sky_blade_fades": "Conjured, not made: it fades the moment it leaves your hand."
 }
