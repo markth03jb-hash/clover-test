@@ -166,7 +166,7 @@ def meridian():
     for i, (dx, dz) in enumerate(((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))):
         els += star(8 + dx, 11.4, 8 + dz, 0.36, (8, 0, 10, 4), f"gs{i}")
     # the blade: shards of night-blue glass floating one above another with thin gaps, gold at their edges
-    shards = [(12.0, 15.0), (15.3, 18.6), (18.9, 22.0), (22.3, 25.4), (25.7, 29.5)]
+    shards = [(11.8, 15.3), (15.3, 18.9), (18.9, 22.3), (22.3, 25.7), (25.7, 29.5)]
     for i, (y0, y1) in enumerate(shards):
         w0 = 0.9 - 0.06 * i
         cuts = [y0 + (y1 - y0) * j / 4 for j in range(5)]
@@ -174,7 +174,7 @@ def meridian():
             ym = (a + b) / 2
             w = w0 if i < 4 else w0 * max(0.0, 1 - (ym - y0) / (y1 - y0)) ** 0.9   # the last shard is the point
             if w < 0.05: continue
-            tilt = 0.06 * (1 if i % 2 else -1)
+            tilt = 0.0
             els.append(el([7.8, a, 8 - w + tilt], [8.2, b, 8 + w + tilt], blade_faces(0, 4, a, b, B0, B1), name=f"shard{i}_{j}"))
             for sgn in (-1, 1):
                 z0 = 8 + sgn * w + tilt
@@ -276,6 +276,15 @@ DISPLAY = {
     "fixed": {"rotation": [-90, -45, -90], "translation": [-6.1, -6.1, 0], "scale": [0.75, 0.75, 0.75]},
 }
 
+def display(k):
+    """The hand transforms, grown by k (the Twin Sky Blade and the Meridian Spike are held bigger)."""
+    d = json.loads(json.dumps(DISPLAY))
+    for v in ("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand"):
+        d[v]["scale"] = [round(x * k, 3) for x in d[v]["scale"]]
+    return d
+
+BIGGER = {"zephyr_edge": 1.0, "meridian_spike": 1.25, "twin_sky_blade": 1.25}
+
 SWORDS = {"zephyr_edge": (zephyr, tex_zephyr), "meridian_spike": (meridian, tex_meridian), "twin_sky_blade": (twin, tex_twin)}
 
 def icon(name):
@@ -301,7 +310,7 @@ def write():
             tex().save(os.path.join(TEX, name + ".png"))
         model = {"credit": "Iron Spell Grimoire - " + name + " (tools/sky_blades.py)", "render_type": "minecraft:translucent",
                  "textures": {"0": "iron_spell_grimoire:item/" + name, "particle": "iron_spell_grimoire:item/" + name},
-                 "elements": geo(), "display": DISPLAY}
+                 "elements": geo(), "display": display(BIGGER[name])}
         for e in model["elements"]:
             for v in e["from"] + e["to"]:
                 assert -16 <= v <= 32, (name, e.get("name"), v)   # Minecraft rejects item models outside -16..32
