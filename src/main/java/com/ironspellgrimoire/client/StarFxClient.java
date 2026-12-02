@@ -122,9 +122,11 @@ public final class StarFxClient {
                     double head = Math.min(1, k * 1.6), tail = Math.max(0, head - 0.35);
                     Vec3 hd = p.c.lerp(p.d, head), tl = p.c.lerp(p.d, tail);
                     float a = (float) (1 - Math.max(0, k - 0.6) / 0.4);
-                    GravityFxClient.gseg(m, cam, tl, hd, 0.22, 0, a * 0.5F, GOLD);
-                    GravityFxClient.gseg(m, cam, tl, hd, 0.07, 0, a, CORE);
-                    GravityFxClient.gglow(m, cam, hd, 0.35, a * 0.8F, GOLD);
+                    GravityFxClient.gseg(m, cam, tl, hd, 0.42, 0, a * 0.45F, GOLD);
+                    GravityFxClient.gseg(m, cam, tl, hd, 0.2, 0, a * 0.8F, GOLD);
+                    GravityFxClient.gseg(m, cam, tl, hd, 0.09, 0, a, CORE);
+                    GravityFxClient.gglow(m, cam, hd, 0.6, a * 0.9F, GOLD);
+                    GravityFxClient.gglow(m, cam, hd, 0.22, a, CORE);
                     if (emit && head < 1) DarkSmoke.moteTinted(hd, Vec3.ZERO, 0.05F, 16, 1F, 0.8F, 0.4F, true);
                 }
                 case 4 -> {   // a shot of light

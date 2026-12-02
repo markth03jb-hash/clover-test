@@ -361,7 +361,7 @@ public final class UiShotsServer {
                 Vec3 side = new Vec3(-look.z, 0, look.x);
                 Vec3[] pts = {at.add(side.scale(-4)).add(0, 3.2, 0), at.add(side.scale(-1.5)).add(0, 4.4, 0), at.add(side.scale(1.8)).add(0, 3.8, 0), at.add(side.scale(4)).add(0, 2.8, 0)};
                 for (Vec3 v : pts) Stars.place(sl, m.getUUID(), v, 200, false, 8);
-                for (int i = 0; i + 1 < pts.length; i++) Stars.line(sl, pts[i], pts[i + 1], 0.04f, 200);
+                for (int i = 0; i + 1 < pts.length; i++) Stars.line(sl, pts[i], pts[i + 1], 0.04f, 40);
             }
             case "stars" -> {   // Star Seed twice, a Fixed Star, a husk to shoot at
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
