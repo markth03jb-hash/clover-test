@@ -1,0 +1,13 @@
+Iron Spell Grimoire - automatic UI check: 998 steps, 5 problem(s)
+sky_zephyr_fp | SKIP | unchanged since it passed
+sky_zephyr_tp | SKIP | unchanged since it passed
+sky_meridian_fp | SKIP | unchanged since it passed
+sky_meridian_tp | SKIP | unchanged since it passed
+sky_twin_fp | SKIP | unchanged since it passed
+sky_twin_tp | SKIP | unchanged since it passed
+rpt_done | the menu didn't open
+sky_done | SKIP | unchanged since it passed
+story4_brand_done0 | the menu didn't open
+res_done | the menu didn't open
+story6_done | the menu didn't open
+story4_brand_done | the menu didn't open
