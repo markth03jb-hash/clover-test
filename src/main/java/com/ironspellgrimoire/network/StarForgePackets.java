@@ -50,7 +50,7 @@ public final class StarForgePackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.StarForge.act(sp, p.action, p.arg);
+                if (sp != null) com.ironspellgrimoire.server.progression.StarForge.act(sp, p.action, p.arg);
             });
             ctx.get().setPacketHandled(true);
         }

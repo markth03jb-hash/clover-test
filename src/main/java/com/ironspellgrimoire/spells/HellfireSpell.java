@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * One spell of the Hellfire Grimoire (Mereoleona Vermillion's Flame Magic). They cost mana, belong to the Fire school,
- * and can only be cast from the Hellfire Grimoire. The effect itself is a method in {@link com.ironspellgrimoire.server.HellfireFx}.
+ * and can only be cast from the Hellfire Grimoire. The effect itself is a method in {@link com.ironspellgrimoire.server.grimoire.HellfireFx}.
  */
 public class HellfireSpell extends AbstractSpell {
     @FunctionalInterface
@@ -86,7 +86,7 @@ public class HellfireSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

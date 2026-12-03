@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.ZenonAI;
+import com.ironspellgrimoire.server.boss.ZenonAI;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -93,7 +93,7 @@ public class Zenon extends Monster {
         if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(src, amount);   // /kill still works
         if (transforming() > 0 || this.isDeadOrDying()) return false;
         float max = this.getMaxHealth();
-        boolean ult = com.ironspellgrimoire.server.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
+        boolean ult = com.ironspellgrimoire.server.progression.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
         if (!ult) amount = Math.min(amount, max * 0.15f);                       // no hit takes more than 15%
         long now = this.level().getGameTime();
         if (now - windowStart >= 20) { windowStart = now; windowDmg = 0; }

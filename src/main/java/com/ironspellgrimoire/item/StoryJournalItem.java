@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.Story;
+import com.ironspellgrimoire.server.story.Story;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

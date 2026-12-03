@@ -29,6 +29,7 @@ minecraft {
             if (System.getenv('ISG_UISHOTS')) {   // the automatic screenshot run (client/UiShots, .github/workflows/ui.yml)
                 property 'isg.uishots', 'true'
                 if (System.getenv('ISG_SHARD')) property 'isg.shard', System.getenv('ISG_SHARD')   // "i/n": this job's share of the pictures
+                if (System.getenv('ISG_ONLY')) property 'isg.only', System.getenv('ISG_ONLY')       // "prefix,prefix": only those pictures (check.sh ui <prefixes>)
                 args '--width', '1920', '--height', '1080', '--username', 'UiTester'
             }
             if (System.getenv('ISG_GAMETESTS')) {   // the automatic game tests (server/GameTests, .github/workflows/tests.yml)

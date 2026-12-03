@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.BrannochAI;
+import com.ironspellgrimoire.server.boss.BrannochAI;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;

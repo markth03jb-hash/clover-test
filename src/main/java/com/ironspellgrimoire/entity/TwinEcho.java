@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonEntities;
-import com.ironspellgrimoire.server.TwinsFx;
+import com.ironspellgrimoire.server.grimoire.TwinsFx;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;

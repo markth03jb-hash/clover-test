@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.WildFolkAI;
+import com.ironspellgrimoire.server.boss.WildFolkAI;
 import java.util.EnumSet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;

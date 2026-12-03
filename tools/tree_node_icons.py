@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from icons import make
 
-SRC = os.path.join(HERE, '..', 'src/main/java/com/ironspellgrimoire/server/BookTree.java')
+SRC = os.path.join(HERE, '..', 'src/main/java/com/ironspellgrimoire/server/progression/BookTree.java')
 CLIENT = os.path.join(HERE, '..', 'src/main/java/com/ironspellgrimoire/client/BookTreeClient.java')
 OUT = os.path.join(HERE, '..', 'src/main/resources/assets/iron_spell_grimoire/textures/gui/spell_icons')
 TREES = ['vector', 'fuse', 'foreseen', 'bound', 'omen', 'black', 'dark', 'wind', 'meridian', 'overdrive', 'weather', 'treasure', 'slash']

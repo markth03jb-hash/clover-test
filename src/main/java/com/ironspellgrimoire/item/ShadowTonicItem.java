@@ -30,7 +30,7 @@ public class ShadowTonicItem extends Item {
         ItemStack st = p.getItemInHand(hand);
         if (!level.isClientSide && p instanceof ServerPlayer sp) {
             if (salve) {
-                for (int i = 0; i < 4; i++) com.ironspellgrimoire.server.AstaFx.later(i * 20, () -> { if (sp.isAlive()) sp.heal(4f); });
+                for (int i = 0; i < 4; i++) com.ironspellgrimoire.server.grimoire.AstaFx.later(i * 20, () -> { if (sp.isAlive()) sp.heal(4f); });
                 level.playSound(null, p.blockPosition(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 0.8f, 0.7f);
             } else {
                 var data = io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(sp);
@@ -38,7 +38,7 @@ public class ShadowTonicItem extends Item {
                 data.setMana((float) Math.min(max, data.getMana() + 150));
                 level.playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.8f, 1.2f);
             }
-            com.ironspellgrimoire.server.FxUtil.play(sp.serverLevel(), sp.position(), "shadow_whisper", 0.6f, 1.6f);
+            com.ironspellgrimoire.server.fx.FxUtil.play(sp.serverLevel(), sp.position(), "shadow_whisper", 0.6f, 1.6f);
             if (!p.getAbilities().instabuild) st.shrink(1);
             p.getCooldowns().addCooldown(this, 20);
         }

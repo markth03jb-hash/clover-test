@@ -34,7 +34,7 @@ public final class BossIntroCard {
             "He walks out of the dead",
             "Every word a curse",
             "Your own magic, turned against you",
-            com.ironspellgrimoire.server.MemoryStory.EPITHETS[0], com.ironspellgrimoire.server.MemoryStory.EPITHETS[1], com.ironspellgrimoire.server.MemoryStory.EPITHETS[2],
+            com.ironspellgrimoire.server.story.MemoryStory.EPITHETS[0], com.ironspellgrimoire.server.story.MemoryStory.EPITHETS[1], com.ironspellgrimoire.server.story.MemoryStory.EPITHETS[2],
             "The fire beneath the world",
             "Flesh that will not stay broken",
             "Rival  -  the Glass Duelist", "Rival  -  the Siege-Lord", "Rivals  -  Alder and Wren Bellmar", "Rival  -  the Debt-Keeper"};

@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.Rifts;
+import com.ironspellgrimoire.server.rift.Rifts;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

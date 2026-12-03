@@ -18,8 +18,8 @@ public class AddonNetwork {
     public static <M> void send(net.minecraftforge.network.PacketDistributor.PacketTarget target, M msg) {
         if (msg instanceof FxPacket fx) {
             noteFx(fx);
-            com.ironspellgrimoire.server.FxBatch.flush();   // what's queued goes first, so effects arrive in order
-            com.ironspellgrimoire.server.FxBatch.messages++;
+            com.ironspellgrimoire.server.fx.FxBatch.flush();   // what's queued goes first, so effects arrive in order
+            com.ironspellgrimoire.server.fx.FxBatch.messages++;
         }
         CHANNEL.send(target, msg);
     }
@@ -27,7 +27,7 @@ public class AddonNetwork {
     /** Count an effect, show it to CastSync and give Black Meteorite's its pixel style (sent or queued alike). */
     public static void noteFx(FxPacket fx) {
         fxSent++;
-        com.ironspellgrimoire.server.CastSync.onSend(fx);
+        com.ironspellgrimoire.server.core.CastSync.onSend(fx);
         if (worldShape(fx.shape) && fromMeteor()) fx.palette = (byte) (fx.palette | FxPacket.PIXEL_ONLY);   // Black Meteorite: all pixel style
     }
 
@@ -39,7 +39,7 @@ public class AddonNetwork {
 
     /** True when Black Meteorite (MeteorFx, including its scheduled steps) is the one sending. */
     private static boolean fromMeteor() {
-        return WALKER.walk(st -> st.limit(14).anyMatch(f -> f.getClassName().startsWith("com.ironspellgrimoire.server.MeteorFx")));
+        return WALKER.walk(st -> st.limit(14).anyMatch(f -> f.getClassName().startsWith("com.ironspellgrimoire.server.grimoire.MeteorFx")));
     }
 
     public static void init() {

@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.block;
 
-import com.ironspellgrimoire.server.GrimoireCeremony;
+import com.ironspellgrimoire.server.progression.GrimoireCeremony;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -47,25 +47,25 @@ public class GrimoireAltarBlock extends Block {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
         if (held.is(com.ironspellgrimoire.registry.AddonItemRegistry.DEVIL_SHARD.get())) {   // forge a Devil Shard into your grimoire
-            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.ZenonDrops.forge(sp, held);
+            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.world.ZenonDrops.forge(sp, held);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (held.is(com.ironspellgrimoire.registry.AddonItemRegistry.MANA_CORE.get()) && player instanceof ServerPlayer sp0
-                && !com.ironspellgrimoire.server.Familiars.has(sp0)) {   // a Mana Core: hatch your familiar (once)
-            com.ironspellgrimoire.server.Familiars.hatch(sp0, held);
+                && !com.ironspellgrimoire.server.world.Familiars.has(sp0)) {   // a Mana Core: hatch your familiar (once)
+            com.ironspellgrimoire.server.world.Familiars.hatch(sp0, held);
             return InteractionResult.SUCCESS;
         }
         if (held.is(com.ironspellgrimoire.registry.AddonItemRegistry.MANA_CORE.get()) && level.isClientSide) return InteractionResult.SUCCESS;
         if (held.getItem() instanceof com.ironspellgrimoire.item.GrimoireUpgradeItem) {   // bind an upgrade into your grimoire
-            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.GrimoireUpgrades.bind(sp, held);
+            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.progression.GrimoireUpgrades.bind(sp, held);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (held.is(com.ironspellgrimoire.registry.AddonItemRegistry.RIFT_INK.get())) {   // write a Rift Ink into your grimoire
-            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.RiftRewards.inscribe(sp, held);
+            if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.rift.RiftRewards.inscribe(sp, held);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         // otherwise: the altar's menu - receive a grimoire, the Star Forge, forge a shard, write an ink
-        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.AltarMenu.open(sp, pos);
+        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.core.AltarMenu.open(sp, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

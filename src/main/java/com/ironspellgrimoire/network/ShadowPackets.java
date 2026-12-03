@@ -76,7 +76,7 @@ public final class ShadowPackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.ShadowArmy.handle(sp, p.action, p.id, p.name);
+                if (sp != null) com.ironspellgrimoire.server.grimoire.ShadowArmy.handle(sp, p.action, p.id, p.name);
             });
             ctx.get().setPacketHandled(true);
         }

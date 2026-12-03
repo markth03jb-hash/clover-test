@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.CinderSovereignAI;
+import com.ironspellgrimoire.server.boss.CinderSovereignAI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

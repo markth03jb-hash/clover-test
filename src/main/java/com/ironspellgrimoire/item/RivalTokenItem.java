@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.Rivals;
+import com.ironspellgrimoire.server.world.Rivals;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

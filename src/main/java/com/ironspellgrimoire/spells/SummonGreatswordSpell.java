@@ -2,7 +2,7 @@ package com.ironspellgrimoire.spells;
 
 import com.ironspellgrimoire.item.BlackGrimoireItem;
 import com.ironspellgrimoire.registry.AddonItemRegistry;
-import com.ironspellgrimoire.server.SummonQueue;
+import com.ironspellgrimoire.server.core.SummonQueue;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;

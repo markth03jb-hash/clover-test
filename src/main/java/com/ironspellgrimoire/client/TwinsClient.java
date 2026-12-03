@@ -2,7 +2,7 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.AddonNetwork;
 import com.ironspellgrimoire.network.TwinsPackets;
-import com.ironspellgrimoire.server.TwinsFx;
+import com.ironspellgrimoire.server.grimoire.TwinsFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-import static com.ironspellgrimoire.server.TwinsFx.*;
+import static com.ironspellgrimoire.server.grimoire.TwinsFx.*;
 
 /** The Masked Twins on this side: their synced state (server/TwinsFx.sync, counted down between syncs), the HUD, and
  *  the item property that picks each mask's model. */

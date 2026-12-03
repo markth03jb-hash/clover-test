@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.ElitePackets;
-import com.ironspellgrimoire.server.EliteMobs;
-import com.ironspellgrimoire.server.EliteTraits;
+import com.ironspellgrimoire.server.world.EliteMobs;
+import com.ironspellgrimoire.server.world.EliteTraits;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;

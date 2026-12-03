@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.StoryArc1;
+import com.ironspellgrimoire.server.story.StoryArc1;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;

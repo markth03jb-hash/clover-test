@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.item.HungerBladeItem;
-import com.ironspellgrimoire.server.HungerFx;
+import com.ironspellgrimoire.server.grimoire.HungerFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

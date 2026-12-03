@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.IronboundAI;
+import com.ironspellgrimoire.server.boss.IronboundAI;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;

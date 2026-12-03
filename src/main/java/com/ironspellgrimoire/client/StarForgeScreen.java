@@ -4,7 +4,7 @@ import static com.ironspellgrimoire.client.BookUi.*;
 
 import com.ironspellgrimoire.network.AddonNetwork;
 import com.ironspellgrimoire.network.StarForgePackets;
-import com.ironspellgrimoire.server.StarForge;
+import com.ironspellgrimoire.server.progression.StarForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

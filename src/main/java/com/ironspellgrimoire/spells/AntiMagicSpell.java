@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.spells;
 
-import com.ironspellgrimoire.server.AstaFx;
+import com.ironspellgrimoire.server.grimoire.AstaFx;
 import net.minecraft.server.level.ServerPlayer;
 
 public class AntiMagicSpell extends GrimoireSpell {

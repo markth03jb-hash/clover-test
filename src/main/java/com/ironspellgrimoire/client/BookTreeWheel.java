@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.BookTree;
+import com.ironspellgrimoire.server.progression.BookTree;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * One spell of the Lightning Grimoire (Luck Voltia's Lightning Magic). They cost mana, belong to the Lightning school,
- * and can only be cast from the Lightning Grimoire. The effect itself is a method in {@link com.ironspellgrimoire.server.LightningFx}.
+ * and can only be cast from the Lightning Grimoire. The effect itself is a method in {@link com.ironspellgrimoire.server.grimoire.LightningFx}.
  */
 public class LightningSpell extends AbstractSpell {
     @FunctionalInterface
@@ -86,7 +86,7 @@ public class LightningSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

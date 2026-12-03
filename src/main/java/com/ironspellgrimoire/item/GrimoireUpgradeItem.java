@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.GrimoireUpgrades;
+import com.ironspellgrimoire.server.progression.GrimoireUpgrades;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

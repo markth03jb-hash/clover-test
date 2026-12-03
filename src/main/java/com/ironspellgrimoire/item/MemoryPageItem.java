@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.MemoryStory;
+import com.ironspellgrimoire.server.story.MemoryStory;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -32,7 +32,7 @@ public class MemoryPageItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            com.ironspellgrimoire.server.MemoryPages.read(sp, ch(s), pg(s));
+            com.ironspellgrimoire.server.story.MemoryPages.read(sp, ch(s), pg(s));
             if (!sp.isCreative()) s.shrink(1);
         }
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);

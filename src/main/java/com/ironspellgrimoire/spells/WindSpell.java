@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * One spell of the Wind Grimoire (Yuno Grinberryall's Wind Magic). They cost mana, belong to the Evocation school
  * (Iron's own wind spells live there), and can only be cast from the Wind Grimoire.
- * The effect itself is a method in {@link com.ironspellgrimoire.server.WindFx}.
+ * The effect itself is a method in {@link com.ironspellgrimoire.server.grimoire.WindFx}.
  */
 public class WindSpell extends AbstractSpell {
     @FunctionalInterface
@@ -87,14 +87,14 @@ public class WindSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); com.ironspellgrimoire.server.StellarCombos.cast(sp, spellId.getPath());
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation()); com.ironspellgrimoire.server.stellar.StellarCombos.cast(sp, spellId.getPath());
             String id = spellId.getPath();
-            float pw = getSpellPower(spellLevel, caster) * com.ironspellgrimoire.server.SkyBlades.empower(sp, id);
-            if (com.ironspellgrimoire.server.TwinSky.cast(sp, id)) { }   // Heaven's Gale (the echoes from the halo go with any wind page)
-            else if (id.equals("spirit_dive") && com.ironspellgrimoire.server.GaleForm.in(sp)) com.ironspellgrimoire.server.GaleForm.skybreaker(sp);
+            float pw = getSpellPower(spellLevel, caster) * com.ironspellgrimoire.server.grimoire.SkyBlades.empower(sp, id);
+            if (com.ironspellgrimoire.server.stellar.TwinSky.cast(sp, id)) { }   // Heaven's Gale (the echoes from the halo go with any wind page)
+            else if (id.equals("spirit_dive") && com.ironspellgrimoire.server.grimoire.GaleForm.in(sp)) com.ironspellgrimoire.server.grimoire.GaleForm.skybreaker(sp);
             else effect.perform(sp, pw);
-            if (com.ironspellgrimoire.server.GaleForm.third(sp, id)) { final float echo = pw * com.ironspellgrimoire.server.GaleForm.ECHO;
-                com.ironspellgrimoire.server.AstaFx.later(8, () -> { if (sp.isAlive()) effect.perform(sp, echo); }); } }
+            if (com.ironspellgrimoire.server.grimoire.GaleForm.third(sp, id)) { final float echo = pw * com.ironspellgrimoire.server.grimoire.GaleForm.ECHO;
+                com.ironspellgrimoire.server.grimoire.AstaFx.later(8, () -> { if (sp.isAlive()) effect.perform(sp, echo); }); } }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

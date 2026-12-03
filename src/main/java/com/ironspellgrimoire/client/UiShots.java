@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.FxPacket;
-import com.ironspellgrimoire.server.Boards;
-import com.ironspellgrimoire.server.UiShotsServer;
+import com.ironspellgrimoire.server.world.Boards;
+import com.ironspellgrimoire.server.test.UiShotsServer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -89,7 +89,7 @@ public final class UiShots {
     private static void book(String part) {
         Minecraft mc = Minecraft.getInstance();
         var stack = net.minecraft.world.item.ItemStack.EMPTY;
-        for (var s : mc.player.getInventory().items) if (com.ironspellgrimoire.server.GrimoireMastery.bookOf(s) != null) { stack = s; break; }
+        for (var s : mc.player.getInventory().items) if (com.ironspellgrimoire.server.progression.GrimoireMastery.bookOf(s) != null) { stack = s; break; }
         if (stack.isEmpty()) { report.add("book | no grimoire in the test player's inventory"); return; }
         GrimoireBookScreen b = new GrimoireBookScreen(stack);
         mc.setScreen(b);
@@ -231,6 +231,9 @@ public final class UiShots {
         steps.add(new Step("rfx_boss0", () -> onServer(p -> UiShotsServer.riftFix(p, "boss0")), 50, true));
         steps.add(new Step("rfx_boss1", () -> onServer(p -> UiShotsServer.riftFix(p, "boss1")), 40, true));
         steps.add(new Step("rfx_boss2", () -> onServer(p -> UiShotsServer.riftFix(p, "boss2")), 40, true));
+        steps.add(new Step("rpt_room2", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.riftFix(p, "room2")); }, 60, true));
+        steps.add(new Step("rpt_crack", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.riftFix(p, "crack")); }, 60, true));
+        steps.add(new Step("rpt_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.riftFix(p, "partydone")); }, 4, false));
         steps.add(new Step("rfx_done", () -> onServer(p -> UiShotsServer.riftFix(p, "done")), 10, true));
         steps.add(new Step("gale_form", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.gale(p, "form")); }, 40, true));
         steps.add(new Step("gale_sky", () -> onServer(p -> UiShotsServer.gale(p, "sky")), 40, true));
@@ -271,9 +274,24 @@ public final class UiShots {
         steps.add(new Step("story4_ilsa", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "ilsa")); }, 40, true));
         steps.add(new Step("story4_starborn", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.story(p, "starborn")); }, 40, true));
         steps.add(new Step("story4_starborn_back", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 6, true));
+        steps.add(new Step("story4_starborn_turn", () -> onServer(p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 10)), 6, true));
         steps.add(new Step("story4_falling_light", () -> onServer(p -> UiShotsServer.story(p, "move_fall")), 34, true));
         steps.add(new Step("story4_constellation", () -> onServer(p -> UiShotsServer.story(p, "move_const")), 14, true));
         steps.add(new Step("story4_supernova", () -> onServer(p -> UiShotsServer.story(p, "move_nova")), 32, true));
+        steps.add(new Step("story4_brand_done0", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
+        steps.add(new Step("story4_hill_top", () -> onServer(p -> UiShotsServer.story(p, "hill_top")), 60, true));
+        for (int k : new int[]{2, 3, 4, 5, 6, 7, 8, 9, 10}) {
+            final int kk = k;
+            String nm = new String[]{"", "", "asta", "yami", "yuno", "luck", "leona", "zenon", "crowned", "heaven", "suns"}[k];
+            steps.add(new Step((k < 8 ? "res_" : "kin_") + nm, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.story(p, "look" + kk)); }, 24, true));
+        }
+        steps.add(new Step("res_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
+        steps.add(new Step("story5_ridge", () -> onServer(p -> UiShotsServer.story(p, "ridge")), 160, true));
+        steps.add(new Step("story5_reachers", () -> onServer(p -> UiShotsServer.story(p, "reachers")), 40, true));
+        steps.add(new Step("story6_heart", () -> onServer(p -> UiShotsServer.story(p, "heart")), 200, true));
+        steps.add(new Step("story6_maw", () -> onServer(p -> UiShotsServer.story(p, "maw_close")), 30, true));
+        steps.add(new Step("story6_hunger", () -> onServer(p -> UiShotsServer.story(p, "hunger")), 60, true));
+        steps.add(new Step("story6_done", () -> onServer(p -> UiShotsServer.story(p, "heart_done")), 4, false));
         steps.add(new Step("story4_brand_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
         steps.add(new Step("story_clear", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "clear")); }, 30, true));
         steps.add(new Step("el_mobs", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.elites(p, "mobs")); }, 16, true));
@@ -734,16 +752,16 @@ public final class UiShots {
         steps.add(new Step("par_evo_mutations", () -> EvolutionScreen.showTab(1), 6, false));
         steps.add(new Step("par_evo_organs", () -> EvolutionScreen.showTab(2), 6, false));
         steps.add(new Step("par_evo_strain", () -> EvolutionScreen.showTab(3), 6, false));
-        steps.add(new Step("par_evo_strain_grafted", () -> onServer(p -> { com.ironspellgrimoire.server.ParasiteFx.testSecond(p, com.ironspellgrimoire.server.ParasiteFx.HUNTER); com.ironspellgrimoire.server.ParasiteFx.testOrgans(p, 1, 2, 2); com.ironspellgrimoire.server.ParasiteFx.evolution(p, 0); }), 8, false));
+        steps.add(new Step("par_evo_strain_grafted", () -> onServer(p -> { com.ironspellgrimoire.server.grimoire.ParasiteFx.testSecond(p, com.ironspellgrimoire.server.grimoire.ParasiteFx.HUNTER); com.ironspellgrimoire.server.grimoire.ParasiteFx.testOrgans(p, 1, 2, 2); com.ironspellgrimoire.server.grimoire.ParasiteFx.evolution(p, 0); }), 8, false));
         steps.add(new Step("par_evo_organs_grown", () -> EvolutionScreen.showTab(2), 6, false));
         steps.add(new Step("par_evo_guide", () -> EvolutionScreen.showTab(4), 6, false));
-        steps.add(new Step("par_evo_apex", () -> { onServer(p -> { com.ironspellgrimoire.server.ParasiteFx.testEaten(p, 20000); com.ironspellgrimoire.server.ParasiteFx.evolution(p, 0); }); EvolutionScreen.startTab = 5; EvolutionScreen.showTab(5); }, 10, false));
-        steps.add(new Step("par_evo_apex_chosen", () -> onServer(p -> { com.ironspellgrimoire.server.ParasiteExtras.testApex(p, 2); com.ironspellgrimoire.server.ParasiteFx.evolution(p, 0); }), 10, false));
+        steps.add(new Step("par_evo_apex", () -> { onServer(p -> { com.ironspellgrimoire.server.grimoire.ParasiteFx.testEaten(p, 20000); com.ironspellgrimoire.server.grimoire.ParasiteFx.evolution(p, 0); }); EvolutionScreen.startTab = 5; EvolutionScreen.showTab(5); }, 10, false));
+        steps.add(new Step("par_evo_apex_chosen", () -> onServer(p -> { com.ironspellgrimoire.server.grimoire.ParasiteExtras.testApex(p, 2); com.ironspellgrimoire.server.grimoire.ParasiteFx.evolution(p, 0); }), 10, false));
         steps.add(new Step("par_evo_done", () -> { mc.setScreen(null); EvolutionScreen.startTab = 0; }, 4, true));
         steps.add(new Step("par_quick_ring", () -> { mc.options.hideGui = false; ParasiteWheel.forceHover = 1; mc.setScreen(new ParasiteWheel(4)); }, 10, false));
         steps.add(new Step("par_armory", () -> { mc.setScreen(null); ParasiteWheel.forceHover = -1; mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-            onServer(p -> { com.ironspellgrimoire.server.ParasiteExtras.testApex(p, 2); com.ironspellgrimoire.server.ParasiteFx.setForm(p, 1, true); com.ironspellgrimoire.server.ParasiteFx.setForm(p, 4, true); }); }, 12, true));
-        steps.add(new Step("par_armory_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> { com.ironspellgrimoire.server.ParasiteFx.setForm(p, 0, true); com.ironspellgrimoire.server.ParasiteExtras.testApex(p, 0); }); }, 4, true));
+            onServer(p -> { com.ironspellgrimoire.server.grimoire.ParasiteExtras.testApex(p, 2); com.ironspellgrimoire.server.grimoire.ParasiteFx.setForm(p, 1, true); com.ironspellgrimoire.server.grimoire.ParasiteFx.setForm(p, 4, true); }); }, 12, true));
+        steps.add(new Step("par_armory_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> { com.ironspellgrimoire.server.grimoire.ParasiteFx.setForm(p, 0, true); com.ironspellgrimoire.server.grimoire.ParasiteExtras.testApex(p, 0); }); }, 4, true));
         // the movement: the tendril, the burrow and its eruption
         steps.add(new Step("par_grapple", () -> { mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> { UiShotsServer.element(p, "p:end"); UiShotsServer.element(p, "p:setup"); UiShotsServer.element(p, "p:grapple"); }); }, 6, true));
         steps.add(new Step("par_burrow", () -> onServer(p -> UiShotsServer.element(p, "p:burrow")), 30, true));
@@ -1176,7 +1194,7 @@ public final class UiShots {
 
     private static void writeTests(String extra) {
         Minecraft mc = Minecraft.getInstance();
-        List<String> res = new ArrayList<>(com.ironspellgrimoire.server.GameTests.results);
+        List<String> res = new ArrayList<>(com.ironspellgrimoire.server.test.GameTests.results);
         if (extra != null) res.add(extra);
         long f = res.stream().filter(l -> l.startsWith("FAIL") || l.startsWith("CRASH")).count(), w = res.stream().filter(l -> l.startsWith("WARN")).count(),
                 ps = res.stream().filter(l -> l.startsWith("PASS")).count();
@@ -1190,65 +1208,83 @@ public final class UiShots {
 
     // ------------------------------------------------------------------ skipping what hasn't changed (server/ClassKey)
     private static String stepKey;
-    private static com.ironspellgrimoire.server.ClassKey.Cache cacheObj;
-    private static final String HARNESS = com.ironspellgrimoire.server.ClassKey.single(UiShots.class) + com.ironspellgrimoire.server.ClassKey.single(LayoutCheck.class);
-    private static com.ironspellgrimoire.server.ClassKey.Cache cache() {
-        if (cacheObj == null) cacheObj = new com.ironspellgrimoire.server.ClassKey.Cache(Minecraft.getInstance().gameDirectory.toPath().resolve("isg_ui_cache.txt"));
+    private static com.ironspellgrimoire.server.test.ClassKey.Cache cacheObj;
+    private static final String HARNESS = com.ironspellgrimoire.server.test.ClassKey.single(UiShots.class) + com.ironspellgrimoire.server.test.ClassKey.single(LayoutCheck.class);
+    private static com.ironspellgrimoire.server.test.ClassKey.Cache cache() {
+        if (cacheObj == null) cacheObj = new com.ironspellgrimoire.server.test.ClassKey.Cache(Minecraft.getInstance().gameDirectory.toPath().resolve("isg_ui_cache.txt"));
         return cacheObj;
     }
 
     /** The code each picture depends on (null: always taken - the steps that set things up). */
     private static Class<?>[] rootsFor(String step) {
+        if (step.equals("star_forge")) return new Class<?>[]{StarForgeScreen.class, com.ironspellgrimoire.server.progression.StarForge.class};
+        if (step.startsWith("sky_")) return new Class<?>[]{SkyBladeFx.class, com.ironspellgrimoire.item.SkyBladeItem.class, com.ironspellgrimoire.server.grimoire.SkyBlades.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("stl_") || step.startsWith("gale_") || step.startsWith("twin_") || step.startsWith("star_"))
+            return new Class<?>[]{StellarClient.class, StarFxClient.class, GaleFormClient.class, StarDoubleRenderer.class, com.ironspellgrimoire.server.stellar.Stars.class, com.ironspellgrimoire.server.stellar.StarForm.class, com.ironspellgrimoire.server.stellar.StarPages.class,
+                    com.ironspellgrimoire.server.stellar.StellarSide.class, com.ironspellgrimoire.server.stellar.TwinSky.class, com.ironspellgrimoire.server.stellar.StellarCombos.class, com.ironspellgrimoire.server.grimoire.GaleForm.class, com.ironspellgrimoire.server.grimoire.WindFx.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("rfx_") || step.startsWith("rpt_") || (step.startsWith("rift_") && !step.startsWith("rift_crack")))
+            return new Class<?>[]{RiftMap.class, RiftMarkerClient.class, RiftCrackClient.class, RiftAtmosphere.class, RiftLordRenderer.class, ExamBossRenderer.class, ExamBossFx.class,
+                    com.ironspellgrimoire.server.rift.Rifts.class, com.ironspellgrimoire.server.rift.RiftBuilder.class, com.ironspellgrimoire.server.rift.RiftFx.class, com.ironspellgrimoire.server.boss.ExamBossAI.class, com.ironspellgrimoire.server.boss.RiftLordAI.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        for (String c : STORY4) if (step.startsWith(c))
+            return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, StarbornClient.class, MawClient.class, com.ironspellgrimoire.server.story.Story.class,
+                    com.ironspellgrimoire.server.story.StoryArc4.class, com.ironspellgrimoire.server.story.StoryStage.class, com.ironspellgrimoire.server.story.StoryStage4.class, com.ironspellgrimoire.server.story.Brand.class, com.ironspellgrimoire.server.story.StarBrand.class, com.ironspellgrimoire.server.story.StarResonance.class,
+                    com.ironspellgrimoire.server.boss.MawAI.class, com.ironspellgrimoire.entity.StarlessMaw.class, com.ironspellgrimoire.entity.Reacher.class, com.ironspellgrimoire.entity.StoryNpc.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("par_")) return new Class<?>[]{ParasiteClient.class, ParasiteArms.class, ParasiteWheel.class, BeastFxClient.class, com.ironspellgrimoire.server.grimoire.ParasiteFx.class, com.ironspellgrimoire.server.grimoire.ParasiteMoves.class,
+                com.ironspellgrimoire.server.grimoire.ParasiteExtras.class, com.ironspellgrimoire.server.grimoire.ParasiteNest.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("hb_")) return new Class<?>[]{HungerClient.class, BeastFxClient.class, BeastRenderer.class, com.ironspellgrimoire.server.grimoire.HungerFx.class, com.ironspellgrimoire.server.grimoire.BeastFx.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("tw_")) return new Class<?>[]{TwinsClient.class, TwinsMasks.class, TwinsScreen.class, TwinsWheel.class, com.ironspellgrimoire.server.grimoire.TwinsFx.class, com.ironspellgrimoire.server.grimoire.TwinsArts.class, com.ironspellgrimoire.server.grimoire.TwinsTrial.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("ar_")) return new Class<?>[]{FortressClient.class, FortressHud.class, FortressScreen.class, FortressWheel.class, FortressRenderers.class, FortressAmbience.class,
+                com.ironspellgrimoire.server.world.FortressSpells.class, com.ironspellgrimoire.server.world.FortressFx.class, com.ironspellgrimoire.server.world.FortressSiege.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
         if (step.startsWith("book_")) return new Class<?>[]{GrimoireBookScreen.class};
-        if (step.startsWith("board_")) return new Class<?>[]{BoardScreen.class, com.ironspellgrimoire.server.Boards.class};
+        if (step.startsWith("board_")) return new Class<?>[]{BoardScreen.class, com.ironspellgrimoire.server.world.Boards.class};
         if (step.startsWith("hud_")) return new Class<?>[]{BountyHud.class, QuestHud.class, WorldBossHud.class, RiftMap.class, BroomHud.class, ModeHudOverlay.class, RaidBanner.class, TrackerMode.class};
-        if (step.startsWith("ar_")) return new Class<?>[]{FortressScreen.class, FortressWheel.class, FortressHud.class, FortressClient.class, FortressRenderers.class, com.ironspellgrimoire.server.FortressFx.class, com.ironspellgrimoire.server.FortressSiege.class, com.ironspellgrimoire.server.FortressSpells.class};
+        if (step.startsWith("ar_")) return new Class<?>[]{FortressScreen.class, FortressWheel.class, FortressHud.class, FortressClient.class, FortressRenderers.class, com.ironspellgrimoire.server.world.FortressFx.class, com.ironspellgrimoire.server.world.FortressSiege.class, com.ironspellgrimoire.server.world.FortressSpells.class};
         if (step.startsWith("dante_")) return new Class<?>[]{DanteCloakLayer.class, BossRenderer.class};
-        if (step.startsWith("mer_")) return new Class<?>[]{MeridianClient.class, com.ironspellgrimoire.server.MeridianFx.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("bd_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, Shapes.class, BoundClient.class, com.ironspellgrimoire.server.BoundFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("tr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, Shapes.class, ForeseenDoubleRenderer.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("om_")) return new Class<?>[]{OmenClient.class, OmenAfterimageRenderer.class, com.ironspellgrimoire.server.OmenFx.class, com.ironspellgrimoire.entity.OmenAfterimage.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("rv_")) return new Class<?>[]{RivalRenderer.class, RivalClient.class, CodexScreen.class, com.ironspellgrimoire.server.Rivals.class, com.ironspellgrimoire.server.UiShotsServer.class};
+        if (step.startsWith("mer_")) return new Class<?>[]{MeridianClient.class, com.ironspellgrimoire.server.grimoire.MeridianFx.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("bd_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, Shapes.class, BoundClient.class, com.ironspellgrimoire.server.grimoire.BoundFx.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("tr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, Shapes.class, ForeseenDoubleRenderer.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("om_")) return new Class<?>[]{OmenClient.class, OmenAfterimageRenderer.class, com.ironspellgrimoire.server.grimoire.OmenFx.class, com.ironspellgrimoire.entity.OmenAfterimage.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("rv_")) return new Class<?>[]{RivalRenderer.class, RivalClient.class, CodexScreen.class, com.ironspellgrimoire.server.world.Rivals.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
         Class<?>[] shared = {GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class, FxBase.class, GravityFxClient.class, FxBooks.class, FxBookAuras.class, GrimoireFloatRenderer.class};
         String[][] books = {{"grav_", "Gravity"}, {"snd_", "Sound"}, {"ink_", "Ink"}, {"err_", "Error"}, {"tre_", "Treasure"}, {"chn_", "Chain"}, {"hun_", "Hunter"},
                 {"voi_", "Void"}, {"gam_", "Gambler"}, {"tar_", "Tarot"}, {"aby_", "Abyss"}, {"mec_", "Mech"}, {"wea_", "Weather"}, {"ovd_", "Overdrive"}, {"shd_", "Shadow"}};
         for (String[] b : books) if (step.startsWith(b[0])) {   // each book's pictures depend on its own two classes and the shared drawing code
             try {
                 Class<?>[] r = java.util.Arrays.copyOf(shared, shared.length + 2);
-                r[shared.length] = Class.forName("com.ironspellgrimoire.server." + b[1] + "Fx");
+                r[shared.length] = Class.forName("com.ironspellgrimoire.server.grimoire." + b[1] + "Fx");
                 r[shared.length + 1] = Class.forName("com.ironspellgrimoire.client." + b[1] + "FxClient");
                 return r;
             } catch (ClassNotFoundException ex) { return null; }
         }
-        if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
+        if (step.startsWith("blood_") || step.startsWith("ice_")) return new Class<?>[]{com.ironspellgrimoire.server.grimoire.BloodFx.class, BloodFxClient.class, AuraOutlineLayer.class, IceFxClient.class, BloodHud.class, GrimoireWheel.class, GrimoireBookScreen.class, ManaBarHud.class, ModeHudOverlay.class};
         if (step.startsWith("fpcal_")) return null;
-        if (step.startsWith("bk_") || step.startsWith("dk_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.EdgeTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("bt_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, SlashFxClient.class, TreasureFxClient.class, com.ironspellgrimoire.server.BladeTrees.class, com.ironspellgrimoire.server.SlashFx.class, com.ironspellgrimoire.server.TreasureFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("od_") || step.startsWith("wx_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.DriveTrees.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("wd_") || step.startsWith("mr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.SkyTrees.class, com.ironspellgrimoire.server.WindFx.class, com.ironspellgrimoire.server.BookTree.class, com.ironspellgrimoire.server.UiShotsServer.class};
+        if (step.startsWith("bk_") || step.startsWith("dk_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.progression.EdgeTrees.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("bt_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, SlashFxClient.class, TreasureFxClient.class, com.ironspellgrimoire.server.progression.BladeTrees.class, com.ironspellgrimoire.server.grimoire.SlashFx.class, com.ironspellgrimoire.server.grimoire.TreasureFx.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("od_") || step.startsWith("wx_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.progression.DriveTrees.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("wd_") || step.startsWith("mr_")) return new Class<?>[]{BookTreeScreen.class, BookTreeWheel.class, BookTreeClient.class, EdgeParticles.class, com.ironspellgrimoire.server.progression.SkyTrees.class, com.ironspellgrimoire.server.grimoire.WindFx.class, com.ironspellgrimoire.server.progression.BookTree.class, com.ironspellgrimoire.server.test.UiShotsServer.class};
         if (step.startsWith("gw_")) return new Class<?>[]{GrimoireWheel.class, ManaBarHud.class};
         if (step.startsWith("rift_crack")) return new Class<?>[]{RiftCrackClient.class, FxRenderer.class};
-        if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};
-        if (step.startsWith("pose_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class};
-        if (step.startsWith("fxs_")) return new Class<?>[]{com.ironspellgrimoire.server.UiShotsServer.class, com.ironspellgrimoire.server.HitFx.class, com.ironspellgrimoire.server.VectorFx.class, com.ironspellgrimoire.server.OmenFx.class,
-                com.ironspellgrimoire.server.BoundFx.class, com.ironspellgrimoire.server.SeraphFx.class, OmenClient.class, BoundClient.class, FxRenderer.class, PixelFx.class,
-                com.ironspellgrimoire.server.MeridianFx.class, MeridianFxClient.class, VectorFxClient.class, OmenFxClient.class, CalamityScenes.class, FuseFxClient.class, com.ironspellgrimoire.server.FuseFx.class, ForeseenFxClient.class, BoundFxClient.class, com.ironspellgrimoire.server.ForeseenFx.class};
-        if (step.startsWith("arch_")) return new Class<?>[]{com.ironspellgrimoire.server.FortressSpells.class, com.ironspellgrimoire.server.UiShotsServer.class, FxRenderer.class, PixelFx.class};
-        if (step.startsWith("story3_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.Story.class,
-                com.ironspellgrimoire.server.StoryArc3.class, com.ironspellgrimoire.server.StoryStage.class, com.ironspellgrimoire.server.StoryStage3.class, com.ironspellgrimoire.entity.StoryNpc.class,
-                com.ironspellgrimoire.entity.MotherBelow.class, com.ironspellgrimoire.server.MotherAI.class, com.ironspellgrimoire.entity.Militia.class};
-        if (step.startsWith("story2_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.Story.class,
-                com.ironspellgrimoire.server.StoryArc2.class, com.ironspellgrimoire.server.StoryStage.class, com.ironspellgrimoire.server.StoryStage2.class, com.ironspellgrimoire.entity.StoryNpc.class};
-        if (step.startsWith("story_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.Story.class,
-                com.ironspellgrimoire.server.StoryArc1.class, com.ironspellgrimoire.server.StoryStage.class, com.ironspellgrimoire.entity.StoryNpc.class};
+        if (step.startsWith("hands_")) return new Class<?>[]{com.ironspellgrimoire.server.test.UiShotsServer.class, RivalRenderer.class, BossRenderer.class, MageRenderer.class};
+        if (step.startsWith("pose_")) return new Class<?>[]{com.ironspellgrimoire.server.test.UiShotsServer.class};
+        if (step.startsWith("fxs_")) return new Class<?>[]{com.ironspellgrimoire.server.test.UiShotsServer.class, com.ironspellgrimoire.server.fx.HitFx.class, com.ironspellgrimoire.server.grimoire.VectorFx.class, com.ironspellgrimoire.server.grimoire.OmenFx.class,
+                com.ironspellgrimoire.server.grimoire.BoundFx.class, com.ironspellgrimoire.server.grimoire.SeraphFx.class, OmenClient.class, BoundClient.class, FxRenderer.class, PixelFx.class,
+                com.ironspellgrimoire.server.grimoire.MeridianFx.class, MeridianFxClient.class, VectorFxClient.class, OmenFxClient.class, CalamityScenes.class, FuseFxClient.class, com.ironspellgrimoire.server.grimoire.FuseFx.class, ForeseenFxClient.class, BoundFxClient.class, com.ironspellgrimoire.server.grimoire.ForeseenFx.class};
+        if (step.startsWith("arch_")) return new Class<?>[]{com.ironspellgrimoire.server.world.FortressSpells.class, com.ironspellgrimoire.server.test.UiShotsServer.class, FxRenderer.class, PixelFx.class};
+        if (step.startsWith("story3_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.story.Story.class,
+                com.ironspellgrimoire.server.story.StoryArc3.class, com.ironspellgrimoire.server.story.StoryStage.class, com.ironspellgrimoire.server.story.StoryStage3.class, com.ironspellgrimoire.entity.StoryNpc.class,
+                com.ironspellgrimoire.entity.MotherBelow.class, com.ironspellgrimoire.server.boss.MotherAI.class, com.ironspellgrimoire.entity.Militia.class};
+        if (step.startsWith("story2_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.story.Story.class,
+                com.ironspellgrimoire.server.story.StoryArc2.class, com.ironspellgrimoire.server.story.StoryStage.class, com.ironspellgrimoire.server.story.StoryStage2.class, com.ironspellgrimoire.entity.StoryNpc.class};
+        if (step.startsWith("story_")) return new Class<?>[]{StoryClient.class, DialogueScreen.class, JournalScreen.class, RivalRenderer.class, com.ironspellgrimoire.server.story.Story.class,
+                com.ironspellgrimoire.server.story.StoryArc1.class, com.ironspellgrimoire.server.story.StoryStage.class, com.ironspellgrimoire.entity.StoryNpc.class};
         return switch (step) {
-            case "star_forge" -> new Class<?>[]{StarForgeScreen.class, com.ironspellgrimoire.server.StarForge.class};
-            case "altar" -> new Class<?>[]{AltarScreen.class, com.ironspellgrimoire.server.AltarMenu.class};
-            case "waypoints" -> new Class<?>[]{WaypointScreen.class, com.ironspellgrimoire.server.Waypoints.class};
+            case "star_forge" -> new Class<?>[]{StarForgeScreen.class, com.ironspellgrimoire.server.progression.StarForge.class};
+            case "altar" -> new Class<?>[]{AltarScreen.class, com.ironspellgrimoire.server.core.AltarMenu.class};
+            case "waypoints" -> new Class<?>[]{WaypointScreen.class, com.ironspellgrimoire.server.world.Waypoints.class};
             case "codex", "codex_book", "codex_rules", "codex_yours" -> new Class<?>[]{CodexScreen.class};
-            case "lad_board", "lad_codex", "lad_codex_log", "lad_clear" -> new Class<?>[]{CodexScreen.class, BoardScreen.class, com.ironspellgrimoire.server.Boards.class, com.ironspellgrimoire.server.BossLadder.class, BossLogClient.class};
-            case "folk_a", "folk_b", "folk_c", "folk_d", "twins", "star", "sovereign_ashen", "folk_clear" -> new Class<?>[]{RivalRenderer.class, com.ironspellgrimoire.entity.WildFolk.class, com.ironspellgrimoire.server.WildFolkAI.class};
-            case "el_mobs", "el_codex", "el_clear" -> new Class<?>[]{EliteClient.class, EliteRenderers.class, CodexScreen.class, com.ironspellgrimoire.server.EliteMobs.class, com.ironspellgrimoire.server.EliteTraits.class};
+            case "lad_board", "lad_codex", "lad_codex_log", "lad_clear" -> new Class<?>[]{CodexScreen.class, BoardScreen.class, com.ironspellgrimoire.server.world.Boards.class, com.ironspellgrimoire.server.boss.BossLadder.class, BossLogClient.class};
+            case "folk_a", "folk_b", "folk_c", "folk_d", "twins", "star", "sovereign_ashen", "folk_clear" -> new Class<?>[]{RivalRenderer.class, com.ironspellgrimoire.entity.WildFolk.class, com.ironspellgrimoire.server.boss.WildFolkAI.class};
+            case "el_mobs", "el_codex", "el_clear" -> new Class<?>[]{EliteClient.class, EliteRenderers.class, CodexScreen.class, com.ironspellgrimoire.server.world.EliteMobs.class, com.ironspellgrimoire.server.world.EliteTraits.class};
             default -> null;
         };
     }
@@ -1259,6 +1295,9 @@ public final class UiShots {
                     "geo/shadow_ravener.geo.json", "textures/geo/shadow_ravener.png", "animations/shadow_ravener.animation.json", "textures/geo/shadow_ravener_living.png",
                     "geo/mantle_helm.geo.json", "geo/mantle_chest.geo.json", "geo/mantle_arm.geo.json", "geo/mantle_leg.geo.json", "textures/item/nightfang.png", "models/item/nightfang_3d.json",
                     "models/item/duskglass_kris.json", "geo/item/dragon_fang.geo.json", "textures/item/dragon_fang.png", "models/item/gilded_thorn.obj", "textures/item/gilded_thorn.png", "models/item/bloodrend.obj", "textures/item/bloodrend.png", "models/item/rosewrath.obj", "textures/item/rosewrath.png", "models/item/frostwing.obj", "textures/item/frostwing.png"},
+            {"sky_", "models/item/zephyr_edge_3d.json", "models/item/meridian_spike_3d.json", "models/item/twin_sky_blade_3d.json",
+                    "textures/item/zephyr_edge.png", "textures/item/meridian_spike.png", "textures/item/twin_sky_blade.png"},
+            {"story4_", "textures/entity/story_ilsa.png", "textures/entity/story_ilsa_light.png", "textures/entity/story_corvin.png"},
             {"pose_", "models/item/demon_katana.obj", "models/item/demon_katana.json", "models/item/heartline_3d.json"},
             {"bd_", "textures/item/rivals.png", "models/item/demon_katana.obj", "models/item/demon_katana.json", "models/item/bound_wing.obj", "models/item/seraph_halo.obj"},
             {"ovd_", "textures/item/heartline.png", "textures/item/heartline_icon.png", "models/item/heartline.json", "models/item/heartline_3d.json"},
@@ -1283,6 +1322,48 @@ public final class UiShots {
         return Long.toHexString(h);
     }
 
+    // ------------------------------------------------------------------ running less when less is needed
+    /** Story chapters 4-6 and the Brand's looks are one chain: they run (or are skipped) together. */
+    private static final String[] STORY4 = {"story4_", "res_", "kin_", "story5_", "story6_"};
+    /** What a group of steps needs run before it (its setup): filtering or re-taking a group brings these along. */
+    private static final String[][] DEPS = {{"story2_", "story_"}, {"story3_", "story_"}, {"story4_", "story_"}, {"res_", "story_", "story4_"}, {"kin_", "story_", "story4_"},
+            {"story5_", "story_", "story4_"}, {"story6_", "story_", "story4_"}, {"rpt_", "rfx_"}};
+    private static final java.util.Set<String> FORCED = new java.util.HashSet<>();
+    private static boolean filtered;
+
+    /** -Disg.only=prefix,prefix (tools/ci/check.sh ui <prefixes>): only those pictures (and what they need), always re-taken. */
+    private static void only() {
+        String o = System.getProperty("isg.only", "").trim();
+        if (o.isEmpty()) return;
+        List<String> pre = new ArrayList<>();
+        for (String x : o.split(",")) if (!x.isBlank()) pre.add(x.trim());
+        for (String x : new ArrayList<>(pre)) for (String[] d : DEPS) if (x.startsWith(d[0]) || d[0].startsWith(x)) for (int i = 1; i < d.length; i++) if (!pre.contains(d[i])) pre.add(d[i]);
+        steps.removeIf(s -> !s.name().equals("setup") && pre.stream().noneMatch(x -> s.name().startsWith(x)));
+        for (Step s : steps) FORCED.add(s.name());
+        filtered = true;
+        report.add("filter | NOTE | only " + String.join(", ", pre) + " (" + steps.size() + " steps)");
+    }
+
+    /** A group re-taken brings its setup groups along (so a later chapter never runs without the one that sets it up). */
+    private static void decide() {
+        java.util.Set<String> running = new java.util.HashSet<>();
+        for (Step s : steps) if (!unchangedRaw(s.name())) for (String[] d : DEPS) if (s.name().startsWith(d[0])) running.add(d[0]);
+        for (String[] chain : new String[][]{STORY4}) for (Step s : steps) for (String c : chain) if (s.name().startsWith(c) && !unchangedRaw(s.name())) running.addAll(java.util.List.of(chain));
+        java.util.Set<String> need = new java.util.HashSet<>();
+        for (String[] d : DEPS) if (running.contains(d[0])) for (int i = 1; i < d.length; i++) need.add(d[i]);
+        need.addAll(running);
+        for (Step s : steps) for (String n : need) if (s.name().startsWith(n)) FORCED.add(s.name());
+    }
+
+    private static boolean unchangedRaw(String name) {
+        Class<?>[] roots = rootsFor(name);
+        if (roots == null) return false;
+        return cache().unchanged(name, com.ironspellgrimoire.server.test.ClassKey.of(name + "|" + HARNESS + "|" + assetsKey(name), roots));
+    }
+
+    /** Skipped this time: unchanged since it passed, and not needed by anything that runs. */
+    private static boolean skip(String name) { return !FORCED.contains(name) && unchangedRaw(name); }
+
     /** A share of the pictures for this job ("i/n", -Disg.shard: the CI splits them over parallel jobs). Everything up to
      *  the first book's pictures goes together (it sets things up for what follows); after that each group of pictures
      *  (the steps sharing a name before the first "_") goes whole to one job. Groups are shared by how much of them will
@@ -1305,9 +1386,7 @@ public final class UiShots {
         }
         long[] cost = new long[groups.size()];
         for (int i = 0; i < groups.size(); i++) for (Step s : groups.get(i)) {
-            Class<?>[] roots = rootsFor(s.name());
-            String key = roots == null ? null : com.ironspellgrimoire.server.ClassKey.of(s.name() + "|" + HARNESS + "|" + assetsKey(s.name()), roots);
-            cost[i] += key != null && cache().unchanged(s.name(), key) ? 1 : s.delay() + 30;   // (+ the pictures at each scale)
+            cost[i] += skip(s.name()) ? 1 : s.delay() + 30;   // (+ the pictures at each scale)
         }
         Integer[] order = new Integer[groups.size()];
         for (int i = 0; i < order.length; i++) order[i] = i;
@@ -1330,9 +1409,10 @@ public final class UiShots {
         Minecraft mc = Minecraft.getInstance();
         Path out = mc.gameDirectory.toPath().resolve("isg_uishots_report.txt");
         List<String> lines = new ArrayList<>();
-        long problems = report.stream().filter(l -> !l.contains("| SKIP |")).count();   // a skipped picture isn't a problem
+        long problems = report.stream().filter(l -> !l.contains("| SKIP |") && !l.contains("| NOTE |")).count();   // a skipped picture isn't a problem
         lines.add("Iron Spell Grimoire - automatic UI check: " + steps.size() + " steps, " + problems + " problem(s)");
         lines.addAll(report);
+        if (filtered) { java.util.Set<String> ran = new java.util.HashSet<>(); for (Step s : steps) ran.add(s.name()); cache().carry(ran); }
         cache().save();
         try { Files.write(out, lines, StandardCharsets.UTF_8); } catch (IOException ignored) {}
         mc.stop();
@@ -1345,7 +1425,7 @@ public final class UiShots {
         Minecraft mc = Minecraft.getInstance();
         ticks++;
         if (!TESTS && ticks > 20 * 60 * 15) { report.add("run | gave up after 15 minutes at step " + index); finish(); return; }
-        if (TESTS && ticks > 20 * 60 * 48 && phase < 6) { writeTests("CRASH | run | gave up after 48 minutes at test " + com.ironspellgrimoire.server.GameTests.progress()); return; }
+        if (TESTS && ticks > 20 * 60 * 48 && phase < 6) { writeTests("CRASH | run | gave up after 48 minutes at test " + com.ironspellgrimoire.server.test.GameTests.progress()); return; }
         if (phase == 0) {   // wait for the title screen (or the first-launch screens), then make the world
             if (mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
             if (!(mc.screen instanceof TitleScreen) && !mc.screen.getClass().getSimpleName().contains("Onboarding")) return;
@@ -1364,15 +1444,15 @@ public final class UiShots {
             }
             if (++wait < 100) return;
             wait = 0;
-            if (TESTS) { phase = 5; onServer(com.ironspellgrimoire.server.GameTests::start); return; }
-            phase = 2; plan(); shard();
+            if (TESTS) { phase = 5; onServer(com.ironspellgrimoire.server.test.GameTests::start); return; }
+            phase = 2; plan(); only(); decide(); shard();
             return;
         }
         if (phase == 5) {   // the game tests (server/GameTests) run on the server; wait for them
             var server = mc.getSingleplayerServer();
-            if (ticks % 400 == 0) System.out.println("[isg game tests] " + com.ironspellgrimoire.server.GameTests.progress());
-            if (server == null || !server.isRunning()) { writeTests("CRASH | run | the game's server stopped at test " + com.ironspellgrimoire.server.GameTests.progress() + " - see latest.log"); return; }
-            if (com.ironspellgrimoire.server.GameTests.done) writeTests(null);
+            if (ticks % 400 == 0) System.out.println("[isg game tests] " + com.ironspellgrimoire.server.test.GameTests.progress());
+            if (server == null || !server.isRunning()) { writeTests("CRASH | run | the game's server stopped at test " + com.ironspellgrimoire.server.test.GameTests.progress() + " - see latest.log"); return; }
+            if (com.ironspellgrimoire.server.test.GameTests.done) writeTests(null);
             return;
         }
         if (phase != 2) return;
@@ -1386,8 +1466,8 @@ public final class UiShots {
         Step s = steps.get(index);
         if (wait == 0) {
             Class<?>[] roots = rootsFor(s.name());   // passed before and nothing it shows has changed: keep the old pictures
-            stepKey = roots == null ? null : com.ironspellgrimoire.server.ClassKey.of(s.name() + "|" + HARNESS + "|" + assetsKey(s.name()), roots);
-            if (stepKey != null && cache().unchanged(s.name(), stepKey)) {
+            stepKey = roots == null ? null : com.ironspellgrimoire.server.test.ClassKey.of(s.name() + "|" + HARNESS + "|" + assetsKey(s.name()), roots);
+            if (stepKey != null && skip(s.name())) {
                 report.add(s.name() + " | SKIP | unchanged since it passed");
                 cache().passed(s.name(), stepKey);
                 index++;

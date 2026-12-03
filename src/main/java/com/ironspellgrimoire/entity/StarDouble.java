@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.StarDoubleAI;
+import com.ironspellgrimoire.server.boss.StarDoubleAI;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,7 +46,7 @@ public class StarDouble extends AddonBoss {
     @Override protected void onPhase(int phase) { StarDoubleAI.phase(this, phase); }
     @Override protected void onDying(int t) { StarDoubleAI.dying(this, t); }
     @Override protected void onHurt(DamageSource src, float amount) { StarDoubleAI.onHurt(this, src, amount); }
-    @Override public void remove(RemovalReason reason) { if (!level().isClientSide) com.ironspellgrimoire.server.Stars.clear(getUUID()); super.remove(reason); }
+    @Override public void remove(RemovalReason reason) { if (!level().isClientSide) com.ironspellgrimoire.server.stellar.Stars.clear(getUUID()); super.remove(reason); }
 
     @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.addAdditionalSaveData(t); if (owner() != null) t.putUUID("Owner", owner()); }
     @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag t) { super.readAdditionalSaveData(t); if (t.hasUUID("Owner")) setOwner(t.getUUID("Owner")); }

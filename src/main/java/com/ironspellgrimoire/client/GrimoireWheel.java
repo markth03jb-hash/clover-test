@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;

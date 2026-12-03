@@ -36,7 +36,7 @@ public final class RiftMarkerClient {
 
     public static final byte SHAPE = 112;
     private static final Map<Integer, Double> MARKED = new HashMap<>();   // entity id -> until
-    private record Laser(Vec3 c, double r, double speed, double until) {}
+    private record Laser(Vec3 c, double r, double speed, double until, int beams) {}
     private static final Map<Integer, Laser> LASERS = new HashMap<>();   // room key -> its lasers
 
     public static void spawn(FxPacket p) {
@@ -44,7 +44,7 @@ public final class RiftMarkerClient {
         if (mc.level == null) return;
         if ((int) p.h == 1) {
             if (p.life <= 0) LASERS.remove(p.id);
-            else LASERS.put(p.id, new Laser(p.c, p.r, p.a0, mc.level.getGameTime() + p.life));
+            else LASERS.put(p.id, new Laser(p.c, p.r, p.a0, mc.level.getGameTime() + p.life, p.a1 >= 2 ? (int) p.a1 : 2));
             return;
         }
         if (p.life <= 0) MARKED.remove(p.id);
@@ -75,8 +75,8 @@ public final class RiftMarkerClient {
             bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             for (Laser l : LASERS.values()) {
                 double ang = t * l.speed();
-                for (int b = 0; b < 2; b++) {
-                    double a = ang + b * Math.PI / 2;
+                for (int b = 0; b < l.beams(); b++) {   // 2, one more for each extra party member (server/rift/Rifts.beams)
+                    double a = ang + b * Math.PI / l.beams();
                     Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(l.r());
                     Vec3 p0 = l.c().subtract(d).subtract(cam), p1 = l.c().add(d).subtract(cam);
                     float flick = 0.85F + 0.15F * (float) Math.sin(t * 1.7 + b);

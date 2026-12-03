@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.FxPacket;
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;

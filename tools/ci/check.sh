@@ -1,14 +1,20 @@
 #!/bin/bash
 # One push, everything at once: the build, the game tests and the UI screenshots start together on GitHub and run in
-# parallel (the build's compile errors show first). Usage: tools/ci/check.sh [full|ui|nocache]
+# parallel (the build's compile errors show first). Usage: tools/ci/check.sh [full|ui|nocache] [prefixes]
 #   Reports land in $ISG_OUT (default /tmp/isg-ci): tests/isg_gametests_report.txt, ui/isg_uishots_report.txt, ui/isg_*_x2.png
 #   full - build + game tests + screenshots (default)
 #   ui   - build + screenshots only: for changes that are only visuals (skips the ~10 min of game tests)
+#   ui sword_,stl_ - only the screenshot steps starting with those prefixes (plus the steps they need set up), one job,
+#          always re-taken; the other pictures stay as they were. Use this for a few things; the full set before a release.
+#   Unchanged screenshot steps (their classes and assets fingerprinted, client/UiShots.rootsFor/ASSETS) are skipped
+#   and keep their old pictures, like the game tests.
 MODE=${1:-full}
+ONLY=${2:-}
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 S=${ISG_OUT:-/tmp/isg-ci}   # where the reports and screenshots land (tests/, ui/)
 git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm wip
 TAG="[ui]"; [ "$MODE" = full ] && TAG="[test] [ui]"; [ "$MODE" = nocache ] && TAG="[test] [ui] [full]"
+[ -n "$ONLY" ] && TAG="${TAG/\[ui\]/}"   # a filtered UI run is started by hand below (with the filter), not by the push
 git checkout -q smoketest && git rm -r -q -f src tools 2>/dev/null; git checkout main -- src tools build.gradle gradle.properties .github && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q --allow-empty -m "smoke $TAG"
 SHA=$(git rev-parse HEAD); git push -q -f origin smoketest; git checkout -q main
 echo "pushed $SHA ($MODE)"
@@ -21,6 +27,10 @@ find_run() {   # workflow name -> run id for this push (dispatching it if the pu
   done
 }
 B=$(find_run "Build jar" build.yml)
+if [ -n "$ONLY" ]; then
+  gh workflow run ui.yml --ref smoketest -f only="$ONLY" >/dev/null && echo "ui filtered to: $ONLY"
+  sleep 8
+fi
 U=$(find_run "UI screenshots" ui.yml)
 [ "$MODE" = full -o "$MODE" = nocache ] && T=$(find_run "Game tests" tests.yml)
 echo "build $B  ui $U  tests ${T:-skipped}"

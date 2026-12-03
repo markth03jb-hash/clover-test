@@ -90,7 +90,7 @@ public final class RivalClient {
     }
 
     /** The automatic screenshot run (UiShots) shows a sample offer. */
-    public static void sample() { offer(new RivalPackets.Offer(2, "Mana Loan", com.ironspellgrimoire.server.MiraAI.TERMS[2], 8)); }
+    public static void sample() { offer(new RivalPackets.Offer(2, "Mana Loan", com.ironspellgrimoire.server.boss.MiraAI.TERMS[2], 8)); }
 
     /** The keys' registration (on the mod bus). */
     @Mod.EventBusSubscriber(modid = "iron_spell_grimoire", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)

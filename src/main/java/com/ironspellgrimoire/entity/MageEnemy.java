@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.AstaFx;
-import com.ironspellgrimoire.server.Fx;
-import com.ironspellgrimoire.server.FxSend;
+import com.ironspellgrimoire.server.grimoire.AstaFx;
+import com.ironspellgrimoire.server.fx.Fx;
+import com.ironspellgrimoire.server.fx.FxSend;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;

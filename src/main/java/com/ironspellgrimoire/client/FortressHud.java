@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.FortressFx;
+import com.ironspellgrimoire.server.world.FortressFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,7 +25,7 @@ public final class FortressHud {
     static String extra() {
         if (FortressClient.breachLeft() > 0) return "BREACH - " + FortressClient.breachSide() + " wall";
         int o = FortressClient.order();
-        if (o > 0 && o < com.ironspellgrimoire.server.FortressSiege.ORDER.length && FortressClient.defendersOut() > 0) return "Order: " + com.ironspellgrimoire.server.FortressSiege.ORDER[o];
+        if (o > 0 && o < com.ironspellgrimoire.server.world.FortressSiege.ORDER.length && FortressClient.defendersOut() > 0) return "Order: " + com.ironspellgrimoire.server.world.FortressSiege.ORDER[o];
         return null;
     }
 

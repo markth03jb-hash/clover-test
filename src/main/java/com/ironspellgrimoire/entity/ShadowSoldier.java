@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.ShadowArmy;
-import com.ironspellgrimoire.server.ShadowFx;
+import com.ironspellgrimoire.server.grimoire.ShadowArmy;
+import com.ironspellgrimoire.server.grimoire.ShadowFx;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -211,7 +211,7 @@ public class ShadowSoldier extends PathfinderMob {
         if (o == null) return false;
         if (e.getUUID().equals(o)) return true;
         Player m = owner();
-        if (m != null && !level().isClientSide && com.ironspellgrimoire.server.GrimoireParty.allies(m, e)) return true;   // its master's party
+        if (m != null && !level().isClientSide && com.ironspellgrimoire.server.core.GrimoireParty.allies(m, e)) return true;   // its master's party
         return e instanceof ShadowSoldier s && o.equals(s.ownerUUID());
     }
 

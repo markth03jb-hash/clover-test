@@ -34,7 +34,7 @@ public final class FortressPackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.FortressFx.handle(sp, p.action, p.arg);
+                if (sp != null) com.ironspellgrimoire.server.world.FortressFx.handle(sp, p.action, p.arg);
             });
             ctx.get().setPacketHandled(true);
         }

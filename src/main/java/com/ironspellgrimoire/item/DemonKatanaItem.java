@@ -28,7 +28,7 @@ public class DemonKatanaItem extends SwordItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
         if (level.isClientSide) return;
-        if (entity instanceof net.minecraft.server.level.ServerPlayer p && com.ironspellgrimoire.server.BoundFx.takenOver(p)) return;   // the demon holds on
+        if (entity instanceof net.minecraft.server.level.ServerPlayer p && com.ironspellgrimoire.server.grimoire.BoundFx.takenOver(p)) return;   // the demon holds on
         if (!selected || !(entity instanceof Player p) || p.getMainHandItem() != stack) stack.setCount(0);
     }
 

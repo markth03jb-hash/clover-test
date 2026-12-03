@@ -27,7 +27,7 @@ public class ArcaneAnimations {
     /** Above Iron's cast layer, so a mid-move pose replaces the cast pose while it plays. */
     private static final int PRIORITY = 2000;
 
-    /** Index -> animation id. Must match {@code com.ironspellgrimoire.server.AnimSend}. */
+    /** Index -> animation id. Must match {@code com.ironspellgrimoire.server.fx.AnimSend}. */
     private static final ResourceLocation[] POSES = {
             ResourceLocation.fromNamespaceAndPath("iron_spell_grimoire", "twin_whirlwind"),
             ResourceLocation.fromNamespaceAndPath("iron_spell_grimoire", "asta_cross_cut"),

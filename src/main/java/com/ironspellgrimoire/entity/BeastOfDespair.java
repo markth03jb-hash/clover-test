@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.BeastAI;
+import com.ironspellgrimoire.server.boss.BeastAI;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -131,7 +131,7 @@ public class BeastOfDespair extends Monster implements software.bernie.geckolib.
         if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(src, amount);
         if (transforming() > 0 || this.isDeadOrDying()) return false;
         float max = this.getMaxHealth();
-        boolean ult = com.ironspellgrimoire.server.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
+        boolean ult = com.ironspellgrimoire.server.progression.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
         if (!ult) amount = Math.min(amount, max * 0.15f);
         if (armored() > 0) amount *= 0.3f;                              // Rhinoceros Armor
         amount *= BeastAI.damageTaken(this);                             // more while he lies broken

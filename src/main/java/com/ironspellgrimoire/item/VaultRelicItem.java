@@ -26,7 +26,7 @@ public class VaultRelicItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack s = player.getItemInHand(hand);
-        if (!level.isClientSide() && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.VaultRelics.setIn(sp, s, id);
+        if (!level.isClientSide() && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.grimoire.VaultRelics.setIn(sp, s, id);
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide());
     }
 

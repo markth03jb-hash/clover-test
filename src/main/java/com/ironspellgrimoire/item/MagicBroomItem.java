@@ -28,8 +28,8 @@ public class MagicBroomItem extends Item {
         ItemStack s = p.getItemInHand(hand);
         if (p.isPassenger()) return InteractionResultHolder.pass(s);
         if (!level.isClientSide) {
-            if (com.ironspellgrimoire.server.BroomFlight.grounded(p)) {
-                p.displayClientMessage(Component.literal(com.ironspellgrimoire.server.BroomFlight.noFlyReason(p)).withStyle(ChatFormatting.GRAY), true);
+            if (com.ironspellgrimoire.server.core.BroomFlight.grounded(p)) {
+                p.displayClientMessage(Component.literal(com.ironspellgrimoire.server.core.BroomFlight.noFlyReason(p)).withStyle(ChatFormatting.GRAY), true);
                 return InteractionResultHolder.fail(s);
             }
             BroomEntity b = AddonEntities.BROOM.get().create(level);

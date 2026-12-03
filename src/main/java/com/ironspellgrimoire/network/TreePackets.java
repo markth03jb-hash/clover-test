@@ -17,7 +17,7 @@ public final class TreePackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.SkillTreeServer.act(sp, p.action, p.id);
+                if (sp != null) com.ironspellgrimoire.server.progression.SkillTreeServer.act(sp, p.action, p.id);
             });
             ctx.get().setPacketHandled(true);
         }

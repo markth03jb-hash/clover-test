@@ -60,7 +60,7 @@ public class FamiliarEntity extends Entity {
     @Override
     public InteractionResult interact(Player p, InteractionHand hand) {
         if (p.getId() != ownerId()) return InteractionResult.PASS;
-        if (!level().isClientSide && p instanceof net.minecraft.server.level.ServerPlayer sp && sp.isShiftKeyDown()) com.ironspellgrimoire.server.Familiars.sendHome(sp);
+        if (!level().isClientSide && p instanceof net.minecraft.server.level.ServerPlayer sp && sp.isShiftKeyDown()) com.ironspellgrimoire.server.world.Familiars.sendHome(sp);
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 

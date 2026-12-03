@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.entity.Rhya;
-import com.ironspellgrimoire.server.RhyaAI;
+import com.ironspellgrimoire.server.boss.RhyaAI;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;

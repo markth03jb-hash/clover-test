@@ -45,7 +45,7 @@ public final class AltarPackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.AltarMenu.act(sp, p.pos, p.action, p.arg);
+                if (sp != null) com.ironspellgrimoire.server.core.AltarMenu.act(sp, p.pos, p.action, p.arg);
             });
             ctx.get().setPacketHandled(true);
         }

@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.FxPacket;
-import com.ironspellgrimoire.server.Bounties;
-import com.ironspellgrimoire.server.Quests;
+import com.ironspellgrimoire.server.world.Bounties;
+import com.ironspellgrimoire.server.world.Quests;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

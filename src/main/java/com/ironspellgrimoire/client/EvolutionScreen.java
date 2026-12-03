@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.ParasiteFx;
+import com.ironspellgrimoire.server.grimoire.ParasiteFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -149,7 +149,7 @@ public class EvolutionScreen extends Screen {
     // ------------------------------------------------------------------ the Apex Mutation: one, for good, after the Sovereign rank
     private void apex(GuiGraphics g, int mx, int my, int x0, int top, int W, int bottom) {
         boolean ready = ParasiteClient.evoRank >= ParasiteFx.RANKS.length - 1, chosen = ParasiteClient.apex > 0;
-        g.drawCenteredString(font, chosen ? "Apex Mutation: " + com.ironspellgrimoire.server.ParasiteExtras.APEX[ParasiteClient.apex]
+        g.drawCenteredString(font, chosen ? "Apex Mutation: " + com.ironspellgrimoire.server.grimoire.ParasiteExtras.APEX[ParasiteClient.apex]
                 : ready ? "The strain has peaked - choose one Apex Mutation, for good" : "Reach the Sovereign rank (" + ParasiteFx.RANK_AT[ParasiteFx.RANK_AT.length - 1] + " biomass eaten) to choose", x0 + W / 2, top, chosen || ready ? 0xFFFF7080 : MUTED);
         int cw = (W - 12 - 6) / 3, chh = Math.min(110, bottom - top - 18);
         for (int k = 1; k <= 3; k++) {
@@ -157,8 +157,8 @@ public class EvolutionScreen extends Screen {
             boolean mine = ParasiteClient.apex == k, can = ready && !chosen, hv = can && over(mx, my, cx, cy, cw, chh);
             g.fill(cx, cy, cx + cw, cy + chh, mine ? 0xE0602028 : hv ? 0xD0501820 : 0xD0200C10);
             g.renderOutline(cx, cy, cw, chh, mine ? 0xFFFF5060 : can ? EDGE : EDGE_DIM);
-            g.drawCenteredString(font, com.ironspellgrimoire.server.ParasiteExtras.APEX[k], cx + cw / 2, cy + 5, mine || can ? 0xFFFF8090 : MUTED);
-            List<FormattedCharSequence> ls = font.split(Component.literal(com.ironspellgrimoire.server.ParasiteExtras.APEX_DESC[k]), cw - 10);
+            g.drawCenteredString(font, com.ironspellgrimoire.server.grimoire.ParasiteExtras.APEX[k], cx + cw / 2, cy + 5, mine || can ? 0xFFFF8090 : MUTED);
+            List<FormattedCharSequence> ls = font.split(Component.literal(com.ironspellgrimoire.server.grimoire.ParasiteExtras.APEX_DESC[k]), cw - 10);
             for (int i = 0; i < Math.min((chh - 20) / 10, ls.size()); i++) g.drawString(font, ls.get(i), cx + 5, cy + 18 + i * 10, mine ? TEXT : MUTED, false);
             if (can) { final int pick = k; hits.add(new Hit(cx, cy, cw, chh, () -> ParasiteClient.send(31, pick))); }
         }

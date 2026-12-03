@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.item;
 
-import com.ironspellgrimoire.server.Bounties;
+import com.ironspellgrimoire.server.world.Bounties;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;

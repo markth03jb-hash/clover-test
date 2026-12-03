@@ -31,9 +31,9 @@ public class StarCoreItem extends Item {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             int tier = sp.getRandom().nextInt(3) == 0 ? 3 : 2;
-            ItemStack core = com.ironspellgrimoire.server.BossRules.core(tier);
+            ItemStack core = com.ironspellgrimoire.server.boss.BossRules.core(tier);
             if (!sp.getInventory().add(core)) sp.drop(core, false);
-            com.ironspellgrimoire.server.Bounties.addStars(sp, 3);
+            com.ironspellgrimoire.server.world.Bounties.addStars(sp, 3);
             level.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1f, 1.4f);
             sp.displayClientMessage(Component.literal("The star cracks open: a tier " + (tier == 3 ? "III" : "II") + " Mana Core, and 3 merit stars.").withStyle(ChatFormatting.AQUA), true);
             if (!sp.isCreative()) s.shrink(1);

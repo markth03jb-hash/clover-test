@@ -32,7 +32,7 @@ public class ShadowKnifeItem extends SwordItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack st = p.getItemInHand(hand);
-        if (!level.isClientSide && p instanceof ServerPlayer sp && com.ironspellgrimoire.server.ShadowFx.phantomEdges(sp))
+        if (!level.isClientSide && p instanceof ServerPlayer sp && com.ironspellgrimoire.server.grimoire.ShadowFx.phantomEdges(sp))
             p.getCooldowns().addCooldown(this, COOLDOWN);
         return InteractionResultHolder.sidedSuccess(st, level.isClientSide);
     }

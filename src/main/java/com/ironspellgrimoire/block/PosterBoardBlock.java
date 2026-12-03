@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.block;
 
 import com.ironspellgrimoire.registry.AddonBlocks;
-import com.ironspellgrimoire.server.Bounties;
+import com.ironspellgrimoire.server.world.Bounties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +90,7 @@ public class PosterBoardBlock extends HorizontalDirectionalBlock {
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.Boards.open(sp, com.ironspellgrimoire.server.Boards.BOUNTY, pos);
+        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.world.Boards.open(sp, com.ironspellgrimoire.server.world.Boards.BOUNTY, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

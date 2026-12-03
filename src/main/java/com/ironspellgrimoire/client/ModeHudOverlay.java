@@ -49,14 +49,14 @@ public final class ModeHudOverlay {
         ACTIVE.values().removeIf(f -> now >= f[1]);
         // the equipped grimoire's mastery: level 5 books get gold-trimmed timers; XP gains pop up a bar below them
         net.minecraft.world.item.ItemStack book = io.redspace.ironsspellbooks.api.util.Utils.getPlayerSpellbookStack(mc.player);
-        com.ironspellgrimoire.server.GrimoireMastery.Book mb = book == null ? null : com.ironspellgrimoire.server.GrimoireMastery.bookOf(book);
+        com.ironspellgrimoire.server.progression.GrimoireMastery.Book mb = book == null ? null : com.ironspellgrimoire.server.progression.GrimoireMastery.bookOf(book);
         boolean mastery = mb != null && MasteryClient.enabled();
-        int mxp = mastery ? com.ironspellgrimoire.server.GrimoireMastery.xp(book) : -1;
+        int mxp = mastery ? com.ironspellgrimoire.server.progression.GrimoireMastery.xp(book) : -1;
         if (mxp != lastXp) {
             if (lastXp >= 0 && mxp > lastXp && mb == lastBook) xpShownUntil = now + 100;
             lastXp = mxp; lastBook = mb;
         }
-        boolean gold = mastery && com.ironspellgrimoire.server.GrimoireMastery.levelFor(mxp, com.ironspellgrimoire.server.GrimoireMastery.cap(book)) >= com.ironspellgrimoire.server.GrimoireMastery.MAX_LEVEL;
+        boolean gold = mastery && com.ironspellgrimoire.server.progression.GrimoireMastery.levelFor(mxp, com.ironspellgrimoire.server.progression.GrimoireMastery.cap(book)) >= com.ironspellgrimoire.server.progression.GrimoireMastery.MAX_LEVEL;
         boolean showXp = mastery && now < xpShownUntil;
         if (ACTIVE.isEmpty() && !showXp) return;
         GuiGraphics g = e.getGuiGraphics();
@@ -105,9 +105,9 @@ public final class ModeHudOverlay {
             y += 26;
         }
         if (showXp) {   // mastery XP popup: level and progress to the next one
-            int cap = com.ironspellgrimoire.server.GrimoireMastery.cap(book);
-            int lvl = com.ironspellgrimoire.server.GrimoireMastery.levelFor(mxp, cap);
-            int[] th = com.ironspellgrimoire.server.GrimoireMastery.THRESHOLDS;
+            int cap = com.ironspellgrimoire.server.progression.GrimoireMastery.cap(book);
+            int lvl = com.ironspellgrimoire.server.progression.GrimoireMastery.levelFor(mxp, cap);
+            int[] th = com.ironspellgrimoire.server.progression.GrimoireMastery.THRESHOLDS;
             boolean max = lvl >= cap;
             float frac = max ? 1f : (mxp - th[lvl]) / (float) Math.max(1, th[lvl + 1] - th[lvl]);
             Component label = Component.translatable("ui.iron_spell_grimoire.mastery.hud", lvl);

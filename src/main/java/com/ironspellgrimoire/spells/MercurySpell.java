@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * One spell of the Mercury Grimoire (Nozel Silva's Mercury Magic). They cost mana, belong to the Evocation school
  * (like the Steel Grimoire's metal magic), and can only be cast from the Mercury Grimoire.
- * The effect itself is a method in {@link com.ironspellgrimoire.server.MercuryFx}.
+ * The effect itself is a method in {@link com.ironspellgrimoire.server.grimoire.MercuryFx}.
  */
 public class MercurySpell extends AbstractSpell {
     @FunctionalInterface
@@ -87,7 +87,7 @@ public class MercurySpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

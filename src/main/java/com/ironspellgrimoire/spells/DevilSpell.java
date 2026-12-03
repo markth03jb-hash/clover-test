@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.spells;
 
-import com.ironspellgrimoire.server.AstaFx;
+import com.ironspellgrimoire.server.grimoire.AstaFx;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.CastResult;
 import io.redspace.ironsspellbooks.api.spells.CastSource;

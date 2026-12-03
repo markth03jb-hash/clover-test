@@ -2,7 +2,7 @@ package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.item.HungerBladeItem;
 import com.ironspellgrimoire.registry.AddonEntities;
-import com.ironspellgrimoire.server.HungerFx;
+import com.ironspellgrimoire.server.grimoire.HungerFx;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;

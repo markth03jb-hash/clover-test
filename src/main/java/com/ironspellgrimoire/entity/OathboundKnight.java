@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.ShadowFx;
-import com.ironspellgrimoire.server.TimedModifiers;
+import com.ironspellgrimoire.server.grimoire.ShadowFx;
+import com.ironspellgrimoire.server.core.TimedModifiers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;

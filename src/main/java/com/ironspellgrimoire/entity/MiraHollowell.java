@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.MiraAI;
-import com.ironspellgrimoire.server.Rivals;
+import com.ironspellgrimoire.server.boss.MiraAI;
+import com.ironspellgrimoire.server.world.Rivals;
 import java.util.List;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.BossEvent;

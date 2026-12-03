@@ -467,8 +467,8 @@ public class GrimoireFloatRenderer {
             if (!timeBook) renderOpen(mc, ps, buf, book, p.getId(), light);
             float cast = castCycle(p.getId(), time);
             float cyc = k > 0.8F ? (cast >= 0.0F ? cast : (float)((mc.level.getGameTime() + (long)p.getId() * 13L) % 50L) + pt) : -1.0F;
-            boolean mastered = MasteryClient.enabled() && com.ironspellgrimoire.server.GrimoireMastery.bookOf(book) != null
-                  && com.ironspellgrimoire.server.GrimoireMastery.level(book) >= com.ironspellgrimoire.server.GrimoireMastery.MAX_LEVEL;
+            boolean mastered = MasteryClient.enabled() && com.ironspellgrimoire.server.progression.GrimoireMastery.bookOf(book) != null
+                  && com.ironspellgrimoire.server.progression.GrimoireMastery.level(book) >= com.ironspellgrimoire.server.progression.GrimoireMastery.MAX_LEVEL;
             if (book.is(AddonItemRegistry.HELLFIRE_GRIMOIRE.get()) && java.util.concurrent.ThreadLocalRandom.current().nextFloat() < 0.25F) {
                // crimson flames licking up off the open pages
                java.util.concurrent.ThreadLocalRandom fr = java.util.concurrent.ThreadLocalRandom.current();
@@ -477,13 +477,13 @@ public class GrimoireFloatRenderer {
             }
             if (timeBook) TimeFxClient.bookFan(bookPos, k, (fp ? FP_SCALE : OPEN_SCALE) / OPEN_SCALE, cast);   // steady: no overshoot pop, no idle page riffle   // Julius: covers folded back to back, pages fanned in a full circle
             else {
-               boolean awake = com.ironspellgrimoire.server.Awakening.awakened(book);
+               boolean awake = com.ironspellgrimoire.server.progression.Awakening.awakened(book);
                FxRenderer.queueBook(bookPos, yawS - turn, tilt, s, k * (awake ? 2.0F : mastered ? 1.5F : 1.0F), cyc, 0.46F, 0.375F, 22.5F, au[0], au[1], light);
                if (awake) {   // an awakened grimoire: a second, wider aura that breathes
                   float breath = 0.6F + 0.4F * Mth.sin((float) time * 0.12F);
                   FxRenderer.queueBook(bookPos, yawS - turn, tilt, s * 1.35F, k * breath, cyc, 0.46F, 0.375F, 22.5F, au[0], au[1], light);
                }
-               if (com.ironspellgrimoire.server.Ascension.ascended(book)) {   // ascended: crowned with a third aura, in gold
+               if (com.ironspellgrimoire.server.progression.Ascension.ascended(book)) {   // ascended: crowned with a third aura, in gold
                   float breath = 0.7F + 0.3F * Mth.sin((float) time * 0.09F + 1.5F);
                   FxRenderer.queueBook(bookPos, yawS - turn, tilt, s * 1.7F, k * breath, cyc, 0.46F, 0.375F, 22.5F, 8, au[1], light);
                }

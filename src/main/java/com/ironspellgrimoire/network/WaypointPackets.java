@@ -46,7 +46,7 @@ public final class WaypointPackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.Waypoints.handle(sp, p.action, p.index, p.name);
+                if (sp != null) com.ironspellgrimoire.server.world.Waypoints.handle(sp, p.action, p.index, p.name);
             });
             ctx.get().setPacketHandled(true);
         }

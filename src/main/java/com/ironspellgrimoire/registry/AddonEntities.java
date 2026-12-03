@@ -246,4 +246,8 @@ public final class AddonEntities {
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.Militia>of(com.ironspellgrimoire.entity.Militia::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(8).build("ashwick_militia"));
     public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.MotherBelow>> MOTHER_BELOW = ENTITIES.register("mother_below",
             () -> EntityType.Builder.<com.ironspellgrimoire.entity.MotherBelow>of(com.ironspellgrimoire.entity.MotherBelow::new, MobCategory.MONSTER).sized(1.3F, 3.8F).fireImmune().clientTrackingRange(12).build("mother_below"));
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.StarlessMaw>> STARLESS_MAW = ENTITIES.register("starless_maw",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.StarlessMaw>of(com.ironspellgrimoire.entity.StarlessMaw::new, MobCategory.MONSTER).sized(5.0F, 5.0F).fireImmune().clientTrackingRange(14).build("starless_maw"));
+    public static final RegistryObject<EntityType<com.ironspellgrimoire.entity.Reacher>> REACHER = ENTITIES.register("reacher",
+            () -> EntityType.Builder.<com.ironspellgrimoire.entity.Reacher>of(com.ironspellgrimoire.entity.Reacher::new, MobCategory.MONSTER).sized(0.8F, 3.0F).fireImmune().clientTrackingRange(10).build("reacher"));
 }

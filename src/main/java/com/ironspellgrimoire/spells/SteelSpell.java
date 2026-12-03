@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * One spell of the Steel Grimoire (Klaus Lunettes' Steel Magic). Costs mana, belongs to Iron's Evocation school
  * (creation magic), and can only be cast from the Steel Grimoire. The effect itself is a method in
- * {@link com.ironspellgrimoire.server.SteelFx}.
+ * {@link com.ironspellgrimoire.server.grimoire.SteelFx}.
  */
 public class SteelSpell extends AbstractSpell {
     @FunctionalInterface
@@ -96,7 +96,7 @@ public class SteelSpell extends AbstractSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
+        if (!level.isClientSide && caster instanceof ServerPlayer sp) { com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation()); effect.perform(sp, getSpellPower(spellLevel, caster)); }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 }

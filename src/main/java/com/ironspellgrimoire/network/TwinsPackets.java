@@ -47,7 +47,7 @@ public final class TwinsPackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.TwinsFx.handle(sp, p.action, p.arg);
+                if (sp != null) com.ironspellgrimoire.server.grimoire.TwinsFx.handle(sp, p.action, p.arg);
             });
             ctx.get().setPacketHandled(true);
         }

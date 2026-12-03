@@ -43,7 +43,7 @@ public final class StoryPackets {
         public static Act decode(FriendlyByteBuf b) { CompoundTag t = b.readNbt(); return new Act(t == null ? new CompoundTag() : t); }
         public static void handle(Act m, Supplier<NetworkEvent.Context> ctx) {
             var p = ctx.get().getSender();
-            ctx.get().enqueueWork(() -> { if (p != null) com.ironspellgrimoire.server.Story.act(p, m.data); });
+            ctx.get().enqueueWork(() -> { if (p != null) com.ironspellgrimoire.server.story.Story.act(p, m.data); });
             ctx.get().setPacketHandled(true);
         }
     }

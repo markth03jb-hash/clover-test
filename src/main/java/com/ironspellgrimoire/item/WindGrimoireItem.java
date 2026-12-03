@@ -46,9 +46,9 @@ public class WindGrimoireItem extends SimpleAttributeSpellBook {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tip, flag);
         GrimoireTooltip.add(tip, "wind_grimoire", ChatFormatting.GREEN);
-        if (com.ironspellgrimoire.server.StellarSide.open(stack))
-            tip.add(Component.literal(com.ironspellgrimoire.server.StellarSide.stellar(stack) ? "Stellar side up - tap G to turn it to the Gale" : "Gale side up - tap G to turn it to the Stellar Half").withStyle(ChatFormatting.GOLD));
-        else if (stack.getTag() != null && stack.getTag().getBoolean(com.ironspellgrimoire.server.StellarSide.HINT))
+        if (com.ironspellgrimoire.server.stellar.StellarSide.open(stack))
+            tip.add(Component.literal(com.ironspellgrimoire.server.stellar.StellarSide.stellar(stack) ? "Stellar side up - tap G to turn it to the Gale" : "Gale side up - tap G to turn it to the Stellar Half").withStyle(ChatFormatting.GOLD));
+        else if (stack.getTag() != null && stack.getTag().getBoolean(com.ironspellgrimoire.server.stellar.StellarSide.HINT))
             tip.add(Component.literal("Sealed pages lie behind its back cover - tap G twice to follow them.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
     }
 

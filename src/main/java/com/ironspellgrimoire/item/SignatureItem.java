@@ -54,7 +54,7 @@ public class SignatureItem extends Item implements ICurioItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack s = player.getItemInHand(hand);
         if (charm) return InteractionResultHolder.pass(s);
-        if (!level.isClientSide && player instanceof ServerPlayer sp && com.ironspellgrimoire.server.BossRelics.inscribe(sp, s, this)) {
+        if (!level.isClientSide && player instanceof ServerPlayer sp && com.ironspellgrimoire.server.boss.BossRelics.inscribe(sp, s, this)) {
             if (!sp.isCreative()) s.shrink(1);
             return InteractionResultHolder.consume(s);
         }

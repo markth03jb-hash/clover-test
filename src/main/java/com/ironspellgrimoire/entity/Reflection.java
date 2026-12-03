@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.ReflectionAI;
+import com.ironspellgrimoire.server.boss.ReflectionAI;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

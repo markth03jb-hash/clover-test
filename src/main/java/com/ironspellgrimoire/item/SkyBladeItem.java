@@ -51,7 +51,7 @@ public class SkyBladeItem extends SwordItem {
     @Override
     public void releaseUsing(ItemStack st, Level level, LivingEntity e, int left) {
         if (level.isClientSide || !(e instanceof net.minecraft.server.level.ServerPlayer p)) return;
-        if (getUseDuration(st) - left >= com.ironspellgrimoire.server.SkyBlades.SPEAR_CHARGE) com.ironspellgrimoire.server.SkyBlades.spear(p);
+        if (getUseDuration(st) - left >= com.ironspellgrimoire.server.grimoire.SkyBlades.SPEAR_CHARGE) com.ironspellgrimoire.server.grimoire.SkyBlades.spear(p);
     }
 
     @Override public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) { entity.discard(); return true; }

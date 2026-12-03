@@ -192,7 +192,7 @@ public final class Cutscene {
     @SubscribeEvent
     public static void onFovModifier(net.minecraftforge.client.event.ComputeFovModifierEvent e) {
         var att = e.getPlayer().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        if (att != null && att.getModifier(com.ironspellgrimoire.server.TimedModifiers.HORIZON_CHARGE) != null) e.setNewFovModifier(1.0F);
+        if (att != null && att.getModifier(com.ironspellgrimoire.server.core.TimedModifiers.HORIZON_CHARGE) != null) e.setNewFovModifier(1.0F);
     }
 
     @SubscribeEvent

@@ -2,7 +2,7 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.AddonNetwork;
 import com.ironspellgrimoire.network.HungerPackets;
-import com.ironspellgrimoire.server.HungerFx;
+import com.ironspellgrimoire.server.grimoire.HungerFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;

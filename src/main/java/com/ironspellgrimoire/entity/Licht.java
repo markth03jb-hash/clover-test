@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.LichtAI;
+import com.ironspellgrimoire.server.boss.LichtAI;
 import java.util.List;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.BossEvent;

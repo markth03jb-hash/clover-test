@@ -108,7 +108,7 @@ public final class StoryClient {
 
     static String brandLine() {
         int b = state.getInt("brand");
-        String name = "Brand " + new String[]{"0", "I", "II", "III", "IV"}[Math.min(4, b)];
+        String name = "Brand " + new String[]{"0", "I", "II", "III", "IV", "V"}[Math.min(5, b)];
         int on = left("brandOn"), cd = left("brandCd");
         String key = BRAND.getTranslatedKeyMessage().getString();
         return on > 0 ? name + ": burning " + (on + 19) / 20 + " s" : cd > 0 ? name + ": " + (cd + 19) / 20 + " s" : name + ": ready [" + key + "]";
@@ -160,7 +160,7 @@ public final class StoryClient {
             }
             if (open.isEmpty()) for (String line : wrap(f, state.getString("chTitle"), w - 14)) { g.drawString(f, line, x + 8, ty, 0xFFE8D8C8, false); ty += 10; }
             if (arrow) {
-                String d = (int) Math.sqrt(dx * dx + dz * dz) + " m " + com.ironspellgrimoire.server.Bounties.direction(dx, dz);
+                String d = (int) Math.sqrt(dx * dx + dz * dz) + " m " + com.ironspellgrimoire.server.world.Bounties.direction(dx, dz);
                 g.drawString(f, d, x + 22, ty + 1, 0xFFFFFFFF, false);
                 float rel = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
                 g.pose().pushPose();

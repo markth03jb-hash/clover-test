@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.FallingStars;
+import com.ironspellgrimoire.server.world.FallingStars;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

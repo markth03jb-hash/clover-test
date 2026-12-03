@@ -59,12 +59,12 @@ public class ParasiteWheel extends Screen {
     private String[] names() {
         if (kind == 4) {   // the quick ring: the four pinned forms
             String[] n = new String[4];
-            for (int i = 0; i < 4; i++) { int f = ParasiteClient.pins[i]; n[i] = f > 0 ? com.ironspellgrimoire.server.ParasiteFx.FORMS[f] : "Empty"; }
+            for (int i = 0; i < 4; i++) { int f = ParasiteClient.pins[i]; n[i] = f > 0 ? com.ironspellgrimoire.server.grimoire.ParasiteFx.FORMS[f] : "Empty"; }
             return n;
         }
         if (kind == 3) {   // the Hunger Blade: the four swords you carry
             String[] n = new String[4];
-            for (int i = 0; i < 4; i++) { int f = HungerClient.load[i]; n[i] = HungerClient.has(f) ? com.ironspellgrimoire.server.HungerFx.NAMES[f] : "Empty"; }
+            for (int i = 0; i < 4; i++) { int f = HungerClient.load[i]; n[i] = HungerClient.has(f) ? com.ironspellgrimoire.server.grimoire.HungerFx.NAMES[f] : "Empty"; }
             return n;
         }
         return kind == 1 ? P_NAMES : S_NAMES;
@@ -201,13 +201,13 @@ public class ParasiteWheel extends Screen {
         }
         // the middle and the line under the wheel
         if (kind == 3) {   // the blade's mood in the middle; the pointed-at sword under the wheel
-            int md = com.ironspellgrimoire.server.HungerFx.mood(HungerClient.hunger);
+            int md = com.ironspellgrimoire.server.grimoire.HungerFx.mood(HungerClient.hunger);
             g.drawCenteredString(font, Math.round(HungerClient.hunger) + "", cx, cy - 8, 0xFFFF7080);
             g.drawCenteredString(font, HungerClient.MOODS[md], cx, cy + 2, HungerClient.MOOD_COL[md]);
             if (hover >= 0) {
                 int f = HungerClient.load[hover], y = cy + (int) (r1 + 14);
-                g.drawCenteredString(font, HungerClient.has(f) ? com.ironspellgrimoire.server.HungerFx.NAMES[f] : "Empty slot", cx, y, 0xFFFFFFFF);
-                g.drawCenteredString(font, HungerClient.has(f) ? com.ironspellgrimoire.server.HungerFx.PASSIVE[f] : "Carry a sword here from The Blade page.", cx, y + 11, 0xFFC8B8B8);
+                g.drawCenteredString(font, HungerClient.has(f) ? com.ironspellgrimoire.server.grimoire.HungerFx.NAMES[f] : "Empty slot", cx, y, 0xFFFFFFFF);
+                g.drawCenteredString(font, HungerClient.has(f) ? com.ironspellgrimoire.server.grimoire.HungerFx.PASSIVE[f] : "Carry a sword here from The Blade page.", cx, y + 11, 0xFFC8B8B8);
             }
             return;
         }

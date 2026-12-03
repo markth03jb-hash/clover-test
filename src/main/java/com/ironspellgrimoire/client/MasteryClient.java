@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -37,18 +37,18 @@ public final class MasteryClient {
         int xp = GrimoireMastery.xp(stack), cap = GrimoireMastery.cap(stack), lvl = GrimoireMastery.levelFor(xp, cap);
         int[] th = GrimoireMastery.THRESHOLDS;
         boolean max = lvl >= cap;
-        if (com.ironspellgrimoire.server.Ascension.ascended(stack)) tip.add(Component.literal("\u2727 Ascended Grimoire - every spell +15%").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        if (com.ironspellgrimoire.server.progression.Ascension.ascended(stack)) tip.add(Component.literal("\u2727 Ascended Grimoire - every spell +15%").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         if (stack.hasTag()) {   // what's bound into it at the altar
             var ups = stack.getTag().getCompound("Upgrades");
-            for (var k : com.ironspellgrimoire.server.GrimoireUpgrades.KINDS) {
+            for (var k : com.ironspellgrimoire.server.progression.GrimoireUpgrades.KINDS) {
                 int n = ups.getInt(k.id());
                 if (n > 0) tip.add(Component.literal("\u271A " + k.name() + " " + n + "/" + k.max() + " - " + k.each()).withStyle(ChatFormatting.DARK_AQUA));
             }
         }
         if (stack.hasTag() && !stack.getTag().getCompound("Evolved").isEmpty())
             tip.add(Component.literal("\u2726 " + stack.getTag().getCompound("Evolved").size() + " evolved spell" + (stack.getTag().getCompound("Evolved").size() == 1 ? "" : "s")).withStyle(ChatFormatting.LIGHT_PURPLE));
-        if (com.ironspellgrimoire.server.Awakening.awakened(stack)) tip.add(Component.literal("\u2726 Awakened - " + Component.translatable("spell.iron_spell_grimoire." + com.ironspellgrimoire.server.Awakening.spellFor(stack)).getString()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
-        else if (com.ironspellgrimoire.server.Awakening.canAwaken(stack)) tip.add(Component.literal("\u2726 Ready to awaken - in a desperate fight against a boss").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        if (com.ironspellgrimoire.server.progression.Awakening.awakened(stack)) tip.add(Component.literal("\u2726 Awakened - " + Component.translatable("spell.iron_spell_grimoire." + com.ironspellgrimoire.server.progression.Awakening.spellFor(stack)).getString()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+        else if (com.ironspellgrimoire.server.progression.Awakening.canAwaken(stack)) tip.add(Component.literal("\u2726 Ready to awaken - in a desperate fight against a boss").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         if (GrimoireMastery.ascended(stack)) tip.add(Component.literal("\u2694 Magic Knight - passed the exam").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         for (String page : new String[]{"RiftInk2", "RiftInk3"}) if (stack.hasTag() && stack.getTag().getInt(page) > 0) {
             int ink2 = Math.min(com.ironspellgrimoire.item.RiftInkItem.COUNT - 1, stack.getTag().getInt(page) - 1);
@@ -62,7 +62,7 @@ public final class MasteryClient {
             if (stack.getTag().getBoolean("InkSlot3")) tip.add(Component.literal("\u2605 Three ink pages").withStyle(ChatFormatting.YELLOW));
             else if (stack.getTag().getBoolean("InkSlot2")) tip.add(Component.literal("\u2605 Two ink pages").withStyle(ChatFormatting.YELLOW));
             int sg = stack.getTag().getInt("Sigil");
-            if (sg > 0 && sg <= com.ironspellgrimoire.server.StarForge.SIGIL_NAMES.length) tip.add(Component.literal("\u2605 Sigil of " + com.ironspellgrimoire.server.StarForge.SIGIL_NAMES[sg - 1] + ": " + com.ironspellgrimoire.server.StarForge.SIGIL_EFFECTS[sg - 1]).withStyle(ChatFormatting.YELLOW));
+            if (sg > 0 && sg <= com.ironspellgrimoire.server.progression.StarForge.SIGIL_NAMES.length) tip.add(Component.literal("\u2605 Sigil of " + com.ironspellgrimoire.server.progression.StarForge.SIGIL_NAMES[sg - 1] + ": " + com.ironspellgrimoire.server.progression.StarForge.SIGIL_EFFECTS[sg - 1]).withStyle(ChatFormatting.YELLOW));
         }
         if (stack.hasTag() && stack.getTag().getInt("RiftInk") > 0) {
             int ink = Math.min(com.ironspellgrimoire.item.RiftInkItem.COUNT - 1, stack.getTag().getInt("RiftInk") - 1);

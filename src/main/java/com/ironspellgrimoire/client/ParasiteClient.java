@@ -85,7 +85,7 @@ public final class ParasiteClient {
         if (b.is(com.ironspellgrimoire.registry.AddonItemRegistry.HUNGER_GRIMOIRE.get())) return 3;
         if (b.is(com.ironspellgrimoire.registry.AddonItemRegistry.TWINS_GRIMOIRE.get())) return 5;
         if (b.is(com.ironspellgrimoire.registry.AddonItemRegistry.ARCHITECT_GRIMOIRE.get())) return 6;
-        if (com.ironspellgrimoire.server.BookTree.kind(b) >= 0) return 7;   // the Vector, Quiet Fuse and Foreseen grimoires
+        if (com.ironspellgrimoire.server.progression.BookTree.kind(b) >= 0) return 7;   // the Vector, Quiet Fuse and Foreseen grimoires
         return 0;
     }
 
@@ -281,7 +281,7 @@ public final class ParasiteClient {
         boolean flash = frenzied && ((int) (t / 4)) % 2 == 0;
         g.fill(x, fy, x + frw, fy + 2, flash ? 0xFFFFFFFF : 0xFFFF6A00);
         String tag = finalLeft > 0 ? "FINAL FORM " + finalLeft + "s" : frenzied ? "FRENZIED"
-                : form > 0 ? com.ironspellgrimoire.server.ParasiteFx.FORMS[Math.min(form, com.ironspellgrimoire.server.ParasiteFx.LAST_FORM)] : "";
+                : form > 0 ? com.ironspellgrimoire.server.grimoire.ParasiteFx.FORMS[Math.min(form, com.ironspellgrimoire.server.grimoire.ParasiteFx.LAST_FORM)] : "";
         if (!tag.isEmpty()) g.drawString(mc.font, tag, x + w + 6, y - 1, frenzied ? 0xFFFF5040 : 0xFFD8C8C8, true);
         if (ep > 0) g.drawString(mc.font, ep + " EP", x + w + 6, fy - 2, 0xFFFFC060, true);
         if (limb > 0 || limbGone) {   // the guarding arm's wear (Regenerating Limbs)
@@ -290,6 +290,6 @@ public final class ParasiteClient {
             g.fill(lx, ly, lx + (limbGone ? 0 : Math.round(40 * Math.min(1f, limb / 30f))), ly + 2, 0xFFD8D8DC);
             if (limbGone) g.drawString(mc.font, "regrowing", lx + 44, ly - 3, 0xFFB0A0A0, true);
         }
-        if (artLeft > 0) g.drawString(mc.font, com.ironspellgrimoire.server.ParasiteFx.ARTS[Math.min(3, strain)] + " " + artLeft + "s", x, y - 30, 0xFFFFA060, true);
+        if (artLeft > 0) g.drawString(mc.font, com.ironspellgrimoire.server.grimoire.ParasiteFx.ARTS[Math.min(3, strain)] + " " + artLeft + "s", x, y - 30, 0xFFFFA060, true);
     }
 }

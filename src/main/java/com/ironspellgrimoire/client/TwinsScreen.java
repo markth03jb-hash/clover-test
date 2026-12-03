@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.ironspellgrimoire.server.TwinsFx.*;
+import static com.ironspellgrimoire.server.grimoire.TwinsFx.*;
 
 /**
  * The Masks (the Masked Twins Grimoire's menu): one window split down the middle - warm gold parchment with faint sun
@@ -142,7 +142,7 @@ public class TwinsScreen extends Screen {
             g.fill(lx, ry, lx + lw, ry + rowH - 2, !known ? 0x50000000 : hover == a ? 0xC0403458 : at >= 0 ? 0x90302440 : 0x70181424);
             if (at >= 0) g.fill(lx, ry, lx + 2, ry + rowH - 2, col);
             g.drawString(font, ARTS[t][a], lx + 6, ry + (rowH - 10) / 2, known ? TEXT : 0xFF5E5A6A, false);
-            int ms = com.ironspellgrimoire.server.TwinsFx.mastery(TwinsClient.uses(t, a));
+            int ms = com.ironspellgrimoire.server.grimoire.TwinsFx.mastery(TwinsClient.uses(t, a));
             for (int k = 0; k < 3; k++) if (known) g.fill(lx + lw - 46 + k * 4, ry + rowH / 2 - 2, lx + lw - 44 + k * 4, ry + rowH / 2 + 1, k < ms ? col : 0x50FFFFFF);   // mastery pips
             String tag = !known ? "Lv " + ART_LV[a] : at >= 0 ? "slot " + (at + 1) : "";
             if (!tag.isEmpty()) g.drawString(font, tag, lx + lw - 4 - font.width(tag), ry + (rowH - 10) / 2, !known ? 0xFF6E6A7A : col, false);
@@ -155,7 +155,7 @@ public class TwinsScreen extends Screen {
         g.drawString(font, ARTS[t][show], rx, ly, known ? col : DIM, true);
         String facts = "Lv " + ART_LV[show] + "  -  " + ART_CD[t][show] / 20 + " s  -  " + ART_MANA[t][show] + " mana";
         g.drawString(font, facts, rx, ly + 11, DIM, false);
-        int u = TwinsClient.uses(t, show), ms = com.ironspellgrimoire.server.TwinsFx.mastery(u);
+        int u = TwinsClient.uses(t, show), ms = com.ironspellgrimoire.server.grimoire.TwinsFx.mastery(u);
         String mline = ms >= 3 ? ART_PERF[t][show] : "Mastery " + (ms == 0 ? "-" : "I".repeat(ms)) + ": " + u + " / " + MASTERY_AT[ms] + " casts";
         g.drawString(font, font.plainSubstrByWidth(mline, rw), rx, ly + 22, ms >= 3 ? col : 0xFFB0A8C0, false);
         List<FormattedCharSequence> lines = font.split(Component.literal(ART_DESC[t][show]), rw);
@@ -236,7 +236,7 @@ public class TwinsScreen extends Screen {
             g.renderItem(TwinsMasks.stack(TwinsClient.maskForm(t)), 0, 0);
             g.pose().popPose();
             int sock = TwinsClient.v[V_SOCK + t];
-            g.drawCenteredString(font, TWIN[t] + " - stage " + com.ironspellgrimoire.server.TwinsFx.stage(sock) + " of 3", cx, y + 70, TEXT);
+            g.drawCenteredString(font, TWIN[t] + " - stage " + com.ironspellgrimoire.server.grimoire.TwinsFx.stage(sock) + " of 3", cx, y + 70, TEXT);
             int have = t == SOL ? TwinsClient.v[V_SUN] : TwinsClient.v[V_MOON];
             for (int s = 0; s < 3; s++) {
                 int ry = y + 84 + s * 38;

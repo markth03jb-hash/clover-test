@@ -119,8 +119,8 @@ public final class AddonConfig {
     public static int eliteOff() {
         int m = 0;
         for (String x : get(ELITE_OFF::get, java.util.List.<String>of()))
-            for (int i = 0; i < com.ironspellgrimoire.server.EliteMobs.COUNT; i++)
-                if (com.ironspellgrimoire.server.EliteMobs.NAME[i].equalsIgnoreCase(x.trim())) m |= 1 << i;
+            for (int i = 0; i < com.ironspellgrimoire.server.world.EliteMobs.COUNT; i++)
+                if (com.ironspellgrimoire.server.world.EliteMobs.NAME[i].equalsIgnoreCase(x.trim())) m |= 1 << i;
         return m;
     }
 
@@ -139,7 +139,7 @@ public final class AddonConfig {
      */
     public static boolean mayHurt(net.minecraft.world.entity.player.Player caster, net.minecraft.world.entity.player.Player target) {
         if (caster == target || target.isCreative() || target.isSpectator()) return false;
-        if (com.ironspellgrimoire.server.GrimoireParty.allies(caster, target)) return false;   // /grimoire party
+        if (com.ironspellgrimoire.server.core.GrimoireParty.allies(caster, target)) return false;   // /grimoire party
         if (!pvp()) return false;
         if (caster.isAlliedTo(target)) return false;
         return caster.canHarmPlayer(target);

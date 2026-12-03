@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -236,18 +236,18 @@ public class CodexScreen extends Screen {
                 }
                 out.add(new Line(FormattedCharSequence.EMPTY, INK, false));
             }
-            int tk = com.ironspellgrimoire.server.BookTree.kind(pageIcon);
+            int tk = com.ironspellgrimoire.server.progression.BookTree.kind(pageIcon);
             if (tk >= 0) {   // its own tree and wheel
-                para(out, "## " + com.ironspellgrimoire.server.BookTree.TREE[tk] + " - its own tree", w);
-                para(out, "Grows with: " + com.ironspellgrimoire.server.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.BookTree.TREES.get(tk).stream().filter(n -> !com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id()) || tk != com.ironspellgrimoire.server.BookTree.WIND).count() + " nodes.", w);
+                para(out, "## " + com.ironspellgrimoire.server.progression.BookTree.TREE[tk] + " - its own tree", w);
+                para(out, "Grows with: " + com.ironspellgrimoire.server.progression.BookTree.GROWTH[tk].toLowerCase() + ". " + com.ironspellgrimoire.server.progression.BookTree.TREES.get(tk).stream().filter(n -> !com.ironspellgrimoire.server.progression.BookTree.STELLAR_NODES.contains(n.id()) || tk != com.ironspellgrimoire.server.progression.BookTree.WIND).count() + " nodes.", w);
                 StringBuilder keys = new StringBuilder("Keystones: ");
-                for (var n : com.ironspellgrimoire.server.BookTree.TREES.get(tk))
-                    if (n.kind() == com.ironspellgrimoire.server.BookTree.KEY && n.id().compareTo(n.excl()) < 0
-                            && !(tk == com.ironspellgrimoire.server.BookTree.WIND && com.ironspellgrimoire.server.BookTree.STELLAR_NODES.contains(n.id())))   // (sealed until the Stellar Half opens)
-                        keys.append(n.name()).append(" or ").append(com.ironspellgrimoire.server.BookTree.node(tk, n.excl()).name()).append(";  ");
+                for (var n : com.ironspellgrimoire.server.progression.BookTree.TREES.get(tk))
+                    if (n.kind() == com.ironspellgrimoire.server.progression.BookTree.KEY && n.id().compareTo(n.excl()) < 0
+                            && !(tk == com.ironspellgrimoire.server.progression.BookTree.WIND && com.ironspellgrimoire.server.progression.BookTree.STELLAR_NODES.contains(n.id())))   // (sealed until the Stellar Half opens)
+                        keys.append(n.name()).append(" or ").append(com.ironspellgrimoire.server.progression.BookTree.node(tk, n.excl()).name()).append(";  ");
                 para(out, keys.toString().replaceAll(";  $", "."), w);
                 para(out, "## The G wheel", w);
-                for (int i = 0; i < com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk].length; i++) para(out, com.ironspellgrimoire.server.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.BookTree.WHEEL_DESC[tk][i], w);
+                for (int i = 0; i < com.ironspellgrimoire.server.progression.BookTree.WHEEL_NAMES[tk].length; i++) para(out, com.ironspellgrimoire.server.progression.BookTree.WHEEL_NAMES[tk][i] + " - " + com.ironspellgrimoire.server.progression.BookTree.WHEEL_DESC[tk][i], w);
             }
             if (I18n.exists(key + ".lore")) for (var l : font.split(Component.literal(I18n.get(key + ".lore")).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
         } else pageTitle = "";
@@ -267,42 +267,42 @@ public class CodexScreen extends Screen {
         para(out, "Mastery level " + lvl + " of " + cap + (lvl >= cap ? " - the most it can reach." : " - " + (th[lvl + 1] - xp) + " experience to level " + (lvl + 1) + "."), w);
         int ev = b.hasTag() ? b.getTag().getCompound("Evolved").size() : 0;
         para(out, "Spells evolved: " + ev + ".  " + (GrimoireMastery.ascended(b) ? "Ascended." : ""), w);
-        int k = com.ironspellgrimoire.server.BookTree.kind(b);
+        int k = com.ironspellgrimoire.server.progression.BookTree.kind(b);
         if (k >= 0) {
-            float txp = com.ironspellgrimoire.server.BookTree.xp(b);
-            para(out, com.ironspellgrimoire.server.BookTree.TREE[k] + ": level " + com.ironspellgrimoire.server.BookTree.level(txp) + " (" + com.ironspellgrimoire.server.BookTree.GROWTH[k].toLowerCase() + ": " + (int) txp + "), "
-                    + (com.ironspellgrimoire.server.BookTree.points(b) - com.ironspellgrimoire.server.BookTree.spent(b)) + " of " + com.ironspellgrimoire.server.BookTree.points(b) + " points to spend. G, then the wheel's middle, opens it.", w);
+            float txp = com.ironspellgrimoire.server.progression.BookTree.xp(b);
+            para(out, com.ironspellgrimoire.server.progression.BookTree.TREE[k] + ": level " + com.ironspellgrimoire.server.progression.BookTree.level(txp) + " (" + com.ironspellgrimoire.server.progression.BookTree.GROWTH[k].toLowerCase() + ": " + (int) txp + "), "
+                    + (com.ironspellgrimoire.server.progression.BookTree.points(b) - com.ironspellgrimoire.server.progression.BookTree.spent(b)) + " of " + com.ironspellgrimoire.server.progression.BookTree.points(b) + " points to spend. G, then the wheel's middle, opens it.", w);
         }
         para(out, "## Mastery quests", w);
-        int q = com.ironspellgrimoire.server.BookQuests.done(b);
+        int q = com.ironspellgrimoire.server.world.BookQuests.done(b);
         for (int i = 0; i < 5; i++) {
-            int got = Math.min(com.ironspellgrimoire.server.BookQuests.progress(b, i), com.ironspellgrimoire.server.BookQuests.GOAL[i]);
+            int got = Math.min(com.ironspellgrimoire.server.world.BookQuests.progress(b, i), com.ironspellgrimoire.server.world.BookQuests.GOAL[i]);
             boolean ok = (q & (1 << i)) != 0;
-            String line = (ok ? "[done] " : "[" + got + "/" + com.ironspellgrimoire.server.BookQuests.GOAL[i] + "] ") + com.ironspellgrimoire.server.BookQuests.TEXT[i];
+            String line = (ok ? "[done] " : "[" + got + "/" + com.ironspellgrimoire.server.world.BookQuests.GOAL[i] + "] ") + com.ironspellgrimoire.server.world.BookQuests.TEXT[i];
             for (var l : font.split(Component.literal(line).withStyle(ok ? ChatFormatting.STRIKETHROUGH : ChatFormatting.RESET), w)) out.add(new Line(l, ok ? INK_SOFT : INK, false));
         }
-        para(out, "Each quest done: +" + com.ironspellgrimoire.server.BookQuests.XP + " mastery" + (k >= 0 ? " and a tree point" : "") + ".", w);
+        para(out, "Each quest done: +" + com.ironspellgrimoire.server.world.BookQuests.XP + " mastery" + (k >= 0 ? " and a tree point" : "") + ".", w);
     }
 
     /** The Bosses chapter's log: your tier, the Gate, your streak, the land's danger, then each boss - its tier, your kills, best time, falls, what it remembers, its signature drop. */
     private void bosses(List<Line> out, int w) {
         var d = BossLogClient.data;
         int tier = Math.max(1, d.getInt("tier"));
-        para(out, "Your tier: " + com.ironspellgrimoire.server.BossLadder.TIER_NAME[tier] + ".  " + (d.getBoolean("gate") ? "The Gate: passed." : d.getBoolean("gateOpen") ? "The Gate: on offer at any Poster Board." : "")
-                + "  Bounty streak: " + d.getInt("streak") + (d.getInt("streak") > 1 ? " (+" + Math.round((com.ironspellgrimoire.server.BossLadder.streakMult(d.getInt("streak")) - 1) * 100) + "% stars)" : "") + ".", w);
+        para(out, "Your tier: " + com.ironspellgrimoire.server.boss.BossLadder.TIER_NAME[tier] + ".  " + (d.getBoolean("gate") ? "The Gate: passed." : d.getBoolean("gateOpen") ? "The Gate: on offer at any Poster Board." : "")
+                + "  Bounty streak: " + d.getInt("streak") + (d.getInt("streak") > 1 ? " (+" + Math.round((com.ironspellgrimoire.server.boss.BossLadder.streakMult(d.getInt("streak")) - 1) * 100) + "% stars)" : "") + ".", w);
         int danger = Math.max(0, Math.min(4, d.getInt("danger")));
-        para(out, "Where you stand: " + com.ironspellgrimoire.server.EliteMobs.DANGER_TEXT[danger] + ".  Your threat rank: " + d.getInt("rank") + ".", w);
+        para(out, "Where you stand: " + com.ironspellgrimoire.server.world.EliteMobs.DANGER_TEXT[danger] + ".  Your threat rank: " + d.getInt("rank") + ".", w);
         int[] k = BossLogClient.arr("k"), b = BossLogClient.arr("b"), f = BossLogClient.arr("d"), m = BossLogClient.arr("m");
         int[] order = {4, 5, 0, 2, 1, 7, 3, 6};
         for (int i : order) {
-            int t = com.ironspellgrimoire.server.BossLadder.TIER[i];
-            String name = i == 6 ? "Licht, the Unbound" : com.ironspellgrimoire.server.Bounties.NAMES[i];
-            if (t > tier && k[i] == 0) { for (var l : font.split(Component.literal("Tier " + com.ironspellgrimoire.server.BossLadder.TIER_NAME[t] + " - ??? (not open yet)"), w)) out.add(new Line(l, INK_SOFT, false)); continue; }
-            para(out, "## " + name + "  (tier " + com.ironspellgrimoire.server.BossLadder.TIER_NAME[t] + ")", w);
-            String rec = "Brought down " + k[i] + "  -  best time " + (b[i] > 0 ? com.ironspellgrimoire.server.BossRules.time(b[i]) : "-") + "  -  fell to it " + f[i]
-                    + (k[i] >= com.ironspellgrimoire.server.BossLadder.HARDENED_AFTER ? "  -  its posters are Hardened" : "");
+            int t = com.ironspellgrimoire.server.boss.BossLadder.TIER[i];
+            String name = i == 6 ? "Licht, the Unbound" : com.ironspellgrimoire.server.world.Bounties.NAMES[i];
+            if (t > tier && k[i] == 0) { for (var l : font.split(Component.literal("Tier " + com.ironspellgrimoire.server.boss.BossLadder.TIER_NAME[t] + " - ??? (not open yet)"), w)) out.add(new Line(l, INK_SOFT, false)); continue; }
+            para(out, "## " + name + "  (tier " + com.ironspellgrimoire.server.boss.BossLadder.TIER_NAME[t] + ")", w);
+            String rec = "Brought down " + k[i] + "  -  best time " + (b[i] > 0 ? com.ironspellgrimoire.server.boss.BossRules.time(b[i]) : "-") + "  -  fell to it " + f[i]
+                    + (k[i] >= com.ironspellgrimoire.server.boss.BossLadder.HARDENED_AFTER ? "  -  its posters are Hardened" : "");
             for (var l : font.split(Component.literal(rec).withStyle(ChatFormatting.BOLD), w)) out.add(new Line(l, INK, false));
-            if (m[i] > 0) for (var l : font.split(Component.literal("It remembers you beat it with " + com.ironspellgrimoire.server.BossLadder.HOW[m[i]] + ".").withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
+            if (m[i] > 0) for (var l : font.split(Component.literal("It remembers you beat it with " + com.ironspellgrimoire.server.boss.BossLadder.HOW[m[i]] + ".").withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
             ItemStack sig = new ItemStack(com.ironspellgrimoire.registry.AddonItemRegistry.SIGNATURES.get(i).get());
             List<Component> tip = new ArrayList<>();
             sig.getItem().appendHoverText(sig, null, tip, net.minecraft.world.item.TooltipFlag.NORMAL);
@@ -314,17 +314,17 @@ public class CodexScreen extends Screen {
 
     /** The Rivals chapter: each rival - your record, what they do (once you've met them), and the title won. */
     private void rivals(List<Line> out, int w) {
-        for (int i = 0; i < com.ironspellgrimoire.server.Rivals.COUNT; i++) {
+        for (int i = 0; i < com.ironspellgrimoire.server.world.Rivals.COUNT; i++) {
             int met = i < RivalClient.met.length ? RivalClient.met[i] : 0, won = i < RivalClient.wins.length ? RivalClient.wins[i] : 0,
                     lost = i < RivalClient.losses.length ? RivalClient.losses[i] : 0;
             if (met == 0) { for (var l : font.split(Component.literal("??? - not met yet"), w)) out.add(new Line(l, INK_SOFT, false)); continue; }
-            para(out, "## " + com.ironspellgrimoire.server.Rivals.NAMES[i] + ", " + com.ironspellgrimoire.server.Rivals.EPITHETS[i], w);
+            para(out, "## " + com.ironspellgrimoire.server.world.Rivals.NAMES[i] + ", " + com.ironspellgrimoire.server.world.Rivals.EPITHETS[i], w);
             String rec = "Met " + met + "  -  won " + won + ", lost " + lost + "  -  next rank " + Math.min(3, won)
-                    + (won > 0 ? "  -  title: " + com.ironspellgrimoire.server.Rivals.TITLES[i] : "");
+                    + (won > 0 ? "  -  title: " + com.ironspellgrimoire.server.world.Rivals.TITLES[i] : "");
             for (var l : font.split(Component.literal(rec).withStyle(ChatFormatting.BOLD), w)) out.add(new Line(l, INK, false));
-            for (var l : font.split(Component.literal(com.ironspellgrimoire.server.Rivals.ABOUT[i]), w)) out.add(new Line(l, INK, false));
-            for (var l : font.split(Component.literal("Moves: " + com.ironspellgrimoire.server.Rivals.MOVES[i]).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
-            for (var l : font.split(Component.literal(com.ironspellgrimoire.server.Rivals.RANK_MOVES[i]).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
+            for (var l : font.split(Component.literal(com.ironspellgrimoire.server.world.Rivals.ABOUT[i]), w)) out.add(new Line(l, INK, false));
+            for (var l : font.split(Component.literal("Moves: " + com.ironspellgrimoire.server.world.Rivals.MOVES[i]).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
+            for (var l : font.split(Component.literal(com.ironspellgrimoire.server.world.Rivals.RANK_MOVES[i]).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
             out.add(new Line(FormattedCharSequence.EMPTY, INK, false));
         }
     }
@@ -332,13 +332,13 @@ public class CodexScreen extends Screen {
     /** The Elite Mobs chapter: your threat rank, then each trait - what it does and how to beat it - once you've met it. */
     private void elites(List<Line> out, int w) {
         int seen = EliteClient.seenMask(), n = Integer.bitCount(seen);
-        para(out, "Your threat rank: " + EliteClient.threat() + ".  Traits met: " + n + " of " + com.ironspellgrimoire.server.EliteMobs.COUNT + ".", w);
-        for (int i = 0; i < com.ironspellgrimoire.server.EliteMobs.COUNT; i++) {
+        para(out, "Your threat rank: " + EliteClient.threat() + ".  Traits met: " + n + " of " + com.ironspellgrimoire.server.world.EliteMobs.COUNT + ".", w);
+        for (int i = 0; i < com.ironspellgrimoire.server.world.EliteMobs.COUNT; i++) {
             boolean met = (seen & (1 << i)) != 0;
-            String champ = (com.ironspellgrimoire.server.EliteMobs.CHAMPION & (1 << i)) != 0 ? " (champion)" : "";
+            String champ = (com.ironspellgrimoire.server.world.EliteMobs.CHAMPION & (1 << i)) != 0 ? " (champion)" : "";
             if (!met) { for (var l : font.split(Component.literal("???" + champ + " - not met yet"), w)) out.add(new Line(l, INK_SOFT, false)); continue; }
-            para(out, "## " + com.ironspellgrimoire.server.EliteMobs.NAME[i] + champ, w);
-            String[] says = com.ironspellgrimoire.server.EliteMobs.SAYS[i];
+            para(out, "## " + com.ironspellgrimoire.server.world.EliteMobs.NAME[i] + champ, w);
+            String[] says = com.ironspellgrimoire.server.world.EliteMobs.SAYS[i];
             for (var l : font.split(Component.literal(says[0]), w)) out.add(new Line(l, INK, false));
             for (var l : font.split(Component.literal("Beat it: " + says[1]).withStyle(ChatFormatting.ITALIC), w)) out.add(new Line(l, INK_SOFT, false));
             out.add(new Line(FormattedCharSequence.EMPTY, INK, false));

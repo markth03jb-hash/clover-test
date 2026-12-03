@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 
-import static com.ironspellgrimoire.server.TwinsFx.*;
+import static com.ironspellgrimoire.server.grimoire.TwinsFx.*;
 
 /**
  * The Masked Twins' G wheel. Tap G (or let go in the middle) to swap masks; hold it and point at one of the worn twin's

@@ -2,7 +2,7 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.BoundPackets;
 import com.ironspellgrimoire.registry.AddonItemRegistry;
-import com.ironspellgrimoire.server.BookTree;
+import com.ironspellgrimoire.server.progression.BookTree;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;

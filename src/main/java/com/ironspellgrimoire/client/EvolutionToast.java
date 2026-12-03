@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.FxPacket;
-import com.ironspellgrimoire.server.SpellEvolution;
+import com.ironspellgrimoire.server.progression.SpellEvolution;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.util.Utils;

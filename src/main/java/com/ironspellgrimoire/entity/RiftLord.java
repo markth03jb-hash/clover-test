@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.RiftLordAI;
+import com.ironspellgrimoire.server.boss.RiftLordAI;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;

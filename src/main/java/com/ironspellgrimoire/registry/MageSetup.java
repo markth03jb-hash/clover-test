@@ -62,6 +62,8 @@ public final class MageSetup {
         e.put(AddonEntities.STORY_REFUGEE.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.MILITIA.get(), com.ironspellgrimoire.entity.Militia.attributes().build());
         e.put(AddonEntities.MOTHER_BELOW.get(), com.ironspellgrimoire.entity.MotherBelow.attributes().build());
+        e.put(AddonEntities.STARLESS_MAW.get(), com.ironspellgrimoire.entity.StarlessMaw.attributes().build());
+        e.put(AddonEntities.REACHER.get(), com.ironspellgrimoire.entity.Reacher.attributes().build());
     }
 
     @SubscribeEvent

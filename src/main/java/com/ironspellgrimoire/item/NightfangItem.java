@@ -33,7 +33,7 @@ public class NightfangItem extends SwordItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack st = p.getItemInHand(hand);
         if (!level.isClientSide && p instanceof ServerPlayer sp) {
-            if (com.ironspellgrimoire.server.ShadowFx.thousandCuts(sp)) p.getCooldowns().addCooldown(this, COOLDOWN);
+            if (com.ironspellgrimoire.server.grimoire.ShadowFx.thousandCuts(sp)) p.getCooldowns().addCooldown(this, COOLDOWN);
         }
         return InteractionResultHolder.sidedSuccess(st, level.isClientSide);
     }

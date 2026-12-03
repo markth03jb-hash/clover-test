@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.entity.Dante;
-import com.ironspellgrimoire.server.BossKit;
+import com.ironspellgrimoire.server.boss.BossKit;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;

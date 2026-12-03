@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.BookTree;
+import com.ironspellgrimoire.server.progression.BookTree;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.GuiGraphics;
@@ -175,8 +175,8 @@ public class BookTreeScreen extends Screen {
     }
 
     static net.minecraft.world.item.ItemStack relic(int idx) {
-        if (idx < 0 || idx >= com.ironspellgrimoire.server.VaultRelics.ALL.length) return net.minecraft.world.item.ItemStack.EMPTY;
-        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation("iron_spell_grimoire", com.ironspellgrimoire.server.VaultRelics.ALL[idx])));
+        if (idx < 0 || idx >= com.ironspellgrimoire.server.grimoire.VaultRelics.ALL.length) return net.minecraft.world.item.ItemStack.EMPTY;
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation("iron_spell_grimoire", com.ironspellgrimoire.server.grimoire.VaultRelics.ALL[idx])));
     }
 
     private int relicAt(int px, int ry, double mx, double my) {

@@ -52,7 +52,7 @@ public final class RivalPackets {
         public static Answer decode(FriendlyByteBuf b) { return new Answer(b.readBoolean()); }
         public static void handle(Answer m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
-            ctx.get().enqueueWork(() -> { if (p != null) com.ironspellgrimoire.server.MiraAI.answer(p, m.yes); });
+            ctx.get().enqueueWork(() -> { if (p != null) com.ironspellgrimoire.server.boss.MiraAI.answer(p, m.yes); });
             ctx.get().setPacketHandled(true);
         }
     }

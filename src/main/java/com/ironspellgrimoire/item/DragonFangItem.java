@@ -45,7 +45,7 @@ public class DragonFangItem extends SwordItem implements GeoItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack st = p.getItemInHand(hand);
-        if (!level.isClientSide && p instanceof ServerPlayer sp && com.ironspellgrimoire.server.ShadowFx.wyrmfangLunge(sp))
+        if (!level.isClientSide && p instanceof ServerPlayer sp && com.ironspellgrimoire.server.grimoire.ShadowFx.wyrmfangLunge(sp))
             p.getCooldowns().addCooldown(this, COOLDOWN);
         return InteractionResultHolder.sidedSuccess(st, level.isClientSide);
     }

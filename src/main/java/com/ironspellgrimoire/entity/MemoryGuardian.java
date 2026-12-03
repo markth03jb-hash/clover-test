@@ -1,8 +1,8 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.MemoryGuardianAI;
-import com.ironspellgrimoire.server.MemoryStory;
+import com.ironspellgrimoire.server.boss.MemoryGuardianAI;
+import com.ironspellgrimoire.server.story.MemoryStory;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;

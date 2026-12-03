@@ -2,7 +2,7 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.AddonNetwork;
 import com.ironspellgrimoire.network.FortressPackets;
-import com.ironspellgrimoire.server.FortressFx;
+import com.ironspellgrimoire.server.world.FortressFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;

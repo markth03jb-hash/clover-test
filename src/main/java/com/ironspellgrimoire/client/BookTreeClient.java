@@ -2,7 +2,7 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.network.AddonNetwork;
 import com.ironspellgrimoire.network.BookTreePackets;
-import com.ironspellgrimoire.server.BookTree;
+import com.ironspellgrimoire.server.progression.BookTree;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;

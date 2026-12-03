@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
-import com.ironspellgrimoire.server.FortressFx;
-import com.ironspellgrimoire.server.FortressSiege;
+import com.ironspellgrimoire.server.world.FortressFx;
+import com.ironspellgrimoire.server.world.FortressSiege;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;

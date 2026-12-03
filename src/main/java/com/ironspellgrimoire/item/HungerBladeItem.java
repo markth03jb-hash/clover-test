@@ -2,7 +2,7 @@ package com.ironspellgrimoire.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import com.ironspellgrimoire.server.HungerFx;
+import com.ironspellgrimoire.server.grimoire.HungerFx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;

@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.entity;
 
-import com.ironspellgrimoire.server.RhyaAI;
+import com.ironspellgrimoire.server.boss.RhyaAI;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -100,7 +100,7 @@ public class Rhya extends Monster {
         if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(src, amount);
         if (transforming() > 0 || this.isDeadOrDying()) return false;
         float max = this.getMaxHealth();
-        boolean ult = com.ironspellgrimoire.server.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
+        boolean ult = com.ironspellgrimoire.server.progression.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
         if (!ult) amount = Math.min(amount, max * 0.15f);
         amount *= RhyaAI.damageTaken(this, src);                        // copies of your magic soften what they copied
         long now = this.level().getGameTime();

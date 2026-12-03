@@ -40,7 +40,7 @@ public final class BookTreePackets {
         public static void encode(Act m, FriendlyByteBuf b) { b.writeByte(m.action); b.writeVarInt(m.arg); b.writeUtf(m.id, 16); }
         public static Act decode(FriendlyByteBuf b) { return new Act(b.readByte(), b.readVarInt(), b.readUtf(16)); }
         public static void handle(Act m, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> { if (ctx.get().getSender() != null) com.ironspellgrimoire.server.BookTree.act(ctx.get().getSender(), m.action, m.arg, m.id); });
+            ctx.get().enqueueWork(() -> { if (ctx.get().getSender() != null) com.ironspellgrimoire.server.progression.BookTree.act(ctx.get().getSender(), m.action, m.arg, m.id); });
             ctx.get().setPacketHandled(true);
         }
     }

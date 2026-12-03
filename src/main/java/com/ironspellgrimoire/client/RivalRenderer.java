@@ -2,9 +2,9 @@ package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.entity.Rival;
 import com.ironspellgrimoire.entity.TorLegionnaire;
-import com.ironspellgrimoire.server.BossKit;
-import com.ironspellgrimoire.server.MiraAI;
-import com.ironspellgrimoire.server.SerenAI;
+import com.ironspellgrimoire.server.boss.BossKit;
+import com.ironspellgrimoire.server.boss.MiraAI;
+import com.ironspellgrimoire.server.boss.SerenAI;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;

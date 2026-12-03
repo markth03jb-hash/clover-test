@@ -3,7 +3,7 @@ package com.ironspellgrimoire.client;
 import static com.ironspellgrimoire.client.BookUi.*;
 
 import com.ironspellgrimoire.network.FxPacket;
-import com.ironspellgrimoire.server.Awakening;
+import com.ironspellgrimoire.server.progression.Awakening;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

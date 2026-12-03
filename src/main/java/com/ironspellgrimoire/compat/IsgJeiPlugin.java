@@ -3,7 +3,7 @@ package com.ironspellgrimoire.compat;
 import com.ironspellgrimoire.IronSpellGrimoire;
 import com.ironspellgrimoire.registry.AddonBlocks;
 import com.ironspellgrimoire.registry.AddonItemRegistry;
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;

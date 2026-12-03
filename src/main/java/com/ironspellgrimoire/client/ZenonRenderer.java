@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.entity.Zenon;
-import com.ironspellgrimoire.server.ZenonAI;
+import com.ironspellgrimoire.server.boss.ZenonAI;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;

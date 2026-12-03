@@ -2,7 +2,7 @@ package com.ironspellgrimoire.spells;
 
 import com.ironspellgrimoire.item.BlackGrimoireItem;
 import com.ironspellgrimoire.registry.AddonItemRegistry;
-import com.ironspellgrimoire.server.DashQueue;
+import com.ironspellgrimoire.server.core.DashQueue;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
@@ -101,7 +101,7 @@ public class PiercingDashSpell extends AbstractSpell {
 
    public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
       if (caster instanceof ServerPlayer sp && !DashQueue.isDashing(sp)) {
-         com.ironspellgrimoire.server.CastSync.cast(sp, getCastStartAnimation());
+         com.ironspellgrimoire.server.core.CastSync.cast(sp, getCastStartAnimation());
          DashQueue.start(sp, this, this.getSpellPower(spellLevel, caster), sp.getMainHandItem().is((Item)AddonItemRegistry.DEMON_DWELLER_SWORD.get()), devil);
       }
 

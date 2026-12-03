@@ -4,6 +4,11 @@ name: UI screenshots
 # Runs when started by hand, or on a push whose commit message has [ui] in it.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Only the screenshot steps starting with these prefixes (comma-separated); empty = everything"
+        required: false
+        default: ""
   push:
     paths: ['src/**', 'build.gradle', 'gradle.properties', '.github/workflows/ui.yml']
 permissions:
@@ -16,7 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]   # the pictures are split over four jobs side by side (client/UiShots.shard); "merge" puts them together
+        # the pictures are split over six jobs side by side (client/UiShots.shard); "merge" puts them together. A filtered
+        # run (tools/ci/check.sh ui <prefixes>) is one job.
+        shard: ${{ fromJSON(inputs.only != '' && '[0]' || '[0, 1, 2, 3, 4, 5]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,7 +32,7 @@ jobs:
         with: { gradle-version: 8.1.1 }
       - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils
       - name: Run the game and take the pictures
-        env: { ISG_UISHOTS: '1', ISG_SHARD: '${{ matrix.shard }}/4', LIBGL_ALWAYS_SOFTWARE: '1', MESA_GL_VERSION_OVERRIDE: '4.5' }
+        env: { ISG_UISHOTS: '1', ISG_SHARD: "${{ matrix.shard }}/${{ inputs.only != '' && '1' || '6' }}", ISG_ONLY: "${{ inputs.only }}", LIBGL_ALWAYS_SOFTWARE: '1', MESA_GL_VERSION_OVERRIDE: '4.5' }
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
           # what passed last time (and its pictures): skipped this time unless its code changed

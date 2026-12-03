@@ -102,7 +102,7 @@ public abstract class AddonBoss extends Monster {
         if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(src, amount);
         if (transforming() > 0 || isDeadOrDying()) return false;
         float max = getMaxHealth();
-        boolean ult = com.ironspellgrimoire.server.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
+        boolean ult = com.ironspellgrimoire.server.progression.GrimoireMastery.isUltimate(src);   // a grimoire's ultimate isn't capped
         amount = (ult ? amount : Math.min(amount, max * 0.15f)) * damageTaken(src);
         long now = level().getGameTime();
         if (now - windowStart >= 20) { windowStart = now; windowDmg = 0; }

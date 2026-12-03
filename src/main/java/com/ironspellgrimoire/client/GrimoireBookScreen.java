@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.client;
 
 import com.ironspellgrimoire.AddonClientConfig;
-import com.ironspellgrimoire.server.GrimoireMastery;
+import com.ironspellgrimoire.server.progression.GrimoireMastery;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -54,7 +54,7 @@ public class GrimoireBookScreen extends Screen {
     /** The Path tab (what's left on the way to Ascension) and the Upgrades tab (everything bound into this grimoire). */
     private boolean pathMode = false, upgMode = false;
     private int mpage = 0;
-    private static final int MSPREADS = com.ironspellgrimoire.server.MemoryStory.CH * 3;
+    private static final int MSPREADS = com.ironspellgrimoire.server.story.MemoryStory.CH * 3;
 
     /** Text on a page: readable, or scribbled out when the spell isn't unlocked yet. */
     private Component ink(Component c) {
@@ -67,7 +67,7 @@ public class GrimoireBookScreen extends Screen {
         GrimoireMastery.Book b = GrimoireMastery.bookOf(stack);
         this.book = b == null ? 0 : Math.max(0, GrimoireMastery.BOOKS.indexOf(b));
         if (b != null) for (Map.Entry<String, Integer> e : b.unlocks().entrySet()) { ids.add(e.getKey()); unlockAt.add(e.getValue()); }
-        if (com.ironspellgrimoire.server.Awakening.awakened(stack)) { ids.add(com.ironspellgrimoire.server.Awakening.spellFor(stack)); unlockAt.add(6); }   // the page it wrote when it awakened
+        if (com.ironspellgrimoire.server.progression.Awakening.awakened(stack)) { ids.add(com.ironspellgrimoire.server.progression.Awakening.spellFor(stack)); unlockAt.add(6); }   // the page it wrote when it awakened
     }
 
     /** The Blood Grimoire's ice view (the automatic screenshot run). */
@@ -279,10 +279,10 @@ public class GrimoireBookScreen extends Screen {
         try { info.add(Component.translatable("ui.irons_spellbooks.mana_cost", sp.getManaCost(lvl))); } catch (Throwable ignored) {}
         try { info.add(Component.translatable("tooltip.irons_spellbooks.cooldown_length_seconds", Utils.timeFromTicks(sp.getSpellCooldown(), 1))); } catch (Throwable ignored) {}
         try { info.add(Component.literal("Cast: " + pretty(sp.getCastType().name()))); } catch (Throwable ignored) {}
-        info.add(Component.literal(com.ironspellgrimoire.server.Awakening.isAwakenedSpell(ids.get(i)) ? "Unlocks at: Awakening" : "Unlocks at mastery " + unlockAt.get(i)));
-        if (com.ironspellgrimoire.server.SpellEvolution.evolved(stack, ids.get(i)))   // its evolution
-            info.add(Component.literal("\u2726 Evolved: +" + (com.ironspellgrimoire.server.Ascension.ascended(stack) ? "35% and a gold echo" : "20%")).withStyle(ChatFormatting.DARK_PURPLE));
-        else info.add(Component.literal("Evolution: " + com.ironspellgrimoire.server.SpellEvolution.casts(stack, ids.get(i)) + " / " + com.ironspellgrimoire.server.SpellEvolution.EVOLVE_AT + " casts"));
+        info.add(Component.literal(com.ironspellgrimoire.server.progression.Awakening.isAwakenedSpell(ids.get(i)) ? "Unlocks at: Awakening" : "Unlocks at mastery " + unlockAt.get(i)));
+        if (com.ironspellgrimoire.server.progression.SpellEvolution.evolved(stack, ids.get(i)))   // its evolution
+            info.add(Component.literal("\u2726 Evolved: +" + (com.ironspellgrimoire.server.progression.Ascension.ascended(stack) ? "35% and a gold echo" : "20%")).withStyle(ChatFormatting.DARK_PURPLE));
+        else info.add(Component.literal("Evolution: " + com.ironspellgrimoire.server.progression.SpellEvolution.casts(stack, ids.get(i)) + " / " + com.ironspellgrimoire.server.progression.SpellEvolution.EVOLVE_AT + " casts"));
         int yy = y;
         g.drawString(f, Component.literal("Spell").withStyle(ChatFormatting.BOLD), x, yy, RED_INK, false);
         yy += 12;
@@ -304,12 +304,12 @@ public class GrimoireBookScreen extends Screen {
     /** At the foot of a Blood spell's right page: its two paths, the chosen one marked; open at mastery 5. */
     private void drawPaths(GuiGraphics g, Font f, int x, int y0, int w, int mx, int my) {
         if (book != GrimoireWheel.BLOOD || page >= ids.size()) return;
-        String[] p = com.ironspellgrimoire.server.BloodPaths.PATHS.get(ids.get(page));
+        String[] p = com.ironspellgrimoire.server.grimoire.BloodPaths.PATHS.get(ids.get(page));
         if (p == null) return;
-        boolean open = GrimoireMastery.level(stack) >= com.ironspellgrimoire.server.BloodPaths.NEEDS;
+        boolean open = GrimoireMastery.level(stack) >= com.ironspellgrimoire.server.grimoire.BloodPaths.NEEDS;
         int y = y0 + BH - 62, chosen = chosenPath(ids.get(page));
         g.fill(x, y - 3, x + w, y - 2, 0x60000000 | (INK & 0xFFFFFF));
-        g.drawString(f, open ? "Path - choose one:" : "Paths open at mastery " + com.ironspellgrimoire.server.BloodPaths.NEEDS, x, y, RED_INK, false);
+        g.drawString(f, open ? "Path - choose one:" : "Paths open at mastery " + com.ironspellgrimoire.server.grimoire.BloodPaths.NEEDS, x, y, RED_INK, false);
         for (int i = 0; i < 2; i++) {
             int yy = y + 11 + i * 20;
             boolean hot = open && inside(mx, my, x - 2, yy - 2, w + 4, 19), on = chosen == i + 1;
@@ -327,7 +327,7 @@ public class GrimoireBookScreen extends Screen {
 
     private boolean pathClick(double mx, double my, int x0, int y0) {
         if (book != GrimoireWheel.BLOOD || memories || pathMode || upgMode || page >= ids.size()) return false;
-        if (!com.ironspellgrimoire.server.BloodPaths.PATHS.containsKey(ids.get(page)) || GrimoireMastery.level(stack) < com.ironspellgrimoire.server.BloodPaths.NEEDS) return false;
+        if (!com.ironspellgrimoire.server.grimoire.BloodPaths.PATHS.containsKey(ids.get(page)) || GrimoireMastery.level(stack) < com.ironspellgrimoire.server.grimoire.BloodPaths.NEEDS) return false;
         int x = x0 + BW / 2 + 14, w = BW / 2 - 30, y = y0 + BH - 62;
         for (int i = 0; i < 2; i++) {
             int yy = y + 11 + i * 20;
@@ -353,20 +353,20 @@ public class GrimoireBookScreen extends Screen {
     // ------------------------------------------------------------------ the Path: what's done, and what's next
     private void drawPath(GuiGraphics g, Font f, int x0, int y0, int mid) {
         ItemStack bk = treeBook();
-        int lv = com.ironspellgrimoire.server.GrimoireMastery.level(bk), cap = com.ironspellgrimoire.server.GrimoireMastery.cap(bk);
-        boolean exam = com.ironspellgrimoire.server.GrimoireMastery.ascended(bk), awake = com.ironspellgrimoire.server.Awakening.awakened(bk),
-                asc = com.ironspellgrimoire.server.Ascension.ascended(bk);
-        java.util.List<String> sp = com.ironspellgrimoire.server.SpellEvolution.spells(bk);
+        int lv = com.ironspellgrimoire.server.progression.GrimoireMastery.level(bk), cap = com.ironspellgrimoire.server.progression.GrimoireMastery.cap(bk);
+        boolean exam = com.ironspellgrimoire.server.progression.GrimoireMastery.ascended(bk), awake = com.ironspellgrimoire.server.progression.Awakening.awakened(bk),
+                asc = com.ironspellgrimoire.server.progression.Ascension.ascended(bk);
+        java.util.List<String> sp = com.ironspellgrimoire.server.progression.SpellEvolution.spells(bk);
         int evolved = 0, best = 0;
         for (String id : sp) {
-            if (com.ironspellgrimoire.server.SpellEvolution.evolved(bk, id)) evolved++;
-            else best = Math.max(best, com.ironspellgrimoire.server.SpellEvolution.casts(bk, id));
+            if (com.ironspellgrimoire.server.progression.SpellEvolution.evolved(bk, id)) evolved++;
+            else best = Math.max(best, com.ironspellgrimoire.server.progression.SpellEvolution.casts(bk, id));
         }
-        int treeKind = com.ironspellgrimoire.server.BookTree.kind(bk);   // the newer grimoires' own skill trees (server/BookTree)
+        int treeKind = com.ironspellgrimoire.server.progression.BookTree.kind(bk);   // the newer grimoires' own skill trees (server/BookTree)
         boolean treeLive = treeKind >= 0 && BookTreeClient.book == treeKind;
         int treeSpent = treeLive ? BookTreeClient.spent() : 0, treePts = treeLive ? BookTreeClient.points : 0;
         int mem = 0;
-        for (int ch = 0; ch < com.ironspellgrimoire.server.MemoryStory.CH; ch++) if (MemoryClient.done(ch)) mem++;
+        for (int ch = 0; ch < com.ironspellgrimoire.server.story.MemoryStory.CH; ch++) if (MemoryClient.done(ch)) mem++;
         String[][] steps = {
                 {lv >= 5 ? "y" : "n", "Mastery 5", "Cast this grimoire's spells: it grows with use. (" + lv + " / " + cap + ")"},
                 {exam ? "y" : "n", "Magic Knight Exam", "At mastery 5, take the Exam at a Grimoire Altar. Pass it and mastery can reach 7."},
@@ -374,7 +374,7 @@ public class GrimoireBookScreen extends Screen {
                 {lv >= 8 ? "y" : "n", "Mastery 8", "An awakened grimoire grows to mastery 8."},
                 {asc ? "y" : "n", "Ascension", "Awakened and at mastery 8: face your Reflection in the Ascension Trial, from the altar."},
                 {evolved >= sp.size() && !sp.isEmpty() ? "y" : evolved > 0 ? "h" : "n", "Spell Evolution (" + evolved + " / " + sp.size() + ")",
-                        "Each spell evolves after " + com.ironspellgrimoire.server.SpellEvolution.EVOLVE_AT + " casts. Closest: " + best + " / " + com.ironspellgrimoire.server.SpellEvolution.EVOLVE_AT + "."},
+                        "Each spell evolves after " + com.ironspellgrimoire.server.progression.SpellEvolution.EVOLVE_AT + " casts. Closest: " + best + " / " + com.ironspellgrimoire.server.progression.SpellEvolution.EVOLVE_AT + "."},
                 treeKind < 0 ? new String[]{GrimoireMastery.level(bk) >= cap ? "y" : "h", "Grimoire Upgrades", "Bind upgrades into it at a Grimoire Altar: sigils, rift ink, devil shards, empowered spells."}
                         : new String[]{treeLive && treePts > 0 && treeSpent >= treePts ? "y" : treeSpent > 0 ? "h" : "n", "Skill Tree" + (treeLive ? " (" + treeSpent + " / " + treePts + " points)" : ""),
                         "Its own skill tree: open it with the G key. Points come with the tree's level and your mastery."},
@@ -399,9 +399,9 @@ public class GrimoireBookScreen extends Screen {
         ry += 8;
         for (FormattedCharSequence l : f.split(Component.literal("Mastery " + lv + " of " + cap + (awake ? " (awakened)" : exam ? " (Magic Knight)" : "") + "."), w)) { g.drawString(f, l, rx, ry, INK_SOFT, false); ry += 10; }
         // how far to the next level, and what it opens
-        int[] th = com.ironspellgrimoire.server.GrimoireMastery.THRESHOLDS;
+        int[] th = com.ironspellgrimoire.server.progression.GrimoireMastery.THRESHOLDS;
         if (lv < cap && lv + 1 < th.length) {
-            int xp = com.ironspellgrimoire.server.GrimoireMastery.xp(bk), from = th[lv], to = th[lv + 1];
+            int xp = com.ironspellgrimoire.server.progression.GrimoireMastery.xp(bk), from = th[lv], to = th[lv + 1];
             float pr = Mth.clamp((xp - from) / (float) Math.max(1, to - from), 0, 1);
             ry += 4;
             g.fill(rx, ry, rx + w, ry + 4, 0x40301A08);
@@ -424,8 +424,8 @@ public class GrimoireBookScreen extends Screen {
         g.drawString(f, Component.literal("Bound Upgrades").withStyle(ChatFormatting.BOLD), lx, y, RED_INK, false);
         y += 14;
         boolean any = false;
-        for (var k : com.ironspellgrimoire.server.GrimoireUpgrades.KINDS) {
-            int n = com.ironspellgrimoire.server.GrimoireUpgrades.count(bk, k.id());
+        for (var k : com.ironspellgrimoire.server.progression.GrimoireUpgrades.KINDS) {
+            int n = com.ironspellgrimoire.server.progression.GrimoireUpgrades.count(bk, k.id());
             if (n <= 0) continue;
             any = true;
             if (y > y0 + BH - 30) { g.drawString(f, "...", lx, y, INK_SOFT, false); break; }
@@ -448,7 +448,7 @@ public class GrimoireBookScreen extends Screen {
         ry += 14;
         int sig = t.getInt("Sigil");
         String[] lines = {
-                "Sigil: " + (sig > 0 && sig <= com.ironspellgrimoire.server.StarForge.SIGIL_SHORT.length ? com.ironspellgrimoire.server.StarForge.SIGIL_SHORT[sig - 1] + " (" + com.ironspellgrimoire.server.StarForge.SIGIL_EFFECTS[sig - 1] + ")" : "none"),
+                "Sigil: " + (sig > 0 && sig <= com.ironspellgrimoire.server.progression.StarForge.SIGIL_SHORT.length ? com.ironspellgrimoire.server.progression.StarForge.SIGIL_SHORT[sig - 1] + " (" + com.ironspellgrimoire.server.progression.StarForge.SIGIL_EFFECTS[sig - 1] + ")" : "none"),
                 "Ink: " + ink(t, "RiftInk", true) + ink(t, "RiftInk2", t.getBoolean("InkSlot2")) + ink(t, "RiftInk3", t.getBoolean("InkSlot3")),
                 "Devil Shards: " + t.getInt("DevilShards"),
                 "Empowered spells: " + t.getCompound("StarBoost").size() + ", mutated: " + t.getCompound("StarMut").size(),
@@ -502,11 +502,11 @@ public class GrimoireBookScreen extends Screen {
     private void memoryPage(GuiGraphics g, Font f, int ch, int pg, int x, int y, int w, int h) {
         int yy = y;
         if (pg == 0) {   // the chapter's title, in red ink
-            g.drawString(f, Component.literal("Chapter " + com.ironspellgrimoire.server.MemoryStory.CHAPTERS[ch]).withStyle(ChatFormatting.BOLD), x, yy, RED_INK, false);
+            g.drawString(f, Component.literal("Chapter " + com.ironspellgrimoire.server.story.MemoryStory.CHAPTERS[ch]).withStyle(ChatFormatting.BOLD), x, yy, RED_INK, false);
             int n = 0;
-            for (int i = 0; i < com.ironspellgrimoire.server.MemoryStory.PER; i++) if (MemoryClient.read(ch, i)) n++;
+            for (int i = 0; i < com.ironspellgrimoire.server.story.MemoryStory.PER; i++) if (MemoryClient.read(ch, i)) n++;
             yy += 10;
-            g.drawString(f, n + " of " + com.ironspellgrimoire.server.MemoryStory.PER + " pages", x, yy, INK_SOFT, false);
+            g.drawString(f, n + " of " + com.ironspellgrimoire.server.story.MemoryStory.PER + " pages", x, yy, INK_SOFT, false);
             yy += 13;
         } else {
             String hd = "- " + (pg + 1) + " -";
@@ -520,7 +520,7 @@ public class GrimoireBookScreen extends Screen {
             }
             yy += 14;
             for (FormattedCharSequence l : f.split(Component.literal("This page is still lost.").withStyle(ChatFormatting.ITALIC), w)) { g.drawString(f, l, x, yy, INK_SOFT, false); yy += 10; }
-            String hint = pg == com.ironspellgrimoire.server.MemoryStory.PER - 1 ? "The chapter's Memory Guardian keeps this one." : "One of the great foes of the world carries it.";
+            String hint = pg == com.ironspellgrimoire.server.story.MemoryStory.PER - 1 ? "The chapter's Memory Guardian keeps this one." : "One of the great foes of the world carries it.";
             yy += 4;
             for (FormattedCharSequence l : f.split(Component.literal(hint), w)) { g.drawString(f, l, x, yy, 0x905A4630, false); yy += 10; }
             return;
@@ -531,8 +531,8 @@ public class GrimoireBookScreen extends Screen {
         g.pose().translate(x, yy, 0);
         g.pose().scale(sc, sc, 1F);
         int ly = 0;
-        boolean last = pg == com.ironspellgrimoire.server.MemoryStory.PER - 1;   // the guardian's own page, spoken: a darker ink
-        for (FormattedCharSequence l : f.split(Component.literal(com.ironspellgrimoire.server.MemoryStory.PAGES[ch][pg]).withStyle(last ? ChatFormatting.ITALIC : ChatFormatting.RESET), ww)) {
+        boolean last = pg == com.ironspellgrimoire.server.story.MemoryStory.PER - 1;   // the guardian's own page, spoken: a darker ink
+        for (FormattedCharSequence l : f.split(Component.literal(com.ironspellgrimoire.server.story.MemoryStory.PAGES[ch][pg]).withStyle(last ? ChatFormatting.ITALIC : ChatFormatting.RESET), ww)) {
             g.drawString(f, l, 0, ly, last ? RED_INK : INK, false);
             ly += 10;
         }

@@ -82,7 +82,7 @@ public final class ParasitePackets {
         public static void handle(Act p, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 var sp = ctx.get().getSender();
-                if (sp != null) com.ironspellgrimoire.server.ParasiteFx.handle(sp, p.action, p.arg);
+                if (sp != null) com.ironspellgrimoire.server.grimoire.ParasiteFx.handle(sp, p.action, p.arg);
             });
             ctx.get().setPacketHandled(true);
         }

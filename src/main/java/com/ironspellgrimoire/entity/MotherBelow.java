@@ -1,7 +1,7 @@
 package com.ironspellgrimoire.entity;
 
 import com.ironspellgrimoire.registry.AddonSounds;
-import com.ironspellgrimoire.server.MotherAI;
+import com.ironspellgrimoire.server.boss.MotherAI;
 import java.util.List;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.BossEvent;

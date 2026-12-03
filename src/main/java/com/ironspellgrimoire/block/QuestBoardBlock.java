@@ -1,6 +1,6 @@
 package com.ironspellgrimoire.block;
 
-import com.ironspellgrimoire.server.Quests;
+import com.ironspellgrimoire.server.world.Quests;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +20,7 @@ public class QuestBoardBlock extends PosterBoardBlock {
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.Boards.open(sp, com.ironspellgrimoire.server.Boards.QUEST, pos);
+        if (!level.isClientSide && player instanceof ServerPlayer sp) com.ironspellgrimoire.server.world.Boards.open(sp, com.ironspellgrimoire.server.world.Boards.QUEST, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }
