@@ -54,6 +54,7 @@ public final class TwinSky {
         long until, ready;
         final List<Stars.Star> halo = new ArrayList<>();
         boolean galeUsed, gaveFlight;
+        int galeTimes;
     }
     private static final Map<UUID, S> STATE = new HashMap<>();
     static S st(ServerPlayer p) { return STATE.computeIfAbsent(p.getUUID(), k -> new S()); }
@@ -94,6 +95,7 @@ public final class TwinSky {
         s.until = now + TIME;
         s.ready = now + CD;
         s.galeUsed = false;
+        s.galeTimes = 0;
         s.halo.clear();
         UUID o = haloOwner(p);
         Stars.clear(o);
@@ -160,8 +162,10 @@ public final class TwinSky {
         if (!in(p)) return false;
         S s = st(p);
         if ((id.equals("spirit_dive") || id.equals("stellar_crown"))) {
-            if (s.galeUsed) { p.displayClientMessage(Component.literal("Heaven's Gale falls once a Twin Sky.").withStyle(ChatFormatting.GRAY), true); return true; }
+            boolean heaven = StarResonance.is(p, StarResonance.HEAVEN);   // Open Heaven: it can fall twice
+            if (s.galeUsed && !(heaven && s.galeTimes < 2)) { p.displayClientMessage(Component.literal(heaven ? "Heaven's Gale has fallen twice." : "Heaven's Gale falls once a Twin Sky.").withStyle(ChatFormatting.GRAY), true); return true; }
             s.galeUsed = true;
+            s.galeTimes++;
             heavensGale(p);
             return true;
         }
@@ -200,7 +204,8 @@ public final class TwinSky {
         near.sort(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(p)));
         if (hit != null) { near.remove(hit); near.add(0, hit); }
         Vec3 hand = p.getEyePosition().add(p.getLookAngle().scale(0.8)).add(0, -0.3, 0);
-        for (int i = 0; i < 3; i++) {
+        int shots = StarResonance.is(p, StarResonance.HEAVEN) ? 5 : 3;   // Open Heaven: five
+        for (int i = 0; i < shots; i++) {
             final int ii = i;
             LivingEntity t = near.isEmpty() ? null : near.get(i % near.size());
             Vec3 to = t != null ? mid(t) : p.getEyePosition().add(p.getLookAngle().scale(10)).add(rightOf(p.getLookAngle()).scale((i - 1) * 1.5));

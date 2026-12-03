@@ -92,6 +92,24 @@ public final class StarForm {
         sendForm(p, time(p));
     }
 
+    /** Crowned Star (StarResonance): the halo fills up to {@code n} stars. */
+    static void grow(ServerPlayer p, int n) {
+        if (!in(p)) return;
+        S s = st(p);
+        ServerLevel sl = p.serverLevel();
+        List<Stars.Star> h = halo(p);
+        int need = n - h.size();
+        for (int i = 0; i < need; i++) {
+            Stars.Star star = Stars.place(sl, p.getUUID(), haloAt(p, h.size(), n, sl.getGameTime()), (int) Math.max(40, s.until - sl.getGameTime()) + 1240, false, 99);
+            star.power = 0.8f;
+            s.halo.add(star);
+        }
+    }
+    /** Crowned Star: the form lasts at least until {@code until} (while Starborn burns). */
+    static void hold(ServerPlayer p, long until) { S s = STATE.get(p.getUUID()); if (s != null && s.until != 0 && s.until < until) s.until = until; }
+    static int testHalo(ServerPlayer p) { return halo(p).size(); }
+    static long testUntil(ServerPlayer p) { S s = STATE.get(p.getUUID()); return s == null ? 0 : s.until; }
+
     /** Where halo star {@code i} of {@code n} stands now: a tilted ring over your shoulders, slowly turning. */
     static Vec3 haloAt(ServerPlayer p, int i, int n, long now) {
         double a = now * 0.05 + i * Math.PI * 2 / n;

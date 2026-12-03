@@ -39,7 +39,7 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
 - Server sends `FxPacket`s; client renderers draw them (`client/FxRenderer` dispatches by `shape`). The newer
   grimoires each have their own renderer: Meridian 99 (`MeridianFxClient`), Vector 100, Ill Omen 101, Quiet Fuse 102,
   Foreseen 103, Bound Demon + Last Seraph 104 (`BoundFxClient`), Dungeon Rift crack 105 (`RiftCrackClient`), Black/Dark Grimoire
-  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`), Slash 110 (`SlashFxClient`), Stars 111 (`StarFxClient`), Rift last-foes marker + trap lasers 112 (`RiftMarkerClient`, kind 1 = lasers). Next free shape: 113 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
+  particles 106 (`EdgeParticles`; tree wheel kinds 21-24 Wind/Meridian, 30-34 Overdrive/Weather). Parasite 108 + Hunger Blade 109 (`BeastFxClient`, sent by `server/BeastFx`), Slash 110 (`SlashFxClient`), Stars 111 (`StarFxClient`), Rift last-foes marker + trap lasers 112 (`RiftMarkerClient`, kind 1 = lasers), Star Brand forms 113 (`StarbornClient`: kind 0 Starborn wings+halo, 1 Brand IV halo). Next free shape: 114 (byte, max 127). Ill Omen's calamity scenes: shape 101 kind 20 (`CalamityScenes`, timed by `OmenFx.DELAY`).
 - Primitives: `GravityFxClient.gseg/gstrip/ring/bring/gglow` (additive glow), `FxBase.quad` (solid; draw both
   windings), `VectorFxClient.sseg/sstrip` (solid strips), `FuseFxClient.puff`, `OmenFxClient.fan/blob`,
   `BoundFxClient.cube/crystal` (salt cubes), `BoundFxClient.featherAt`.
@@ -94,13 +94,19 @@ tools in `tools/` (Python; Blender scripts in `tools/blender`).
   the way out (`Rifts.circle/rising/exitThrough`, tear = shape 105). Exam Hall bosses: `entity/ExamBoss` (kind in the flag's low
   2 bits, extra above) + `entity/ExamMark` (pillars/tomes) + `server/ExamBossAI` + `client/ExamBossRenderer`/`ExamBossFx`,
   skins `tools/exam_boss_skins.py`. Second Shower: no knockback (`SkyTrees.STILL`). Arc IV batch 1: `StoryArc4`, `StoryStage4`
-  (Lanternmere 7, Crater 8), `StarBrand` (Brand III), Veiled Choir = WildFolk family CHOIR (`VeiledChoir`).
+  (Lanternmere 7, Crater 8), `StarBrand` (Brand III), Veiled Choir = WildFolk family CHOIR (`VeiledChoir`). Arc IV batch 2: ch4 the Broken Hill (`StoryStage.HILL` 9, `StoryStage4.brokenHill`), Ilsa light NPC
+  (STORY_ILSA_LIGHT), vote flags share/seal; Brand IV Halo/Star Seal + Brand V Starborn and its star moves in `StarBrand`
+  (Brand key cycles moves while V burns; V takes no health; `Brand.price`). Arc IV batch 3: `StarResonance` (Starborn + a mode = Resonance:
+  per-grimoire look kinds 2-7 in `StarbornClient`, +20% not 45%, one finisher a burn; + Star Form/Twin Sky/Eclipse = Kindred
+  Light kinds 8-10 - Crowned Star, Open Heaven, Two Suns), ch5 Emberfall Ridge (`StoryStage.RIDGE` 10) with Reachers, ch6 the
+  Last Light (`HEART` 11, a black hollow round a floating disc) with the Starless Maw (`entity/StarlessMaw`, `MawAI`, drawn by
+  `client/MawClient`; Reacher too); arc complete = ch 7. The Broken Hill was rebuilt (flag "sun9b").
 - GitHub Actions: if `check.sh` can't find runs (push events lagging), dispatch by hand: `gh workflow run build.yml|tests.yml|ui.yml --ref smoketest`
   and watch the returned run ids; then fetch the result branches as check.sh does.
 - Slash was fully reworked (1.130.0): new moves, numbers, names (lang), icons (`tools/blade_tree_icons.py`), its own renderer.
 - Spell wheel themes: `client/GrimoireWheel` THEMES, one per grimoire index (0-46); the Scarlet Moon ice look is `ICE` (100).
 
-## Where things stand (1.135.0, pushed)
+## Where things stand (1.138.0, pushed)
 - Done: unique effects for Meridian, Vector, Ill Omen, Quiet Fuse, Foreseen, Bound Demon/Last Seraph; Ill Omen tree;
   own book rings; keep grimoire on death; soulbound grimoires; 20% spell reach; heavier hits; tower stair.
 - Done too: realistic particle layer for all six (Vector anime redo, Quiet Fuse, Ill Omen, Foreseen, Meridian, Bound/Seraph). Old plan: a realistic particle layer (like Wind) for those six grimoires, and Vector

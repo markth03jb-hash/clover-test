@@ -32,6 +32,10 @@ import net.minecraftforge.fml.common.Mod;
  *       three fights won with it burning, never under half health), it takes 1 every two seconds.</li>
  * </ul>
  * <ul>
+ *   <li><b>Brand IV - Halo / Star Seal</b> (Arc IV ch4, the party's choice): 40%; Halo takes one blow (up to 6) every
+ *       8 s while it burns, or Star Seal makes foes your star marks strike hit 30% softer for 3 s.</li>
+ *   <li><b>Brand V - Starborn</b> (Arc IV ch6): 45% for 60 s (then 150 s asleep), light wings and a halo, marks burst for
+ *       4, and the Brand key fires the star moves (StarBrand). The star feeds it: it takes no health.</li>
  *   <li><b>Brand III - Star Spark</b> (Arc IV ch2): 35%; every spell hit leaves a star mark that bursts 2 s later
  *       (StarBrand). From ch3, sneak and press X while it burns for Flare Step (an 8-block blink, 6 s).</li>
  * </ul>
@@ -63,22 +67,33 @@ public final class Brand {
         long now = p.serverLevel().getGameTime();
         long[] s = st(p);
         if (stage >= 3 && burning(p) && p.isShiftKeyDown()) { StarBrand.flareStep(p); return; }   // Brand III: Flare Step
+        if (stage >= 5 && burning(p)) { if (!StarResonance.finisher(p)) StarBrand.nextMove(p); return; }   // Starborn: a Resonance finisher, or the next ready star move
         if (now < s[1]) { p.displayClientMessage(Component.literal("The Brand is spent. " + (s[1] - now + 19) / 20 + " s.").withStyle(ChatFormatting.GRAY), true); return; }
-        s[0] = now + LASTS; s[1] = now + SLEEPS; s[2] = 0; s[3] = 0;
+        int lasts = stage >= 5 ? LASTS_V : LASTS, sleeps = stage >= 5 ? SLEEPS_V : SLEEPS;
+        s[0] = now + lasts; s[1] = now + sleeps; s[2] = 0; s[3] = 0;
         double power = stage >= 3 ? 0.35 + 0.05 * (Math.min(stage, 5) - 3) : 0.2 + 0.1 * (stage - 1);   // III +35%, IV +40%, V +45%
-        TimedModifiers.apply(p, AttributeRegistry.SPELL_POWER.get(), POWER, "Ember Surge", power, AttributeModifier.Operation.MULTIPLY_BASE, LASTS);
-        TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, SPEED, "Ember Surge", stage >= 2 ? 0.15 : 0.1, AttributeModifier.Operation.MULTIPLY_TOTAL, LASTS);
+        TimedModifiers.apply(p, AttributeRegistry.SPELL_POWER.get(), POWER, "Ember Surge", StarBrand.power(p, power), AttributeModifier.Operation.MULTIPLY_BASE, lasts);
+        TimedModifiers.apply(p, Attributes.MOVEMENT_SPEED, SPEED, "Ember Surge", stage >= 2 ? 0.15 : 0.1, AttributeModifier.Operation.MULTIPLY_TOTAL, lasts);
+        StarBrand.lit(p, stage, lasts);
+        if (stage >= 5) StarResonance.lit(p);
         var sl = p.serverLevel();
         FxSend.ring(sl, Fx.FIRE, p.position().add(0, 0.1, 0), 0.4f, 3.2f, 0.1f, 14);
         FxSend.ring(sl, Fx.FUEGO, p.position().add(0, 1.1, 0), 0.2f, 1.4f, 0.06f, 10);
         sl.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1f, 0.6f);
         sl.playSound(null, p.blockPosition(), SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 0.6f, 0.5f);
-        p.displayClientMessage(Component.literal("BRAND " + roman(stage) + " - " + NAMES[Math.min(stage, NAMES.length - 1)].toUpperCase()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+        p.displayClientMessage(Component.literal("BRAND " + roman(stage) + " - " + name(p, stage).toUpperCase()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
         boolean fight = !sl.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16), m -> m instanceof Enemy && m.isAlive()).isEmpty();
         Story.Party pt = Story.partyOf(p);
         if (pt != null) { StoryArc1.onBrand(p.server, pt, p, fight); pt.dirty = true; }
         Story.sync(p, null);
     }
+
+    /** Brand IV is Halo or Star Seal, as the party chose on the Broken Hill. */
+    static String name(ServerPlayer p, int stage) {
+        if (stage == 4) { Story.Party pt = Story.partyOf(p); return pt != null && pt.flag("seal") ? "Star Seal" : "Halo"; }
+        return NAMES[Math.min(stage, NAMES.length - 1)];
+    }
+    public static final int LASTS_V = 1200, SLEEPS_V = 3000;   // Starborn (Brand V): 60 s, then it sleeps 150 s
 
     public static String roman(int n) { return new String[]{"0", "I", "II", "III", "IV", "V"}[Math.max(0, Math.min(5, n))]; }
 
@@ -88,13 +103,15 @@ public final class Brand {
         long[] s = STATE.get(p.getUUID());
         if (s == null) return;
         if (p.serverLevel().getGameTime() >= s[0]) {   // it's gone out: was that fight held? (Arc III)
+            StarResonance.out(p);
             if (s[0] > 0 && s[3] != 2) { if (s[3] == 0 && s[2] > 0) StoryArc3.onBrandHeld(p); s[3] = 2; }
             return;
         }
         if (p.getHealth() < p.getMaxHealth() * 0.5f) s[3] = 1;
         Story.Party pt = Story.partyOf(p);
         int every = pt != null && pt.flag("brandHeld") ? 40 : 20;   // held (Arc III): it takes half as much
-        if (Story.brand(p) >= 2 && p.tickCount % every == 0 && p.getHealth() > 1.5f) p.setHealth(Math.max(1f, p.getHealth() - 1f));   // Cinderheart takes its price
+        if (p.tickCount % every == 0) price(p);
+        if (Story.brand(p) >= 5) StarResonance.tick(p);
         Vec3 arm = p.position().add(Vec3.directionFromRotation(0, p.yBodyRot + 90).scale(-0.35)).add(0, 1.05, 0);   // the right arm
         Kit.orb(p.serverLevel(), Fx.FIRE, arm, new Vec3(0, 0.05, 0), 0.08f, 10);
     }
@@ -128,6 +145,30 @@ public final class Brand {
     @SubscribeEvent public static void onStopping(net.minecraftforge.event.server.ServerStoppingEvent e) { STATE.clear(); KINDLED.clear(); }
 
     static void testReset(ServerPlayer p) { STATE.remove(p.getUUID()); }
+    /** Ticks the Brand still burns. */
+    static int left(ServerPlayer p) { return (int) Math.max(0, st(p)[0] - p.serverLevel().getGameTime()); }
+    /** The Starless Maw puts your light out: the Brand stops burning, and can't be lit again for {@code ticks}. */
+    static void douse(ServerPlayer p, int ticks) {
+        long now = p.serverLevel().getGameTime();
+        long[] s = st(p);
+        if (s[0] > now) {
+            s[0] = now;
+            TimedModifiers.remove(p, AttributeRegistry.SPELL_POWER.get(), POWER);
+            TimedModifiers.remove(p, Attributes.MOVEMENT_SPEED, SPEED);
+            StarBrand.form(p, 0, 0);
+            StarResonance.out(p);
+        }
+        s[1] = Math.max(s[1], now + ticks);
+        Story.sync(p, null);
+    }
+    /** Ready to burn again at once (the star wakes in the Maw fight). */
+    static void rekindle(ServerPlayer p) { long[] s = st(p); s[1] = Math.min(s[1], p.serverLevel().getGameTime()); Story.sync(p, null); }
+    /** Cinderheart takes its price (Brand II-IV); Starborn (V) is fed by the star and takes none. */
+    static void price(ServerPlayer p) {
+        if (Story.brand(p) >= 2 && Story.brand(p) < 5 && p.getHealth() > 1.5f) p.setHealth(Math.max(1f, p.getHealth() - 1f));
+    }
+    /** Tests (players aren't ticked): the price of a burn this many ticks long. */
+    static void tickForTest(ServerPlayer p, int ticks) { for (int i = 0; i < ticks; i += 20) if (burning(p)) price(p); }
     /** Tests: as if a burn just ended - with a kill in it, and held or not. */
     static void testBurnOut(ServerPlayer p, boolean held) { long[] s = st(p); s[0] = p.serverLevel().getGameTime() - 1; s[2] = 1; s[3] = held ? 0 : 1; }
 }

@@ -57,7 +57,8 @@ import java.util.function.Supplier;
  * Grimoire Mastery: every grimoire levels up from 1 to 5 as you fight with its magic, and its stronger spells unlock
  * as it does. Progress is stored on the book itself (item NBT), so a book keeps its level wherever it goes.
  *
- *  XP:      1 per point of damage your book's spells deal (capped at the target's remaining health), +15 per kill,
+ *  XP:      1 per point of damage your book's spells deal (capped at the target's remaining health), +15 per kill
+ *           (ordinary mobs give 3/4 of both, 1.138.0),
  *           +300 for a boss, +3 per second while one of the book's modes is active. Passive animals, villagers and
  *           armor stands give nothing. No diminishing returns. Tuned so a book is mastered in about an hour of fighting.
  *  Levels:  each level above 1 also gives +4% spell power, +3% cooldown reduction and +50 max mana while equipped.
@@ -105,6 +106,8 @@ public final class GrimoireMastery {
     /** Hooded mages teach more than ordinary mobs: their damage counts triple and a kill adds a bonus. */
     private static final float MAGE_XP_MULT = 3f, MAGE_KILL_XP = 60f;
     private static final float KILL_XP = 15, BOSS_XP = 300, MODE_XP_PER_SECOND = 3;
+    /** Ordinary mobs (not bosses, not mages) give a quarter less mastery from fighting (owner's call, 1.138.0); quests and bounties are unchanged. */
+    public static final float COMMON_MOB_XP = 0.75f;
 
     private static final UUID POWER_ID = UUID.fromString("b7d3c1a0-3f1e-4a7b-9c11-5e0d6a100101");
     private static final UUID COOLDOWN_ID = UUID.fromString("b7d3c1a0-3f1e-4a7b-9c11-5e0d6a100102");
@@ -465,7 +468,7 @@ public final class GrimoireMastery {
         String spell = spellOf(e.getSource());
         if (spell == null || !worthXp(e.getEntity())) return;
         float dealt = Math.min(e.getAmount(), Math.max(0f, e.getEntity().getHealth()));
-        award(p, spell, e.getEntity() instanceof com.ironspellgrimoire.entity.MageEnemy ? dealt * MAGE_XP_MULT : dealt);
+        award(p, spell, e.getEntity() instanceof com.ironspellgrimoire.entity.MageEnemy ? dealt * MAGE_XP_MULT : common(e.getEntity()) ? dealt * COMMON_MOB_XP : dealt);
     }
 
     @SubscribeEvent
@@ -475,7 +478,13 @@ public final class GrimoireMastery {
         LivingEntity t = e.getEntity();
         if (spell == null || !worthXp(t)) return;
         boolean boss = t.getType().is(Tags.EntityTypes.BOSSES) || t instanceof Warden;
-        award(p, spell, KILL_XP + (boss ? BOSS_XP : 0) + (t instanceof com.ironspellgrimoire.entity.MageEnemy ? MAGE_KILL_XP : 0));
+        award(p, spell, (common(t) ? KILL_XP * COMMON_MOB_XP : KILL_XP) + (boss ? BOSS_XP : 0) + (t instanceof com.ironspellgrimoire.entity.MageEnemy ? MAGE_KILL_XP : 0));
+    }
+
+    /** An ordinary mob: not a boss, not an enemy mage. */
+    static boolean common(LivingEntity t) {
+        return !(t instanceof com.ironspellgrimoire.entity.MageEnemy) && !(t instanceof com.ironspellgrimoire.entity.AddonBoss)
+                && !t.getType().is(Tags.EntityTypes.BOSSES) && !(t instanceof Warden);
     }
 
     // ------------------------------------------------------------------ level bonuses, mode XP

@@ -249,6 +249,134 @@ public final class UiShotsServer {
                 p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
                 p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 165, 28);
             }
+            case "hill" -> {   // chapter 4: the Broken Hill from the south, up the path to the split top
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StoryArc4.toChapter(p.server, pt, 3);
+                pt.step = 9;   // no foes, no scenes while the pictures are taken
+                var at = StoryStage.at(pt.id, StoryStage.HILL, 0, 12, 44);
+                StoryStage.enter(p, pt, StoryStage.HILL, at, 180);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 14);
+            }
+            case "ilsa" -> {   // Ilsa, half made of light, on the hilltop
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.HILL, StoryStage4.HILL_ILSA[0] - 0.5, StoryStage4.HILL_ILSA[1] + 0.6, StoryStage4.HILL_ILSA[2] + 3.6);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 180, 8);
+                for (var n : StoryArc1.npcs(StoryStage.rift(p.server), pt, com.ironspellgrimoire.registry.AddonEntities.STORY_ILSA_LIGHT.get())) {   // she turns to you
+                    n.setNoAi(true); n.setYRot(0); n.setYBodyRot(0); n.setYHeadRot(0);
+                }
+            }
+            case "starborn" -> {   // Brand V lit on the hilltop: wings and halo; three foes to show the star moves on
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                pt.set("share");
+                Story.setBrand(p, 5); pt.brand = 5;
+                Brand.testReset(p); StarBrand.testReset(p);
+                var at = StoryStage.at(pt.id, StoryStage.HILL, -6, 6, 12);   // off the crack
+                var g = FxLib.ground(StoryStage.rift(p.server), at.x, at.y + 4, at.z, 16);
+                if (g != null) at = g;
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 0, 10);   // facing down the hill for the front shot
+                Brand.use(p);
+                var rift = StoryStage.rift(p.server);
+                for (int i = 0; i < 3; i++) {
+                    var h = net.minecraft.world.entity.EntityType.HUSK.create(rift);
+                    if (h == null) continue;
+                    var ht = at.add((i - 1) * 3, 0, -5 - Math.abs(i - 1));
+                    var hg = FxLib.ground(rift, ht.x, ht.y + 4, ht.z, 12);
+                    if (hg != null) ht = hg;
+                    h.moveTo(ht.x, ht.y, ht.z, 0, 0); h.setNoAi(true); h.setInvulnerable(true);
+                    rift.addFreshEntity(h);
+                }
+            }
+            case "move_fall" -> { p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 22); Brand.use(p); }
+            case "move_const" -> { p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 10); Brand.use(p); }
+            case "move_nova" -> Brand.use(p);
+            case "hill_top" -> {   // the reworked hilltop: menhirs, lintels, the split, the scorched star
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.HILL, 9, 13, 14);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 145, 28);
+            }
+            case "look2", "look3", "look4", "look5", "look6", "look7", "look8", "look9", "look10" -> {   // Resonance and Kindred Light, on the hill
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                int k = Integer.parseInt(what.substring(4));
+                if (!p.isCreative()) { p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities(); }
+                Story.setBrand(p, 5); pt.brand = 5;
+                var at = StoryStage.at(pt.id, StoryStage.HILL, -6, 6, 12);
+                var g = FxLib.ground(StoryStage.rift(p.server), at.x, at.y + 4, at.z, 16);
+                if (g != null) at = g;
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 200, 5);
+                if (StarForm.in(p)) StarForm.end(p, "");
+                TwinsFx.root(p).putLong("eclipse", 0);
+                StarResonance.testForce(p, -1);
+                if (!Brand.burning(p)) { Brand.testReset(p); Brand.use(p); }
+                if (k == StarResonance.CROWNED) StarForm.crown(p, 1f);
+                else if (k == StarResonance.SUNS) TwinsFx.root(p).putLong("eclipse", p.serverLevel().getGameTime() + 400);
+                else StarResonance.testForce(p, k);
+                StarResonance.tick(p);
+            }
+            case "ridge" -> {   // chapter 5: Emberfall Ridge from the road, Ilsa at the watch-post
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                StarResonance.testReset(p); if (StarForm.in(p)) StarForm.end(p, ""); TwinsFx.root(p).putLong("eclipse", 0);
+                StoryArc4.toChapter(p.server, pt, 4);
+                pt.step = 9;
+                var at = StoryStage.at(pt.id, StoryStage.RIDGE, 6, 9, 26);
+                StoryStage.enter(p, pt, StoryStage.RIDGE, at, 180);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 165, 12);
+            }
+            case "reachers" -> {   // the Maw's hands rising round Ilsa
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var rift = StoryStage.rift(p.server);
+                var c = StoryStage.at(pt.id, StoryStage.RIDGE, StoryStage4.RIDGE_ILSA[0], StoryStage4.RIDGE_ILSA[1], StoryStage4.RIDGE_ILSA[2]);
+                for (int i = 0; i < 4; i++) { double a = i * 1.6 + 0.4; MawAI.spawnReacher(rift, pt, StoryStage.RIDGE, c.add(Math.cos(a) * 4, 2, Math.sin(a) * 4 + 2)); }
+                var at = c.add(1, 2.5, 9);
+                p.teleportTo(rift, at.x, at.y, at.z, 175, 14);
+            }
+            case "heart" -> {   // chapter 6: the Last Light, and the Maw
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var rift = StoryStage.rift(p.server);
+                for (var r : rift.getEntitiesOfClass(com.ironspellgrimoire.entity.Reacher.class, p.getBoundingBox().inflate(80))) r.discard();
+                StoryArc4.toChapter(p.server, pt, 5);
+                pt.step = 9;
+                var at = StoryStage.at(pt.id, StoryStage.HEART, 3, 3, 20);
+                StoryStage.enter(p, pt, StoryStage.HEART, at, 180);
+                p.getAbilities().mayfly = true; p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.teleportTo(rift, at.x, at.y, at.z, 175, 2);
+                StoryArc4.spawnMaw(rift, pt, 1);
+                for (var b : StoryArc4.maw(rift, pt)) b.setNoAi(true);   // still, for the pictures
+            }
+            case "maw_close" -> {
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var at = StoryStage.at(pt.id, StoryStage.HEART, -4, 5, -5);
+                p.teleportTo(StoryStage.rift(p.server), at.x, at.y, at.z, 160, 5);
+            }
+            case "hunger" -> {   // phase 3: the edge eaten (the Maw's own tick, so its AI runs for this one)
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                var rift = StoryStage.rift(p.server);
+                for (var b : StoryArc4.maw(rift, pt)) { b.setNoAi(false); b.setPhase(3); b.hungerAt = rift.getGameTime() - 300; b.swallowCd = 9999; b.boltCd = 9999; b.rainCd = 9999; b.reachCd = 9999; }
+                var at = StoryStage.at(pt.id, StoryStage.HEART, 0, 16, 26);
+                p.teleportTo(rift, at.x, at.y, at.z, 180, 38);
+            }
+            case "heart_done" -> {
+                Story.Party pt = Story.partyOf(p);
+                if (pt == null) return;
+                for (var b : StoryArc4.maw(StoryStage.rift(p.server), pt)) b.discard();
+            }
+            case "brand_done" -> {
+                for (var h : StoryStage.rift(p.server).getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(40))) h.discard();
+                Brand.testReset(p); StarBrand.testReset(p);
+            }
             case "choir" -> {   // the Choir in Lanternmere's dusk: a Veiler, a Cantor, the Precentor
                 Story.Party pt = Story.partyOf(p);
                 if (pt == null) return;

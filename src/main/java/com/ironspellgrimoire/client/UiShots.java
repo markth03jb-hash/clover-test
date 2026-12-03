@@ -267,6 +267,29 @@ public final class UiShots {
         steps.add(new Step("story4_lantern_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "lantern_look")); }, 120, true));
         steps.add(new Step("story4_crater", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "crater")); }, 160, true));
         steps.add(new Step("story4_choir", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "choir")); }, 50, true));
+        steps.add(new Step("story4_hill_view", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "hill")); }, 160, true));
+        steps.add(new Step("story4_ilsa", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "ilsa")); }, 40, true));
+        steps.add(new Step("story4_starborn", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); onServer(p -> UiShotsServer.story(p, "starborn")); }, 40, true));
+        steps.add(new Step("story4_starborn_back", () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 6, true));
+        steps.add(new Step("story4_starborn_turn", () -> onServer(p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, 10)), 6, true));
+        steps.add(new Step("story4_falling_light", () -> onServer(p -> UiShotsServer.story(p, "move_fall")), 34, true));
+        steps.add(new Step("story4_constellation", () -> onServer(p -> UiShotsServer.story(p, "move_const")), 14, true));
+        steps.add(new Step("story4_supernova", () -> onServer(p -> UiShotsServer.story(p, "move_nova")), 32, true));
+        steps.add(new Step("story4_brand_done0", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
+        steps.add(new Step("story4_hill_top", () -> onServer(p -> UiShotsServer.story(p, "hill_top")), 60, true));
+        for (int k : new int[]{2, 3, 4, 5, 6, 7, 8, 9, 10}) {
+            final int kk = k;
+            String nm = new String[]{"", "", "asta", "yami", "yuno", "luck", "leona", "zenon", "crowned", "heaven", "suns"}[k];
+            steps.add(new Step((k < 8 ? "res_" : "kin_") + nm, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); onServer(p -> UiShotsServer.story(p, "look" + kk)); }, 24, true));
+        }
+        steps.add(new Step("res_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
+        steps.add(new Step("story5_ridge", () -> onServer(p -> UiShotsServer.story(p, "ridge")), 160, true));
+        steps.add(new Step("story5_reachers", () -> onServer(p -> UiShotsServer.story(p, "reachers")), 40, true));
+        steps.add(new Step("story6_heart", () -> onServer(p -> UiShotsServer.story(p, "heart")), 200, true));
+        steps.add(new Step("story6_maw", () -> onServer(p -> UiShotsServer.story(p, "maw_close")), 30, true));
+        steps.add(new Step("story6_hunger", () -> onServer(p -> UiShotsServer.story(p, "hunger")), 60, true));
+        steps.add(new Step("story6_done", () -> onServer(p -> UiShotsServer.story(p, "heart_done")), 4, false));
+        steps.add(new Step("story4_brand_done", () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.story(p, "brand_done")); }, 4, false));
         steps.add(new Step("story_clear", () -> { mc.setScreen(null); onServer(p -> UiShotsServer.story(p, "clear")); }, 30, true));
         steps.add(new Step("el_mobs", () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); onServer(p -> UiShotsServer.elites(p, "mobs")); }, 16, true));
         steps.add(new Step("el_codex", () -> mc.setScreen(new CodexScreen(CodexScreen.chapter("Elite Mobs"))), 10, false));

@@ -108,7 +108,7 @@ public final class StoryClient {
 
     static String brandLine() {
         int b = state.getInt("brand");
-        String name = "Brand " + new String[]{"0", "I", "II", "III", "IV"}[Math.min(4, b)];
+        String name = "Brand " + new String[]{"0", "I", "II", "III", "IV", "V"}[Math.min(5, b)];
         int on = left("brandOn"), cd = left("brandCd");
         String key = BRAND.getTranslatedKeyMessage().getString();
         return on > 0 ? name + ": burning " + (on + 19) / 20 + " s" : cd > 0 ? name + ": " + (cd + 19) / 20 + " s" : name + ": ready [" + key + "]";

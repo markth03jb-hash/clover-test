@@ -267,6 +267,7 @@ public final class TwinsFx {
         t.invulnerableTime = 0;
         AstaFx.damage(p, t, dmg, "twin_arts");
         addXp(p, twin, dmg * 0.1f * weigh(p, twin));
+        if (twin == NYX) StarResonance.nyxHit(p, t);   // Two Suns: Nyx's crescents leave star marks
         if (twin == SOL && !burning && (perk(p, SOL, 0, 1) || noon(p))) burn(p, t, 2, dmg * 0.15f);   // Kindling, High Noon: Sol's hits burn
     }
     static boolean burning;

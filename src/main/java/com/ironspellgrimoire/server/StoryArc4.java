@@ -36,7 +36,12 @@ import net.minecraft.world.phys.Vec3;
  *       (Arc III: if the party went down for the Mirefolk, Old Sedge guides you here.)</li>
  *   <li><b>The Hunters:</b> back in Lanternmere, the Veiled Choir come for Ilsa - three waves, then their Precentor.
  *       Corvin is wounded. Flare Step. (Arc III: if the party held Ashwick, Reeve Maren's militia stand with you.)</li>
- *   <li>Chapters 4 to 6 (the choice on the broken hill, the Starless Maw, Last Light) come with the next batches.</li>
+ *   <li><b>Ilsa</b> (ch4): the Broken Hill - share the star (Halo) or seal it in her (Star Seal). Brand IV.</li>
+ *   <li><b>The Thing It Fled</b> (ch5): Emberfall Ridge - three waves of Reachers, then hold Ilsa's light for 60 s
+ *       while the Maw tastes it.</li>
+ *   <li><b>Last Light</b> (ch6): the heart-stone in the dark - the Starless Maw (MawAI). At 2/3 it puts every light
+ *       out, and the star wakes: Brand V, Starborn. Its death, then the ending (Share: Ilsa lives with half a star;
+ *       Seal: she sleeps under the stones, the star asleep in her).</li>
  * </ol>
  */
 public final class StoryArc4 {
@@ -48,8 +53,10 @@ public final class StoryArc4 {
             "Word from Lanternmere: a village saved from the Hollowfolk by a girl made of light. The fires she left are still burning - white, and cold. Ilsa is there.",
             "Every fragment of the star that fell on Emberfall is rising out of its crater. Go to the heart of it, with the Brand burning, and see what it shows you.",
             "Someone has been buying the star-marked for years: the Choir. Now they have come for Ilsa themselves. Hold Lanternmere.",
-            "Chapter 4 - the broken hill, and the choice - comes in the next update.",
-            "", "", "", ""};
+            "On the Broken Hill above Lanternmere, Ilsa is turning to light. The star can't stay in her much longer as she is. Decide - together - what to do with it.",
+            "The stars are going out over Emberfall Ridge, one by one, from the north. The thing the star fled has found it. Hold the ridge - and hold Ilsa's light while it reaches for her.",
+            "The Maw has torn the crater's heart-stone out of the world and taken it into the dark, with Ilsa on it. Follow. Stand in the last light. End it.",
+            "", "The Starless Maw is gone, and the stars it ate are back in the sky. ARC IV - THE FALLEN STAR - complete."};
 
     // ================================================================== the scenes
     static List<String[]> scene(String id, Story.Party pt) {
@@ -121,9 +128,65 @@ public final class StoryArc4 {
                     "ilsa", "The star knows that light. It's afraid of it. The thing it fled - they serve it. They're feeding it.",
                     "narrator", "Your arm flares, and for a heartbeat you are somewhere else - three steps away, with no road between. FLARE STEP: sneak and press the Brand key while it burns.",
                     "ilsa", "I'm going up the old hill road tonight. I need to hear it without anyone else in the way. ...Come in the morning. Please.");
+            case "hill_arrive" -> Story.lines(
+                    "narrator", "Morning. The hill above Lanternmere has split in two in the night, as if something tried to climb out of it. White fire burns in the crack.",
+                    "corvin", "(leaning on a staff, grey still) She's at the top. In the stones. ...There are veils on the slope. The Choir didn't all leave.");
+            case "hill_clear" -> Story.lines(
+                    "corvin", "That's the last of them. Go up. I'll - I'll be a minute behind you.");
+            case "ilsa_choice" -> Story.lines(
+                    "narrator", "Ilsa sits in the broken ring of stones. Half of her is light now - her arm, her shoulder, the side of her face. Her eyes are gold.",
+                    "ilsa", "It's not trying to hurt me. It's just... too big. It's a star. It wasn't meant to fit in a girl from Emberfall.",
+                    "ilsa", "It says there are two ways. It can be shared - half of it goes into your Brand, and it speaks to both of us. Or the Brand can close round it - seal it in me, quiet, the way the Brand holds the fire.",
+                    "corvin", "Shared, it spreads the weight - and it spreads the danger. Sealed, she keeps her own face, and carries it alone. There's no wrong answer. Just a different one.",
+                    "ilsa", "...Decide with me. Please. I don't want to choose this by myself.");
+            case "share_after" -> Story.lines(
+                    "narrator", "You take her hand. The light runs out of her arm and into yours, along the Brand, and the Brand drinks it - half of a star.",
+                    "star", "...Two of you. Good. Two can hold more than one. Listen, both of you: the Maw is close.",
+                    "ilsa", "(her face her own again, nearly) I can breathe. It's lighter. You can hear it too, can't you?",
+                    "narrator", "BRAND IV - HALO. While the Brand burns, a halo of light takes one blow for you every 8 seconds. In time, the star will wake fully in you: Starborn.");
+            case "seal_after" -> Story.lines(
+                    "narrator", "You lay your arm against hers. The Brand closes round the light in her like a hand round a candle - and holds.",
+                    "ilsa", "(very quiet) ...It's still there. I can feel it, asleep. But it's mine to carry now. Mine.",
+                    "corvin", "Then we'll carry you. That's how this works.",
+                    "narrator", "BRAND IV - STAR SEAL. While the Brand burns, foes your star marks strike hit 30% softer for 3 s. Ilsa will fight beside you at the end.");
+            case "ridge_arrive" -> Story.lines(
+                    "narrator", "Dusk on Emberfall Ridge. Below, Lanternmere's watch-fires. Above - the stars are going out. Not setting. Going out, one by one, from the north.",
+                    "ilsa", (share(pt) ? "We both feel it, don't we? " : "") + "It's here. It's been following the light the whole way down, and now it's found the end of the trail. Me.",
+                    "corvin", "Then it can come through us. Hands out of the ground - there! Cut them down!");
+            case "maw_tastes" -> Story.lines(
+                    "narrator", "The last star over the ridge goes out. Something leans down out of the dark sky - not a face. A mouth, ringed in glass, as wide as the hill.",
+                    "star", "IT TASTES US. HOLD THE LIGHT. HOLD HER.",
+                    "ilsa", "It's pulling - it's pulling it out of me - don't let go of me!",
+                    "corvin", "Stand round her! Whatever comes up out of the ground, cut it! Hold for as long as it takes!");
+            case "maw_comes" -> Story.lines(
+                    "narrator", "The mouth closes on nothing - and the ground under the ridge tears. The crater's heart-stone rises out of the world, Ilsa on it, up into the dark.",
+                    "corvin", "ILSA! ...It's taken the stone. Taken her. The light's still on it - I can see it, way up. We can follow the light.",
+                    "star", "WE ARE HERE. FOLLOW. THE LAST LIGHT IS STILL OURS.");
+            case "heart_arrive" -> Story.lines(
+                    "narrator", "No sky. No ground but this - a disc of pale stone hanging in the dark, eight white fires round it, and at its heart, Ilsa, burning.",
+                    "ilsa", "You came. You came all the way up. ...It's right there. Behind the last stars. Don't look at it too long.",
+                    "narrator", "The dark opens. The Starless Maw.");
+            case "star_wakes" -> Story.lines(
+                    "narrator", "Every light goes out. The fires, the stone, the Brand in your arm - cold. Dark. The Maw breathes in.",
+                    "ilsa", share(pt) ? "No - no, it's half yours, it's ALWAYS been half yours - take it, take all of it!" : "I'm letting go of the seal. Take it. It was never meant to sleep. Wake up!",
+                    "star", "WE ARE NOT ONLY A LIGHT. WE ARE A STAR. AND A STAR IS BORN, NOT GIVEN.",
+                    "narrator", "BRAND V - STARBORN. Wings of light, a halo of stars, and the star moves on the Brand key while it burns. Light it - now.");
+            case "ending_share" -> Story.lines(
+                    "narrator", "The Maw gives the stars back as it dies. They go up out of it like sparks off a fire - and stay, all of them, where they belong.",
+                    "narrator", "The heart-stone drifts down onto the Broken Hill as gently as a leaf. Ilsa walks off it on her own feet.",
+                    "ilsa", "Half of it's still in me. Half's in you. ...It's quieter now. It's not running any more. Neither am I.",
+                    "corvin", "Lanternmere's going to need a watch-light. I think it's got one.",
+                    "narrator", "Ilsa stays in Lanternmere. On clear nights the cold white fires in its scorches burn a little warmer. ARC IV - THE FALLEN STAR - complete.");
+            case "ending_seal" -> Story.lines(
+                    "narrator", "The Maw gives the stars back as it dies. They go up out of it like sparks off a fire - and stay, all of them, where they belong.",
+                    "narrator", "The heart-stone drifts down onto the Broken Hill. Ilsa is asleep on it, the seal closed again round the star, glowing softly under her skin.",
+                    "corvin", "She'll wake. When it's ready to be carried and not hidden - she'll wake. And I'll be here.",
+                    "narrator", "They raise the fallen stones on the hill round her. Corvin keeps the watch. Some nights the stones hum. ARC IV - THE FALLEN STAR - complete.");
             default -> Story.lines("narrator", "...");
         };
     }
+
+    static boolean share(Story.Party pt) { return !pt.flag("seal"); }
 
     static void play(MinecraftServer s, Story.Party pt, String id, String... choices) { Story.talk(s, pt, id, scene(id, pt), choices); }
     static Vec3 pos(Story.Party pt, int place, double[] a) { return StoryStage.at(pt.id, place, a[0], a[1], a[2]); }
@@ -151,9 +214,11 @@ public final class StoryArc4 {
         if (ch >= 1) Story.raiseBrand(s, pt, 2);
         if (ch >= 2) Story.raiseBrand(s, pt, 3);   // the vision in the crater: Star Spark
         if (ch >= 3) pt.set("flareStep");
+        if (ch >= 4) Story.raiseBrand(s, pt, 4);   // the choice on the hill: Halo or Star Seal
+        if (ch >= 7 || ch == 5 && pt.flag("starWoke")) Story.raiseBrand(s, pt, 5);   // Starborn: woken in the Maw fight
         if (ch != was && ch > 0) {
-            for (ServerPlayer p : Story.online(s, pt)) title(p, "Chapter " + (ch + 1), TITLES[ch]);
-            pt.note("Chapter " + (ch + 1) + ": " + TITLES[ch] + ".");
+            for (ServerPlayer p : Story.online(s, pt)) title(p, ch >= 7 ? "ARC IV COMPLETE" : "Chapter " + (ch + 1), TITLES[ch]);
+            pt.note(ch >= 7 ? ARC + " - complete." : "Chapter " + (ch + 1) + ": " + TITLES[ch] + ".");
         }
         pt.dirty = true;
     }
@@ -165,11 +230,11 @@ public final class StoryArc4 {
     }
 
     /** Where the chapter is. */
-    static int place(Story.Party pt) { return pt.ch == 1 ? StoryStage.CRATER : StoryStage.LANTERN; }
+    static int place(Story.Party pt) { return pt.ch == 1 ? StoryStage.CRATER : pt.ch == 3 ? StoryStage.HILL : pt.ch == 4 ? StoryStage.RIDGE : pt.ch == 5 ? StoryStage.HEART : StoryStage.LANTERN; }
 
     // ================================================================== the tick
     static void tick(MinecraftServer s, Story.Party pt, List<ServerPlayer> on) {
-        if (pt.ch < 0 || pt.ch >= 3) return;
+        if (pt.ch < 0 || pt.ch >= 6) return;
         ServerLevel sl = StoryStage.rift(s);
         if (sl == null) return;
         long now = s.overworld().getGameTime();
@@ -183,11 +248,152 @@ public final class StoryArc4 {
         pt.n.putInt("away", 0);
         people(sl, pt, place);
         coldFires(sl, pt, now);
+        if (place == StoryStage.HILL && now % 20 == 0) {   // light rising out of the split like steam
+            ThreadLocalRandom r = ThreadLocalRandom.current();
+            for (int k = 0; k < 3; k++) {
+                int dz = -18 + r.nextInt(34);
+                Vec3 at = StoryStage.at(pt.id, StoryStage.HILL, -Math.sin(dz * 0.35) * 1.5, StoryStage4.hillH((int) Math.round(-Math.sin(dz * 0.35) * 1.5), dz) - 3, dz);
+                Kit.orb(sl, Fx.SILVER, at, new Vec3(0, 0.06, 0), 0.5f, 30);
+            }
+        }
         if (Story.talking(pt)) return;
         switch (pt.ch) {
             case 0 -> embers(s, sl, pt, in);
             case 1 -> craterCh(s, sl, pt, in);
             case 2 -> hunters(s, sl, pt, in, now);
+            case 3 -> hill(s, sl, pt, in);
+            case 4 -> ridgeCh(s, sl, pt, in, now);
+            case 5 -> heartCh(s, sl, pt, in);
+            default -> {}
+        }
+    }
+
+    // ---- chapter 5: Emberfall Ridge
+    public static final int TASTE = 1200;   // hold her light 60 s
+
+    static void ridgeCh(MinecraftServer s, ServerLevel sl, Story.Party pt, List<ServerPlayer> in, long now) {
+        Vec3 ilsa = pos(pt, StoryStage.RIDGE, StoryStage4.RIDGE_ILSA);
+        if (now % 40 == 0) {   // the stars going out over the ridge, from the north
+            ThreadLocalRandom r = ThreadLocalRandom.current();
+            Vec3 at = ilsa.add(r.nextDouble(-40, 40), 26 + r.nextDouble(12), -r.nextDouble(10, 40));
+            Stars.show(sl, at, 30, false);
+            AstaFx.later(30, () -> Kit.orb(sl, Fx.VOID, at, Vec3.ZERO, 1.4f, 12));
+        }
+        switch (pt.step) {
+            case 0 -> { pt.step = 1; play(s, pt, "ridge_arrive"); }
+            case 1 -> {
+                if (!foes(sl, pt).isEmpty()) return;
+                int wave = pt.count("wave");
+                if (wave >= 3) { pt.step = 2; pt.n.putLong("tasteAt", now); play(s, pt, "maw_tastes"); return; }
+                pt.add("wave", 1);
+                int n = 3 + wave + (in.size() - 1);
+                for (int i = 0; i < n; i++) {
+                    double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2), rr = 5 + ThreadLocalRandom.current().nextDouble(9);
+                    MawAI.spawnReacher(sl, pt, StoryStage.RIDGE, ilsa.add(Math.cos(a) * rr, 2, Math.sin(a) * rr));
+                }
+                for (int i = 0; i < 1 + wave; i++) {
+                    double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+                    Vec3 at = ilsa.add(Math.cos(a) * 16, 4, Math.sin(a) * 16);
+                    spawnFoe(sl, pt, StoryStage.RIDGE, new Vec3(at.x, groundY(sl, at), at.z), WildFolk.Kind.HOLLOW_CRAWLER);
+                }
+                Story.tellAll(s, pt, Component.literal("Hands reach up out of the ground (" + (wave + 1) + "/3).").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            }
+            case 2 -> {   // hold her light while it tastes it
+                long held = now - pt.n.getLong("tasteAt");
+                if (now % 20 == 0) {
+                    FxSend.beam(sl, Fx.VOID, ilsa.add(0, 30, -10), ilsa.add(0, 1.2, 0), 0.5f, 22);
+                    FxSend.ring(sl, Fx.SILVER, ilsa.add(0, 0.1, 0), 0.3f, 2.4f, 0.6f, 20);
+                }
+                if (now % 160 == 0 && sl.getEntitiesOfClass(com.ironspellgrimoire.entity.Reacher.class, new AABB(ilsa, ilsa).inflate(30, 12, 30)).size() < 6)
+                    for (int i = 0; i < 2; i++) {
+                        double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2), rr = 4 + ThreadLocalRandom.current().nextDouble(8);
+                        MawAI.spawnReacher(sl, pt, StoryStage.RIDGE, ilsa.add(Math.cos(a) * rr, 2, Math.sin(a) * rr));
+                    }
+                pt.n.putInt("held", (int) Math.min(TASTE, held));
+                if (held >= TASTE) { pt.step = 3; for (net.minecraft.world.entity.Mob m : foes(sl, pt)) m.discard(); play(s, pt, "maw_comes"); }
+                pt.dirty = true;
+            }
+            default -> {}
+        }
+    }
+
+    // ---- chapter 6: the Last Light
+    static void heartCh(MinecraftServer s, ServerLevel sl, Story.Party pt, List<ServerPlayer> in) {
+        switch (pt.step) {
+            case 0 -> { pt.step = 1; play(s, pt, "heart_arrive"); }
+            case 2 -> { if (maw(sl, pt).isEmpty() && !pt.n.getBoolean("fell")) spawnMaw(sl, pt, in.size()); }
+            default -> {}
+        }
+    }
+
+    static List<com.ironspellgrimoire.entity.StarlessMaw> maw(ServerLevel sl, Story.Party pt) {
+        Vec3 c = StoryStage.centre(pt.id, StoryStage.HEART);
+        return sl.getEntitiesOfClass(com.ironspellgrimoire.entity.StarlessMaw.class, new AABB(c, c).inflate(60, 30, 60), b -> b.isAlive() && b.party == pt.id && !b.isDeadOrDying());
+    }
+
+    static void spawnMaw(ServerLevel sl, Story.Party pt, int players) {
+        com.ironspellgrimoire.entity.StarlessMaw b = AddonEntities.STARLESS_MAW.get().create(sl);
+        if (b == null) return;
+        Vec3 at = pos(pt, StoryStage.HEART, StoryStage4.MAW);
+        b.moveTo(at.x, at.y, at.z, 0, 0);
+        b.party = pt.id;
+        StoryArc2.scale(b, players);
+        if (pt.flag("starWoke")) { b.setPhase(2); b.setHealth(b.getMaxHealth() * 2f / 3f); }   // came back after leaving: the star is already awake
+        tag(b, pt, StoryStage.HEART);
+        b.getPersistentData().putInt("isg_bout", pt.id);
+        sl.addFreshEntity(b);
+        FxSend.ring(sl, Fx.VOID, at, 0.5f, 12f, 1f, 24);
+        FxSend.shake(sl, at, 0.8f, 30, 60);
+    }
+
+    /** The Maw put every light out (phase 2): the star wakes - Brand V, Starborn. */
+    static void starWakes(MinecraftServer s, Story.Party pt) {
+        if (pt.arc != 4 || pt.ch != 5 || pt.flag("starWoke")) return;
+        play(s, pt, "star_wakes");
+    }
+
+    /** The Maw is dead: the ending, as the party chose on the hill. */
+    static void mawFell(MinecraftServer s, Story.Party pt) {
+        if (pt.arc != 4 || pt.ch != 5 || pt.n.getBoolean("fell")) return;
+        pt.n.putBoolean("fell", true);
+        ServerLevel sl = StoryStage.rift(s);
+        if (sl != null) for (net.minecraft.world.entity.Mob m : foes(sl, pt)) m.discard();
+        pt.note(share(pt) ? "The Starless Maw died in the dark over Emberfall. Ilsa lives, with half a star." : "The Starless Maw died in the dark over Emberfall. Ilsa sleeps under the stones of the Broken Hill, the star asleep in her.");
+        play(s, pt, share(pt) ? "ending_share" : "ending_seal");
+        pt.dirty = true;
+    }
+
+    static void finish(MinecraftServer s, Story.Party pt) {
+        boolean share = share(pt);
+        for (ServerPlayer p : StoryStage.inside(s, pt, StoryStage.HEART)) {
+            GrimoireMastery.bountyXp(p, 6000);
+            give(p, BossRules.core(3), null);
+            p.sendSystemMessage(Component.literal("ARC IV COMPLETE  ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+                    .append(Component.literal("+6000 mastery, a tier III Mana Core, and Brand V - Starborn - is yours to keep.").withStyle(ChatFormatting.YELLOW)));
+            StoryStage.leave(p);
+        }
+        toChapter(s, pt, 7);
+        pt.set(share ? "share" : "seal");
+        pt.set("starWoke");
+    }
+
+    // ---- chapter 4: the Broken Hill
+    static void hill(MinecraftServer s, ServerLevel sl, Story.Party pt, List<ServerPlayer> in) {
+        switch (pt.step) {
+            case 0 -> {
+                pt.step = 1;
+                play(s, pt, "hill_arrive");
+                for (int i = 0; i < 3 + in.size(); i++) {   // what's left of the Choir, on the slope
+                    double a = -Math.PI / 2 + (i - 2) * 0.5;
+                    Vec3 at = pos(pt, StoryStage.HILL, new double[]{Math.cos(a) * 14, 0, Math.sin(a) * 14 + 10});
+                    spawnFoe(sl, pt, StoryStage.HILL, new Vec3(at.x, groundY(sl, at.add(0, 10, 0)), at.z), i == 0 ? WildFolk.Kind.CHOIR_CANTOR : WildFolk.Kind.CHOIR_VEILER);
+                }
+            }
+            case 1 -> { if (foes(sl, pt).isEmpty()) { pt.step = 2; play(s, pt, "hill_clear"); } }
+            case 2 -> {
+                Vec3 top = pos(pt, StoryStage.HILL, StoryStage4.HILL_ILSA);
+                for (ServerPlayer p : in) if (p.position().distanceTo(top) < 4.5) { pt.step = 3; play(s, pt, "ilsa_choice", "Share it - take half", "Seal it - lock it in her"); return; }
+            }
             default -> {}
         }
     }
@@ -203,7 +409,7 @@ public final class StoryArc4 {
     }
 
     static void abandon(ServerLevel sl, Story.Party pt) {
-        for (int place : new int[]{StoryStage.LANTERN, StoryStage.CRATER}) {
+        for (int place : new int[]{StoryStage.LANTERN, StoryStage.CRATER, StoryStage.HILL, StoryStage.RIDGE, StoryStage.HEART}) {
             Vec3 c = StoryStage.centre(pt.id, place);
             for (Entity e : sl.getEntitiesOfClass(Entity.class, new AABB(c, c).inflate(60, 30, 60), e -> e.getPersistentData().getInt("isg_bout") == pt.id)) e.discard();
         }
@@ -211,13 +417,30 @@ public final class StoryArc4 {
             case 0 -> { if (pt.step == 4) pt.step = 3; }
             case 1 -> { if (pt.step == 1) pt.n.putInt("wave", 0); }
             case 2 -> { if (pt.step >= 1) { pt.step = 1; pt.n.putInt("wave", 0); } }
-            default -> {}
+            case 3 -> { if (pt.step == 1) pt.step = 0; }
+            case 4 -> { if (pt.step == 1) pt.n.putInt("wave", Math.max(0, pt.count("wave") - 1)); if (pt.step == 2) pt.n.putLong("tasteAt", sl.getGameTime()); }
+            default -> {}   // ch6: the Maw is gone; step 2 brings it back (at 2/3 if the star already woke)
         }
         pt.dirty = true;
     }
 
     /** Who stands where. */
     static void people(ServerLevel sl, Story.Party pt, int place) {
+        if (place == StoryStage.RIDGE) {
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_CORVIN.get(), place, StoryStage4.RIDGE_CORVIN, 180);
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_ILSA_LIGHT.get(), place, StoryStage4.RIDGE_ILSA, 0);
+            return;
+        }
+        if (place == StoryStage.HEART) {
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_CORVIN.get(), place, StoryStage4.HEART_CORVIN, 180);
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_ILSA_LIGHT.get(), place, StoryStage4.HEART_ILSA, 180);
+            return;
+        }
+        if (place == StoryStage.HILL) {
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_CORVIN.get(), place, StoryStage4.HILL_CORVIN, 180);
+            StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_ILSA_LIGHT.get(), place, StoryStage4.HILL_ILSA, 0);
+            return;
+        }
         if (place == StoryStage.LANTERN) {
             StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_CORVIN.get(), place, StoryStage4.CORVIN, 180);
             if (pt.ch >= 1 || pt.step >= 5) StoryArc1.ensureNpc(sl, pt, AddonEntities.STORY_ILSA.get(), place, StoryStage4.ILSA, 180);
@@ -244,9 +467,9 @@ public final class StoryArc4 {
 
     static List<Mob> foes(ServerLevel sl, Story.Party pt) {
         List<Mob> out = new ArrayList<>();
-        for (int place : new int[]{StoryStage.LANTERN, StoryStage.CRATER}) {
+        for (int place : new int[]{StoryStage.LANTERN, StoryStage.CRATER, StoryStage.HILL, StoryStage.RIDGE, StoryStage.HEART}) {
             Vec3 c = StoryStage.centre(pt.id, place);
-            out.addAll(sl.getEntitiesOfClass(Mob.class, new AABB(c, c).inflate(60, 30, 60), m -> m.isAlive() && m.getPersistentData().getInt("isg_bout") == pt.id && !(m instanceof Militia)));
+            out.addAll(sl.getEntitiesOfClass(Mob.class, new AABB(c, c).inflate(60, 30, 60), m -> m.isAlive() && m.getPersistentData().getInt("isg_bout") == pt.id && !(m instanceof Militia) && !(m instanceof com.ironspellgrimoire.entity.StarlessMaw)));
         }
         return out;
     }
@@ -394,6 +617,42 @@ public final class StoryArc4 {
                 for (ServerPlayer p : in) StoryStage.enter(p, pt, StoryStage.LANTERN, StoryStage.spawn(pt.id, StoryStage.LANTERN), 180);
             }
             case "precentor_comes" -> { if (pt.ch == 2 && pt.step == 2 && sl != null) { pt.step = 3; precentor(sl, pt, StoryStage.inside(s, pt, StoryStage.LANTERN).size()); } }
+            case "ilsa_choice" -> {
+                if (pt.ch != 3 || pt.flag("share") || pt.flag("seal")) return;
+                boolean share = choice == 0;
+                pt.set(share ? "share" : "seal");
+                pt.note(share ? "On the Broken Hill the party chose to share the star: half of it went into the Brand." : "On the Broken Hill the party chose to seal the star in Ilsa.");
+                Story.raiseBrand(s, pt, 4);
+                for (ServerPlayer p : Story.online(s, pt)) title(p, "BRAND IV", share ? "Halo" : "Star Seal");
+                play(s, pt, share ? "share_after" : "seal_after");
+            }
+            case "maw_comes" -> {
+                if (pt.ch != 4) return;
+                pt.note("On Emberfall Ridge the party held Ilsa's light while the Maw tasted it. It took the heart-stone, and her, into the dark.");
+                for (ServerPlayer p : StoryStage.inside(s, pt, StoryStage.RIDGE)) GrimoireMastery.bountyXp(p, 2000);
+                List<ServerPlayer> in = StoryStage.inside(s, pt, StoryStage.RIDGE);
+                toChapter(s, pt, 5);
+                for (ServerPlayer p : in) StoryStage.enter(p, pt, StoryStage.HEART, StoryStage.spawn(pt.id, StoryStage.HEART), 180);
+            }
+            case "heart_arrive" -> { if (pt.ch == 5 && pt.step == 1) pt.step = 2; }
+            case "star_wakes" -> {
+                if (pt.ch != 5 || pt.flag("starWoke")) return;
+                pt.set("starWoke");
+                Story.raiseBrand(s, pt, 5);
+                for (ServerPlayer p : Story.online(s, pt)) {
+                    title(p, "BRAND V", "Starborn");
+                    Brand.rekindle(p);
+                }
+                pt.note("In the dark, the star woke in the Brand: Brand V, Starborn.");
+            }
+            case "ending_share", "ending_seal" -> { if (pt.ch == 5) finish(s, pt); }
+            case "share_after", "seal_after" -> {
+                if (pt.ch != 3) return;
+                List<ServerPlayer> in = StoryStage.inside(s, pt, StoryStage.HILL);
+                for (ServerPlayer p : in) GrimoireMastery.bountyXp(p, 2000);
+                toChapter(s, pt, 4);
+                for (ServerPlayer p : in) StoryStage.enter(p, pt, StoryStage.RIDGE, StoryStage.spawn(pt.id, StoryStage.RIDGE), 180);
+            }
             case "hunters_won" -> {
                 if (pt.ch != 2) return;
                 pt.note("The Veiled Choir came for Ilsa and were driven off. Corvin was wounded. Flare Step woke in the Brand.");
@@ -401,7 +660,9 @@ public final class StoryArc4 {
                     GrimoireMastery.bountyXp(p, 1500);
                     title(p, "FLARE STEP", "Sneak + Brand key while it burns");
                 }
+                List<ServerPlayer> in = StoryStage.inside(s, pt, StoryStage.LANTERN);
                 toChapter(s, pt, 3);
+                for (ServerPlayer p : in) StoryStage.enter(p, pt, StoryStage.HILL, StoryStage.spawn(pt.id, StoryStage.HILL), 180);
             }
             default -> {}
         }
@@ -411,7 +672,7 @@ public final class StoryArc4 {
     // ================================================================== the people
     static void talkTo(ServerPlayer p, Story.Party pt, StoryNpc npc) {
         String line = switch (npc.who) {
-            case "ilsa" -> pt.ch == 0 ? "...It's so loud. Can you hear it? No. No, of course not." : pt.ch == 1 ? "Down. It wants us to go down, to the middle." : pt.ch == 2 ? "They're here for me. I'm sorry. I'm so sorry." : "The hill. Come in the morning.";
+            case "ilsa" -> pt.ch == 4 ? "Stay close. Please. It's so cold when it pulls." : pt.ch == 5 ? "It's behind the last stars. Don't let it have them." : pt.ch >= 7 ? (share(pt) ? "Quieter now. Both of us." : "...") : pt.ch == 3 ? "Up here. In the stones. ...Hurry, please." : pt.ch >= 4 ? (pt.flag("share") ? "I can hear it in you too. That's... less lonely." : "It's asleep. I'm keeping it asleep.") : pt.ch == 0 ? "...It's so loud. Can you hear it? No. No, of course not." : pt.ch == 1 ? "Down. It wants us to go down, to the middle." : pt.ch == 2 ? "They're here for me. I'm sorry. I'm so sorry." : "The hill. Come in the morning.";
             case "maren" -> "Ashwick owes you a village. Tonight, Lanternmere gets its pikes.";
             case "sedge" -> "Follow the reeds. My people have marked the way.";
             default -> switch (pt.ch) {
@@ -427,7 +688,7 @@ public final class StoryArc4 {
     }
 
     static void enterRequest(MinecraftServer s, Story.Party pt, ServerPlayer p) {
-        if (StoryStage.inStage(p) || pt.ch >= 3) return;
+        if (StoryStage.inStage(p) || pt.ch >= 6) return;
         int place = place(pt);
         StoryStage.enter(p, pt, place, StoryStage.spawn(pt.id, place), 180);
     }
@@ -435,8 +696,8 @@ public final class StoryArc4 {
     // ================================================================== the Journal
     static void journal(MinecraftServer s, Story.Party pt, CompoundTag t) {
         t.putString("arcTitle", ARC);
-        int ch = Math.max(0, Math.min(3, pt.ch));
-        t.putString("chTitle", "Chapter " + (ch + 1) + " - " + TITLES[ch]);
+        int ch = pt.ch >= 7 ? 7 : Math.max(0, Math.min(5, pt.ch));
+        t.putString("chTitle", ch >= 7 ? "Arc IV complete" : "Chapter " + (ch + 1) + " - " + TITLES[ch]);
         t.putString("chText", TEXT[ch]);
         ListTag goals = new ListTag();
         for (Object[] g : goals(pt)) {
@@ -452,7 +713,7 @@ public final class StoryArc4 {
             pages.add(x);
         }
         t.put("pages", pages);
-        if (ch < 3) t.putString("enter", "Return to " + StoryStage.NAMES[place(pt)]);
+        if (ch < 6) t.putString("enter", "Return to " + StoryStage.NAMES[place(pt)]);
         if (pt.talk != null && pt.talk.choices.length > 0) t.putString("voting", pt.talk.id);
     }
 
@@ -471,7 +732,21 @@ public final class StoryArc4 {
                 g.add(new Object[]{"Hold Lanternmere against the Choir", pt.step >= 2 ? 3 : Math.max(0, pt.count("wave") - 1), 3});
                 g.add(new Object[]{"Defeat the Precentor", pt.step >= 4 ? 1 : 0, 1});
             }
-            default -> g.add(new Object[]{"Chapter 4 comes in the next update", 0, 1});
+            case 3 -> {
+                g.add(new Object[]{"Clear the Choir from the hill", pt.step >= 2 ? 1 : 0, 1});
+                g.add(new Object[]{"Go up to Ilsa, in the stones", pt.step >= 3 ? 1 : 0, 1});
+                g.add(new Object[]{"Choose: share the star, or seal it", pt.flag("share") || pt.flag("seal") ? 1 : 0, 1});
+            }
+            case 4 -> {
+                g.add(new Object[]{"Cut down the Reachers on the ridge", pt.step >= 2 ? 3 : Math.max(0, pt.count("wave") - 1), 3});
+                g.add(new Object[]{"Hold Ilsa's light (60 s)", pt.step >= 3 ? 60 : pt.step == 2 ? pt.count("held") / 20 : 0, 60});
+            }
+            case 5 -> {
+                g.add(new Object[]{"Face the Starless Maw", pt.step >= 2 ? 1 : 0, 1});
+                g.add(new Object[]{"Wake the star (Brand V)", pt.flag("starWoke") ? 1 : 0, 1});
+                g.add(new Object[]{"End the Maw", pt.n.getBoolean("fell") ? 1 : 0, 1});
+            }
+            default -> g.add(new Object[]{"Arc IV is complete", 1, 1});
         }
         return g;
     }

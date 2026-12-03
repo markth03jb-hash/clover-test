@@ -97,7 +97,7 @@ public class BoneFx {
     }
 
     /** A spike of bone bursting out of the ground at {@code base}, pointing {@code dir}. */
-    private static void spikeUp(ServerLevel sl, Vec3 base, Vec3 dir, float len, float rad, int life, int rise) {
+    static void spikeUp(ServerLevel sl, Vec3 base, Vec3 dir, float len, float rad, int life, int rise) {
         bone(sl, SPIKE, base.add(dir.normalize().scale(len * 0.5)), dir, rightOf(dir), len * 0.5f, rad, life, rise, FxPacket.GROUND, 0, Vec3.ZERO, 0);
     }
 

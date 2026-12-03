@@ -49,6 +49,7 @@ public final class MageSetup {
         e.put(AddonEntities.TWIN_OSWIN.get(), com.ironspellgrimoire.entity.IronboundTwin.attributes().build());
         e.put(AddonEntities.STORY_CORVIN.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.STORY_ILSA.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
+        e.put(AddonEntities.STORY_ILSA_LIGHT.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.PENITENT.get(), com.ironspellgrimoire.entity.Penitent.attributes().build());
         e.put(AddonEntities.FATHER_SALLOW.get(), com.ironspellgrimoire.entity.FatherSallow.attributes().build());
         e.put(AddonEntities.STORY_TAMSIN.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
@@ -61,6 +62,8 @@ public final class MageSetup {
         e.put(AddonEntities.STORY_REFUGEE.get(), com.ironspellgrimoire.entity.StoryNpc.attributes().build());
         e.put(AddonEntities.MILITIA.get(), com.ironspellgrimoire.entity.Militia.attributes().build());
         e.put(AddonEntities.MOTHER_BELOW.get(), com.ironspellgrimoire.entity.MotherBelow.attributes().build());
+        e.put(AddonEntities.STARLESS_MAW.get(), com.ironspellgrimoire.entity.StarlessMaw.attributes().build());
+        e.put(AddonEntities.REACHER.get(), com.ironspellgrimoire.entity.Reacher.attributes().build());
     }
 
     @SubscribeEvent
