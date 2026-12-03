@@ -1,0 +1,400 @@
+[06:12:51] [Thread-4/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:51] [Thread-4/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file irons_spellbooks-server.toml changed, sending notifies
+[06:12:51] [Thread-4/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:51] [Thread-4/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file irons_spellbooks-server.toml changed, sending notifies
+[06:12:51] [Thread-4/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:51] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/levelgen/PhantomSpawner
+[06:12:51] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/levelgen/PatrolSpawner
+[06:12:51] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/npc/CatSpawner
+[06:12:51] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/ai/village/VillageSiege
+[06:12:51] [Server thread/DEBUG] [mixin/]: Mixing MapDataMixin from moonlight-common.mixins.json into net.minecraft.world.level.saveddata.maps.MapItemSavedData
+[06:12:51] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$save$3(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/resources/ResourceLocation;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData;)V to mdd1bbdd$lambda$save$3$0 in moonlight-common.mixins.json:MapDataMixin
+[06:12:51] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$load$2(Lnet/minecraft/nbt/CompoundTag;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData;)V to mdd1bbdd$lambda$load$2$1 in moonlight-common.mixins.json:MapDataMixin
+[06:12:51] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$setCustomDataDirty$1(Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData$Type;Ljava/util/function/Consumer;Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer;)V to mdd1bbdd$lambda$setCustomDataDirty$1$2 in moonlight-common.mixins.json:MapDataMixin
+[06:12:51] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$setCustomDecorationsDirty$0(Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer;)V to mdd1bbdd$lambda$setCustomDecorationsDirty$0$3 in moonlight-common.mixins.json:MapDataMixin
+[06:12:51] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[06:12:52] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[06:12:52] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[06:12:52] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 29%
+[06:12:53] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 93%
+[06:12:53] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 1529 ms
+[06:12:53] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[06:12:53] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkAccessible: true
+[06:12:53] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkBounds: true
+[06:12:53] [Server thread/DEBUG] [io.ne.ut.ResourceLeakDetectorFactory/]: Loaded default ResourceLeakDetector: io.netty.util.ResourceLeakDetector@206944d1
+[06:12:53] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/NaturalSpawner
+[06:12:53] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 12, from 10
+[06:12:53] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 12, from 0
+[06:12:53] [Render thread/DEBUG] [io.ne.ch.MultithreadEventLoopGroup/]: -Dio.netty.eventLoopThreads: 8
+[06:12:53] [Render thread/DEBUG] [io.ne.ch.ni.NioEventLoop/]: -Dio.netty.noKeySetOptimization: false
+[06:12:53] [Render thread/DEBUG] [io.ne.ch.ni.NioEventLoop/]: -Dio.netty.selectorAutoRebuildThreshold: 512
+[06:12:53] [Render thread/DEBUG] [io.ne.ut.in.PlatformDependent/]: org.jctools-core.MpscChunkedArrayQueue: available
+[06:12:53] [Render thread/DEBUG] [io.ne.ch.DefaultChannelId/]: -Dio.netty.processId: 2976 (auto-detected)
+[06:12:53] [Render thread/WARN] [io.ne.ut.in.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[06:12:53] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: -Djava.net.preferIPv4Stack: false
+[06:12:53] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: -Djava.net.preferIPv6Addresses: false
+[06:12:53] [Render thread/DEBUG] [io.ne.ut.NetUtilInitializations/]: Loopback interface: lo (lo, 0:0:0:0:0:0:0:1%lo)
+[06:12:53] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: /proc/sys/net/core/somaxconn: 4096
+[06:12:53] [Render thread/DEBUG] [io.ne.ch.DefaultChannelId/]: -Dio.netty.machineId: 00:0d:3a:ff:fe:7a:84:90 (auto-detected)
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numHeapArenas: 8
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numDirectArenas: 8
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.pageSize: 8192
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxOrder: 9
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.chunkSize: 4194304
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.smallCacheSize: 256
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.normalCacheSize: 64
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedBufferCapacity: 32768
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimInterval: 8192
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimIntervalMillis: 0
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.useCacheForAllThreads: false
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedByteBuffersPerChunk: 1023
+[06:12:53] [ForkJoinPool.commonPool-worker-1/INFO] [io.re.ir.IronsLib/]: Loaded 289
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.allocator.type: pooled
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.threadLocalDirectBufferSize: 0
+[06:12:53] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.maxThreadLocalCharBufferSize: 16384
+[06:12:53] [Server thread/DEBUG] [mixin/]: Mixing PacketDistributorHackMixin from moonlight.mixins.json into net.minecraftforge.network.PacketDistributor
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Starting local connection.
+[06:12:53] [Netty Local Client IO #0/DEBUG] [mixin/]: Mixing MapItemDataPacketMixin from moonlight-common.mixins.json into net.minecraft.network.protocol.game.ClientboundMapItemDataPacket
+[06:12:53] [Netty Local Client IO #0/DEBUG] [mixin/]: Renaming synthetic method lambda$moonlight$sendCustomDecorations$1(I)[Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration; to mdd1bbdd$lambda$moonlight$sendCustomDecorations$1$0 in moonlight-common.mixins.json:MapItemDataPacketMixin
+[06:12:53] [Netty Local Client IO #0/DEBUG] [mixin/]: Renaming synthetic method lambda$moonlight$sendCustomDecorations$0(Lnet/minecraft/network/FriendlyByteBuf;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration;)Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration; to mdd1bbdd$lambda$moonlight$sendCustomDecorations$0$1 in moonlight-common.mixins.json:MapItemDataPacketMixin
+[06:12:53] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.maxCapacityPerThread: 4096
+[06:12:53] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.ratio: 8
+[06:12:53] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.chunkSize: 32
+[06:12:53] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.blocking: false
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Starting local connection.
+[06:12:53] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'net.minecraftforge.network.HandshakeMessages$S2CModData' to 'fml:handshake' sequence 0
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 0
+[06:12:53] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'net.minecraftforge.network.HandshakeMessages$S2CModList' to 'fml:handshake' sequence 1
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 1
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Logging into server with mod list [minecraft, moonlight, mixinsquared, geckolib, playeranimator, irons_spellbooks, iron_spell_grimoire, irons_lib, forge, curios]
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_spellbooks:messages' : Version test of '1.0' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:loginwrapper' : Version test of 'FML3' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:tier_sorting' : Version test of '1.0' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:unregister' : Version test of 'FML3' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:play' : Version test of 'FML3' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_lib:messages' : Version test of '1.0' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:handshake' : Version test of 'FML3' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'curios:main' : Version test of '1' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'iron_spell_grimoire:main' : Version test of '15' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:register' : Version test of 'FML3' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:split' : Version test of '1.1' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'geckolib:main' : Version test of '1' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'moonlight:channel' : Version test of '0' from server : ACCEPTED
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Accepting channel list from server
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 1
+[06:12:53] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Accepted server connection
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 1
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 1 of type net.minecraftforge.network.HandshakeMessages$C2SModListReply
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client connection with modlist [minecraft, moonlight, mixinsquared, geckolib, playeranimator, irons_spellbooks, iron_spell_grimoire, irons_lib, forge, curios]
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_spellbooks:messages' : Version test of '1.0' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:loginwrapper' : Version test of 'FML3' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:tier_sorting' : Version test of '1.0' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:unregister' : Version test of 'FML3' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:play' : Version test of 'FML3' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_lib:messages' : Version test of '1.0' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:handshake' : Version test of 'FML3' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'curios:main' : Version test of '1' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'iron_spell_grimoire:main' : Version test of '15' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:register' : Version test of 'FML3' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:split' : Version test of '1.1' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'geckolib:main' : Version test of '1' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'moonlight:channel' : Version test of '0' from client : ACCEPTED
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Accepting channel list from client
+[06:12:53] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Accepted client connection mod list
+[06:12:54] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config curios-server.toml' to 'fml:handshake' sequence 2
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 2
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 2
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 2
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 2 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:54] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config irons_spellbooks-server.toml' to 'fml:handshake' sequence 3
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 3
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 3
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 3
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 3 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:54] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config forge-server.toml' to 'fml:handshake' sequence 4
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 4
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:54] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 4
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 4
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 4 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:54] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:54] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Handshake complete!
+[06:12:54] [Netty Local Client IO #0/INFO] [ne.mi.ne.NetworkHooks/]: Connected to a modded server.
+[06:12:54] [Netty Local Client IO #0/DEBUG] [mixin/]: Mixing ClientPacketListenerMixin from moonlight-common.mixins.json into net.minecraft.client.multiplayer.ClientPacketListener
+[06:12:54] [Server thread/DEBUG] [mixin/]: Mixing CurioHooksMixin from mixins.irons_spellbooks.json into top.theillusivec4.curios.mixin.CuriosImplMixinHooks
+[06:12:54] [Server thread/INFO] [minecraft/PlayerList]: Tester[local:E:a2b01d8d] logged in with entity id 1 at (-6.5, -60.0, -4.5)
+[06:12:54] [Server thread/INFO] [minecraft/MinecraftServer]: Tester joined the game
+[06:12:54] [Render thread/INFO] [io.re.ir.IronsSpellbooks/]: Handling spell config sync 0 files
+[06:12:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Welcome, mage! Your first steps are in the top right. Right-click the Grimoire Codex to read how it all works.
+[06:12:55] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 5 advancements
+[06:12:55] [Render thread/DEBUG] [mixin/]: Mixing ScreenEffectRendererMixin from irons_lib.mixins.json into net.minecraft.client.renderer.ScreenEffectRenderer
+[06:13:07] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6137ms or 122 ticks behind
+[06:13:07] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has made the advancement [Magery]
+[06:13:07] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has made the advancement [Magery]
+[06:13:07] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 9 advancements
+[06:13:07] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A Magic Broom for a new mage. Use it to fly - it runs on your mana. You only get one, so keep it safe.
+[isg game tests] 5 / 94
+[06:13:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Your Wind Grimoire's back cover is cold, and full of stars. There are pages behind it - sealed.
+[06:13:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Tap G twice with it to follow them.
+[isg game tests] 15 / 94
+[isg game tests] 23 / 94
+[isg game tests] 31 / 94
+[isg game tests] 40 / 94
+[isg game tests] 49 / 94
+[isg game tests] 58 / 94
+[06:15:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] You have been chosen as a Player. Kills made with this grimoire - or by your shadows - raise your Hunter level. Open Status from the G wheel.
+[06:15:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] A Daily Trial has been issued: three tasks each day. Leave it undone when the day turns and the Reckoning comes.
+[06:15:19] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The parasite: We are one body now.  [G: the form wheel (sneak + G: all slices; tap G: your 4 pinned forms) - Evolution page: spend EP]
+[isg game tests] 68 / 94
+[isg game tests] 77 / 94
+[isg game tests] 77 / 94
+[isg game tests] 78 / 94
+[06:16:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ✦ The Vault: level 1 - a point to spend (G, then the middle)
+[isg game tests] 79 / 94
+[06:17:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ✦ The Vault: level 2 - a point to spend (G, then the middle)
+[isg game tests] 80 / 94
+[06:17:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] You have been chosen as a Player. Kills made with this grimoire - or by your shadows - raise your Hunter level. Open Status from the G wheel.
+[06:17:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] A Daily Trial has been issued: three tasks each day. Leave it undone when the day turns and the Reckoning comes.
+[06:17:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Stat points earned. Spend them in Status: Strength (melee), Agility (speed), Vitality (health), Focus (mana), Perception (spell power).
+[06:17:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] You have Shade Marks. Spend them in the Market (the G wheel).
+[isg game tests] 81 / 94
+[06:17:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Title earned: Unbroken  (+2 armour)
+[06:17:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Titles: wear one from the Titles tab in Status for its passive.
+[06:17:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Title earned: Trialbreaker  (+5% attack speed)
+[06:17:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Title earned: Ascendant  (+3% spell power)
+[06:17:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Zombie has bonded with you: Ferocious (+20% damage)
+[06:17:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Bonds: a shadow that fights at your side for 50 kills gains a trait - Loyal, Ferocious or Cautious. See it in the Army menu.
+[06:17:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Zombie has bonded with you: Cautious (reforms in 15 s instead of 30)
+[06:17:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] Zombie has bonded with you: Loyal (+20% health)
+[06:17:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:49] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[isg game tests] 82 / 94
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:54] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:17:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:17:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:01] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278368863
+[06:18:01] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278368863
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:07] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:09] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:11] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[isg game tests] 82 / 94
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:26] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has completed the challenge [Eclipse]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has completed the challenge [Eclipse]
+[06:18:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Together, then.
+[06:18:26] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 11 advancements
+[06:18:27] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:31] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Look at me.
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[isg game tests] 82 / 94
+[06:18:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Hush now. Everything is slow.
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:37] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: Let me out - I'll fight too.  [the resting twin's Echo fights beside you in a fight (level 15+), then goes back to your hip]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: I've learned something new.  [The Masks page: choose four arts of each twin for the G wheel]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: There's room in the mask for a stone now.  [Sunstones drop by day, Moonstones by night - set them on the Masks tab]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: We can strike together now.  [the Twin Strike page]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I remember where we last changed faces.  [Mirror Swap: sneak as you swap to step back there]
+[06:18:43] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two wardens guard the way to the eclipse.  [the Bond tab: begin the trial - beat both wardens in 4 minutes]
+[06:18:44] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Beast of Despair: Hope? I'll tear it out of you. Despair is the only thing that's real.
+[06:18:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Nyx: I'm full. Let me out.  [swap now: the resting twin bursts out with what it stored]
+[isg game tests] 83 / 94
+[06:18:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Beast of Despair: You made me open it... Now see what a real beast looks like.
+[06:19:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Copyist's Echo: She wrote me to keep the books. You want her pages? Read them off me.
+[06:19:09] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Copyist's Echo: You're tearing me. That's how she made me - from torn pages.
+[isg game tests] 84 / 94
+[isg game tests] 85 / 94
+[06:19:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant is ENRAGED - it hits 25% harder and moves faster.
+[06:19:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE WORLD STIRS  The Revenant has fallen. Packs of the restless now gather even near spawn.
+[06:19:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] TIER II OPEN  The Ossuarch, Rhya, the Beast of Despair and the Ironbound Twins can now be on your posters.
+[06:19:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A TORN MEMORY PAGE  drifts down from The Revenant - Chapter I, page 1. Use it to read it into your grimoire.
+[06:19:45] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 39 advancements
+[06:19:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant: No... not like this... not before I get my revenge...
+[isg game tests] 91 / 94
+[06:19:52] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: Mira Hollowell: debts and accounts. You owe the world a good fight, and I'm here to collect.
+[06:19:54] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: A Wind Grimoire! Lovely collateral. Shall we put a price on it?
+[06:19:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: Let's renegotiate.
+[06:19:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: A proposition. Quick Money - yes or no?
+[06:19:59] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: Foreclosure. Everything inside these lines is mine.
+[06:20:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: Foreclosure.
+[06:20:03] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has completed the challenge [Debt-Free]
+[06:20:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Mira Hollowell: Paid in full. I hate saying that. Here - one for your ledger.
+[06:20:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has completed the challenge [Debt-Free]
+[06:20:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Keepsake: Air
+[06:20:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] You beat Mira Hollowell  (+2★, mastery XP)  - title: Debt-Free  - next time, rank 1
+[06:20:03] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 40 advancements
+[06:20:07] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[06:20:07] [Render thread/DEBUG] [io.re.ir.IronsSpellbooks/]: ClientPlayerNetworkEvent onPlayerLogOut
+[06:20:07] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Tester lost connection: Disconnected
+[06:20:07] [Server thread/INFO] [minecraft/MinecraftServer]: Tester left the game
+[06:20:07] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
+[06:20:07] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[06:20:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[06:20:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/minecraft:overworld
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/iron_spell_grimoire:ashfall
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/iron_spell_grimoire:rift
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/minecraft:the_nether
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/irons_spellbooks:pocket_dimension
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278368863]'/minecraft:the_end
+[06:20:08] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278368863
+[06:20:08] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278368863
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (isg_uishots_1796278368863): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ashfall): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (rift): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (pocket_dimension): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[06:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[06:20:08] [Server thread/DEBUG] [ne.mi.fm.co.ConfigTracker/CONFIG]: Unloading configs type SERVER
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796278316507.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/8.1.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 8m 16s
+10 actionable tasks: 10 executed

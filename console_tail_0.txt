@@ -1,0 +1,400 @@
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Misc.manaRegenMultiplier was corrected from null to its default, 1.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Misc.manaRegenMultiplier does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Misc.scrollMerging was corrected from null to its default, true. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Misc.scrollMerging does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Misc.creativeMana was corrected from null to its default, false. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Misc.creativeMana does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Misc.creativeCooldowns was corrected from null to its default, false. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Misc.creativeCooldowns does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Upgrade Overrides was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: List on key upgradeWhitelist is deemed to need correction, as it is null or not a list.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Upgrade Overrides.upgradeWhitelist was corrected from null to its default, []. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Upgrade Overrides.upgradeWhitelist does not match the spec. This may create a backup.
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: List on key upgradeBlacklist is deemed to need correction, as it is null or not a list.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Upgrade Overrides.upgradeBlacklist was corrected from null to its default, []. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Upgrade Overrides.upgradeBlacklist does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Imbue Overrides was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: List on key imbueWhitelist is deemed to need correction, as it is null or not a list.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Imbue Overrides.imbueWhitelist was corrected from null to its default, []. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Imbue Overrides.imbueWhitelist does not match the spec. This may create a backup.
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: List on key imbueBlacklist is deemed to need correction, as it is null or not a list.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Imbue Overrides.imbueBlacklist was corrected from null to its default, []. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Imbue Overrides.imbueBlacklist does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Worldgen was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Worldgen.priestHouseWeight was corrected from null to its default, 4. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Worldgen.priestHouseWeight does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Worldgen.aquiferDetection was corrected from null to its default, true. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Worldgen.aquiferDetection does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Worldgen.iceSpiderPatrols was corrected from null to its default, true. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Worldgen.iceSpiderPatrols does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Tyros was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Tyros.additionalHealth was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Tyros.additionalHealth does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Tyros.additionalAttackDamage was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Tyros.additionalAttackDamage does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Tyros.additionalSpellPower was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Tyros.additionalSpellPower does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Tyros.tyrosOminousEnabled was corrected from null to its default, false. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Tyros.tyrosOminousEnabled does not match the spec. This may create a backup.
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Tyros does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Dead King was corrected from null to its default, SimpleCommentedConfig:{}. 
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Dead King.additionalHealth was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Dead King.additionalHealth does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Dead King.additionalAttackDamage was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Dead King.additionalAttackDamage does not match the spec. This may create a backup.
+[06:12:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key Boss Config.Dead King.additionalSpellPower was corrected from null to its default, 0.0. 
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.ForgeConfigSpec/CORE]: The comment on key Boss Config.Dead King.additionalSpellPower does not match the spec. This may create a backup.
+[06:12:25] [Server thread/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:25] [Thread-4/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file irons_spellbooks-server.toml changed, sending notifies
+[06:12:25] [Thread-4/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:25] [Thread-4/DEBUG] [ne.mi.fm.co.ConfigFileTypeHandler/CONFIG]: Config file irons_spellbooks-server.toml changed, sending notifies
+[06:12:25] [Thread-4/DEBUG] [io.re.ir.IronsSpellbooks/]: ServerConfigs load item blacklists:
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/levelgen/PhantomSpawner
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/levelgen/PatrolSpawner
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/npc/CatSpawner
+[06:12:25] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/ai/village/VillageSiege
+[06:12:25] [Server thread/DEBUG] [mixin/]: Mixing MapDataMixin from moonlight-common.mixins.json into net.minecraft.world.level.saveddata.maps.MapItemSavedData
+[06:12:25] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$save$3(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/resources/ResourceLocation;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData;)V to md0cb3ce$lambda$save$3$0 in moonlight-common.mixins.json:MapDataMixin
+[06:12:25] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$load$2(Lnet/minecraft/nbt/CompoundTag;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData;)V to md0cb3ce$lambda$load$2$1 in moonlight-common.mixins.json:MapDataMixin
+[06:12:25] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$setCustomDataDirty$1(Lnet/mehvahdjukaar/moonlight/api/map/CustomMapData$Type;Ljava/util/function/Consumer;Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer;)V to md0cb3ce$lambda$setCustomDataDirty$1$2 in moonlight-common.mixins.json:MapDataMixin
+[06:12:25] [Server thread/DEBUG] [mixin/]: Renaming synthetic method lambda$setCustomDecorationsDirty$0(Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer;)V to md0cb3ce$lambda$setCustomDecorationsDirty$0$3 in moonlight-common.mixins.json:MapDataMixin
+[06:12:25] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[06:12:26] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[06:12:26] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[06:12:26] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 68%
+[06:12:27] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[06:12:27] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 1241 ms
+[06:12:27] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkAccessible: true
+[06:12:27] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkBounds: true
+[06:12:27] [Server thread/DEBUG] [io.ne.ut.ResourceLeakDetectorFactory/]: Loaded default ResourceLeakDetector: io.netty.util.ResourceLeakDetector@5a11a5b4
+[06:12:27] [Server thread/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/level/NaturalSpawner
+[06:12:27] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 12, from 10
+[06:12:27] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 12, from 0
+[06:12:27] [Render thread/DEBUG] [io.ne.ch.MultithreadEventLoopGroup/]: -Dio.netty.eventLoopThreads: 8
+[06:12:27] [Render thread/DEBUG] [io.ne.ch.ni.NioEventLoop/]: -Dio.netty.noKeySetOptimization: false
+[06:12:27] [Render thread/DEBUG] [io.ne.ch.ni.NioEventLoop/]: -Dio.netty.selectorAutoRebuildThreshold: 512
+[06:12:27] [Render thread/DEBUG] [io.ne.ut.in.PlatformDependent/]: org.jctools-core.MpscChunkedArrayQueue: available
+[06:12:27] [Render thread/DEBUG] [io.ne.ch.DefaultChannelId/]: -Dio.netty.processId: 2955 (auto-detected)
+[06:12:27] [Render thread/WARN] [io.ne.ut.in.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[06:12:27] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: -Djava.net.preferIPv4Stack: false
+[06:12:27] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: -Djava.net.preferIPv6Addresses: false
+[06:12:27] [Render thread/DEBUG] [io.ne.ut.NetUtilInitializations/]: Loopback interface: lo (lo, 0:0:0:0:0:0:0:1%lo)
+[06:12:27] [Render thread/DEBUG] [io.ne.ut.NetUtil/]: /proc/sys/net/core/somaxconn: 4096
+[06:12:27] [Render thread/DEBUG] [io.ne.ch.DefaultChannelId/]: -Dio.netty.machineId: 7c:1e:52:ff:fe:40:e8:73 (auto-detected)
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numHeapArenas: 8
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numDirectArenas: 8
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.pageSize: 8192
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxOrder: 9
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.chunkSize: 4194304
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.smallCacheSize: 256
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.normalCacheSize: 64
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedBufferCapacity: 32768
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimInterval: 8192
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimIntervalMillis: 0
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.useCacheForAllThreads: false
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedByteBuffersPerChunk: 1023
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.allocator.type: pooled
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.threadLocalDirectBufferSize: 0
+[06:12:27] [Render thread/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.maxThreadLocalCharBufferSize: 16384
+[06:12:27] [ForkJoinPool.commonPool-worker-1/INFO] [io.re.ir.IronsLib/]: Loaded 289
+[06:12:27] [Server thread/DEBUG] [mixin/]: Mixing PacketDistributorHackMixin from moonlight.mixins.json into net.minecraftforge.network.PacketDistributor
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Starting local connection.
+[06:12:27] [Netty Server IO #1/DEBUG] [mixin/]: Mixing MapItemDataPacketMixin from moonlight-common.mixins.json into net.minecraft.network.protocol.game.ClientboundMapItemDataPacket
+[06:12:27] [Netty Server IO #1/DEBUG] [mixin/]: Renaming synthetic method lambda$moonlight$sendCustomDecorations$1(I)[Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration; to md0cb3ce$lambda$moonlight$sendCustomDecorations$1$0 in moonlight-common.mixins.json:MapItemDataPacketMixin
+[06:12:27] [Netty Server IO #1/DEBUG] [mixin/]: Renaming synthetic method lambda$moonlight$sendCustomDecorations$0(Lnet/minecraft/network/FriendlyByteBuf;Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration;)Lnet/mehvahdjukaar/moonlight/api/map/CustomMapDecoration; to md0cb3ce$lambda$moonlight$sendCustomDecorations$0$1 in moonlight-common.mixins.json:MapItemDataPacketMixin
+[06:12:27] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.maxCapacityPerThread: 4096
+[06:12:27] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.ratio: 8
+[06:12:27] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.chunkSize: 32
+[06:12:27] [Netty Local Client IO #0/DEBUG] [io.ne.ut.Recycler/]: -Dio.netty.recycler.blocking: false
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Starting local connection.
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'net.minecraftforge.network.HandshakeMessages$S2CModData' to 'fml:handshake' sequence 0
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 0
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'net.minecraftforge.network.HandshakeMessages$S2CModList' to 'fml:handshake' sequence 1
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 1
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Logging into server with mod list [minecraft, moonlight, mixinsquared, geckolib, playeranimator, irons_spellbooks, iron_spell_grimoire, irons_lib, forge, curios]
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_spellbooks:messages' : Version test of '1.0' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:loginwrapper' : Version test of 'FML3' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:tier_sorting' : Version test of '1.0' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:unregister' : Version test of 'FML3' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:play' : Version test of 'FML3' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_lib:messages' : Version test of '1.0' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:handshake' : Version test of 'FML3' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'curios:main' : Version test of '1' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'iron_spell_grimoire:main' : Version test of '15' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:register' : Version test of 'FML3' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:split' : Version test of '1.1' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'geckolib:main' : Version test of '1' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'moonlight:channel' : Version test of '0' from server : ACCEPTED
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Accepting channel list from server
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 1
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Accepted server connection
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 1
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 1 of type net.minecraftforge.network.HandshakeMessages$C2SModListReply
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client connection with modlist [minecraft, moonlight, mixinsquared, geckolib, playeranimator, irons_spellbooks, iron_spell_grimoire, irons_lib, forge, curios]
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_spellbooks:messages' : Version test of '1.0' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:loginwrapper' : Version test of 'FML3' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:tier_sorting' : Version test of '1.0' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:unregister' : Version test of 'FML3' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:play' : Version test of 'FML3' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'irons_lib:messages' : Version test of '1.0' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'fml:handshake' : Version test of 'FML3' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'curios:main' : Version test of '1' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'iron_spell_grimoire:main' : Version test of '15' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'minecraft:register' : Version test of 'FML3' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'forge:split' : Version test of '1.1' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'geckolib:main' : Version test of '1' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Channel 'moonlight:channel' : Version test of '0' from client : ACCEPTED
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.NetworkRegistry/NETREGISTRY]: Accepting channel list from client
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Accepted client connection mod list
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config curios-server.toml' to 'fml:handshake' sequence 2
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 2
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 2
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 2
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 2 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config irons_spellbooks-server.toml' to 'fml:handshake' sequence 3
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 3
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 3
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 3
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 3 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Sending ticking packet info 'Config forge-server.toml' to 'fml:handshake' sequence 4
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 4
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received config sync from server
+[06:12:27] [Netty Local Client IO #0/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Dispatching wrapped packet reply for channel fml:handshake with index 4
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.LoginWrapper/FMLHANDSHAKE]: Recieved login wrapper packet event for channel fml:handshake with index 4
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received client indexed reply 4 of type net.minecraftforge.network.HandshakeMessages$C2SAcknowledge
+[06:12:27] [Netty Server IO #1/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Received acknowledgement from client
+[06:12:27] [Server thread/DEBUG] [ne.mi.ne.HandshakeHandler/FMLHANDSHAKE]: Handshake complete!
+[06:12:27] [Netty Local Client IO #0/INFO] [ne.mi.ne.NetworkHooks/]: Connected to a modded server.
+[06:12:27] [Netty Local Client IO #0/DEBUG] [mixin/]: Mixing ClientPacketListenerMixin from moonlight-common.mixins.json into net.minecraft.client.multiplayer.ClientPacketListener
+[06:12:28] [Server thread/DEBUG] [mixin/]: Mixing CurioHooksMixin from mixins.irons_spellbooks.json into top.theillusivec4.curios.mixin.CuriosImplMixinHooks
+[06:12:28] [Server thread/INFO] [minecraft/PlayerList]: Tester[local:E:7c734669] logged in with entity id 1 at (9.5, -60.0, -5.5)
+[06:12:28] [Server thread/INFO] [minecraft/MinecraftServer]: Tester joined the game
+[06:12:28] [Render thread/INFO] [io.re.ir.IronsSpellbooks/]: Handling spell config sync 0 files
+[06:12:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Welcome, mage! Your first steps are in the top right. Right-click the Grimoire Codex to read how it all works.
+[06:12:28] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 5 advancements
+[06:12:29] [Render thread/DEBUG] [mixin/]: Mixing ScreenEffectRendererMixin from irons_lib.mixins.json into net.minecraft.client.renderer.ScreenEffectRenderer
+[06:12:39] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4911ms or 98 ticks behind
+[06:12:39] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has made the advancement [Magery]
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has made the advancement [Magery]
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] WANTED: The Revenant  (Enraged)
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Last sighted about 805 blocks north-east. Three days to bring them down - the tracker at the top right shows the way.
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] DAILY SPECIAL: Lost Grimoire Page  A page torn from a grimoire glows out there, and mages guard it. Take it, and hold the ground.
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Twists: Enraged, Twice as many. Double reward, and a Mana Core and a Rift Ink for sure.
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] About 272 blocks north. Two days - the quest tracker and the blue pillar show the way.
+[06:12:39] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 9 advancements
+[06:12:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A Magic Broom for a new mage. Use it to fly - it runs on your mana. You only get one, so keep it safe.
+[isg game tests] 5 / 94
+[06:12:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Your Wind Grimoire's back cover is cold, and full of stars. There are pages behind it - sealed.
+[06:12:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Tap G twice with it to follow them.
+[isg game tests] 14 / 94
+[isg game tests] 22 / 94
+[isg game tests] 30 / 94
+[isg game tests] 40 / 94
+[isg game tests] 49 / 94
+[06:14:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] You have been chosen as a Player. Kills made with this grimoire - or by your shadows - raise your Hunter level. Open Status from the G wheel.
+[06:14:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [ SYSTEM ] A Daily Trial has been issued: three tasks each day. Leave it undone when the day turns and the Reckoning comes.
+[isg game tests] 59 / 94
+[06:14:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The parasite: We are one body now.  [G: the form wheel (sneak + G: all slices; tap G: your 4 pinned forms) - Evolution page: spend EP]
+[06:14:52] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Sol: Two of us, one face at a time.  [tap G to swap masks - hold G for the wheel of your four arts; The Masks page has it all]
+[isg game tests] 68 / 94
+[isg game tests] 75 / 94
+[isg game tests] 76 / 94
+[isg game tests] 76 / 94
+[06:16:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ✦ The Heartbeat Path: level 1 - a point to spend (G, then the middle)
+[isg game tests] 77 / 94
+[06:16:32] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has made the advancement [Monster Hunter]
+[06:16:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has made the advancement [Monster Hunter]
+[06:16:33] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 40 advancements
+[06:16:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The strain settles: Brute
+[06:16:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Grafted: the Brute strain, at half strength
+[06:16:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The parasite: We are one body now.  [G: the form wheel (sneak + G: all slices; tap G: your 4 pinned forms) - Evolution page: spend EP]
+[isg game tests] 78 / 94
+[06:16:46] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has completed the challenge [Apex]
+[06:16:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has completed the challenge [Apex]
+[06:16:46] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 41 advancements
+[06:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has made the advancement [Foundations]
+[06:16:47] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has made the advancement [Foundations]
+[06:16:47] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 42 advancements
+[isg game tests] 79 / 94
+[isg game tests] 79 / 94
+[06:17:33] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:17:33] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[isg game tests] 79 / 94
+[06:17:59] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has completed the challenge [The Whole Fortress]
+[06:17:59] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has completed the challenge [Citadel]
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Architect: Neighbours: the Library and the Arcanum - Every third Ley Lance costs no mana.
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Architect: Neighbours: the Rune Vault and the Chapel - The Ward Sigil also heals.
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Architect: Neighbours: the Crypt and the Reliquary - When the Keepsake saves you, bone sentries rise round you.
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Architect: Neighbours: the Workshop and the Siege Yard - The Ballista lobs trebuchet shots too.
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has completed the challenge [The Whole Fortress]
+[06:18:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has completed the challenge [Citadel]
+[06:18:00] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 46 advancements
+[isg game tests] 80 / 94
+[06:18:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant: Welcome, welcome. My friends here have been dying to meet you.
+[06:18:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant: You think you can close them all? I'll just open more!
+[06:18:21] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Rift Sovereign: You walked into my heart. Let us see if you can walk out.
+[isg game tests] 81 / 94
+[06:18:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Rift Sovereign: The rift remembers every step you took in it.
+[06:18:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ✦ The Ledger of Ill Luck: level 1 - a point to spend (G, then the middle)
+[06:18:39] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ✦ The Ledger of Ill Luck: level 2 - a point to spend (G, then the middle)
+[isg game tests] 83 / 94
+[isg game tests] 84 / 94
+[06:19:06] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 46 advancements
+[06:19:06] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/540, l='ServerLevel[isg_uishots_1796278343357]', x=7.50, y=-60.00, z=-7.50] died, message: 'Villager was slain by Tester'
+[06:19:06] [Render thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/540, l='ClientLevel', x=7.50, y=-60.00, z=-7.50] died, message: 'Villager died'
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] TIER II OPEN  The Ossuarch, Rhya, the Beast of Despair and the Ironbound Twins can now be on your posters.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE GATE  A Poster Board now offers the Gate - pass it and tier III opens.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] TIER III OPEN  Licht can now be on your posters - and, with 50 stars, the poster with no name.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Word spreads of your hunts: The Revenant's posters will now be Hardened - harder, and paying twice.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Your bounty streak of 3 is broken.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] TIER II OPEN  The Ossuarch, Rhya, the Beast of Despair and the Ironbound Twins can now be on your posters.
+[06:19:12] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE GATE  A Poster Board now offers the Gate - pass it and tier III opens.
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Tester has made the advancement [Through the Crack]
+[06:19:13] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:13] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:13] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tester has made the advancement [Through the Crack]
+[06:19:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE GATE
+[06:19:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Two gatekeepers wait: a shade of a tier I boss, then of a tier II one.
+[06:19:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Pass and tier III opens on your posters. Fall and you can try again from the board.
+[06:19:13] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 47 advancements
+[06:19:14] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Revenant['Gatekeeper of The Revenant'/555, l='ServerLevel[isg_uishots_1796278343357]', x=2104.50, y=80.00, z=6.50] died: Gatekeeper of The Revenant was killed
+[06:19:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant: Welcome, welcome. My friends here have been dying to meet you.
+[06:19:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Revenant: No... not like this... not before I get my revenge...
+[06:19:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Ossuarch: Another one wanders into my ossuary. Stay - you'll fit right in.
+[06:19:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zenon['Gatekeeper of The Ossuarch'/557, l='ServerLevel[isg_uishots_1796278343357]', x=2104.50, y=80.00, z=6.50] died: Gatekeeper of The Ossuarch was killed
+[06:19:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The Ossuarch: ...So the bone remembers you. Hm.
+[06:19:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] TIER III OPEN  Licht can now be on your posters - and, with 50 stars, the poster with no name.
+[06:19:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE GATE IS PASSED  +5 merit stars. Stand on the circle to leave.
+[06:19:17] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:17] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:17] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ★☆☆☆☆  RIFT
+[06:19:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Echo: Every spell hit lands again a second later - on friends nearby too.
+[06:19:18] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Reach the relic chamber. The circle in this room (and the rest room's) takes you out.
+[06:19:22] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:22] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:22] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:23] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:23] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:23] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ★☆☆☆☆  RIFT
+[06:19:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Echo: Every spell hit lands again a second later - on friends nearby too.
+[06:19:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Reach the relic chamber. The circle in this room (and the rest room's) takes you out.
+[06:19:23] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:23] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:23] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The rift threw you out. It won't take you back for 30 seconds.
+[06:19:24] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:24] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:24] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] ★☆☆☆☆  RIFT
+[06:19:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Echo: Every spell hit lands again a second later - on friends nearby too.
+[06:19:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT]   Reach the relic chamber. The circle in this room (and the rest room's) takes you out.
+[isg game tests] 92 / 94
+[06:19:25] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:25] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:25] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE BELL  Qualifying bout 1 of 3.
+[06:19:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE BELL  Qualifying bout 2 of 3.
+[06:19:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE BELL  Qualifying bout 3 of 3.
+[06:19:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The crowd's noise changes. You're in the bracket.
+[06:19:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE BELL  Brannoch Tor, the Siege-Lord.
+[06:19:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Brannoch Tor: Tor's Legion holds this field. You hold a grimoire. Let's see which holds longer.
+[06:19:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Brannoch Tor: Hold - HOLD. Lower your arms, Legion. The mage has the field.
+[06:19:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The crowd roars. You win the bout (+500 mastery).
+[06:19:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] THE BELL  Tamsin Reed of Larkhollow.
+[06:19:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tamsin Reed: I'm not going back to that village. I'm NOT. Not to the ash -
+[06:19:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Tamsin Reed: ...Okay. Okay, you win. Good fight. You'll - you'll buy me a drink after, yes?
+[06:19:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Grimoire Mastery 2! — Unlocked: Tornado Fang, Spirit's Hushed Dance
+[06:19:41] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:41] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:41] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[isg game tests] 93 / 94
+[06:19:47] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[06:19:47] [Render thread/DEBUG] [io.re.ir.IronsSpellbooks/]: ClientPlayerNetworkEvent onPlayerLogOut
+[06:19:47] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Tester lost connection: Disconnected
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Tester left the game
+[06:19:47] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:overworld
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:ashfall
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/iron_spell_grimoire:rift
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_nether
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/irons_spellbooks:pocket_dimension
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[isg_uishots_1796278343357]'/minecraft:the_end
+[06:19:47] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save isg_uishots_1796278343357
+[06:19:47] [Server thread/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete isg_uishots_1796278343357
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (isg_uishots_1796278343357): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ashfall): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (rift): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (pocket_dimension): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[06:19:47] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[06:19:47] [Server thread/DEBUG] [ne.mi.fm.co.ConfigTracker/CONFIG]: Unloading configs type SERVER
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796278300800.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/8.1.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 8m 10s
+10 actionable tasks: 10 executed
